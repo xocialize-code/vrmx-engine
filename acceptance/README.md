@@ -637,23 +637,33 @@ scheme origin's timer resolves 1 ms (AB-L-0346), and each WKWebView load is a fr
 ### Exactness (AB-D-0278, AB-T-0589)
 
 - **The GPU lock.** Exact frames only hold on a quiet GPU: on macOS 27.3 beta, Metal draws a rare odd MSAA frame while
-  another process loads the GPU (AB-T-0589). [`gpu-lock.mjs`](gpu-lock.mjs) is a machine-level lock: `mkdir
-  /tmp/vrmxg-gpu.lock` (atomic) with `owner.json` (pid, who, since). A lock whose pid is gone is stale and is taken over;
-  one without `owner.json` is stale after a minute. **Every runner that draws for a result takes it, from any repository
-  or session:**
+  another process loads the GPU (AB-T-0589). [`gpu-lock.mjs`](gpu-lock.mjs) is a machine-level lock, and since
+  AB-T-0698 it is the fleet GPU lock (AB-D-0307), the one `bridge gpu run` takes: `mkdir
+  /Users/Shared/fleet-gpu/exclusive.lock` (atomic) with `owner.json`, a version-1 claim (`v`, `kind: "exclusive"`,
+  `pid`, `who`, `since` in Unix seconds, `host`). A lock whose pid is gone, or whose pid now belongs to a process that
+  started after the claim (the folder survives reboots), is stale and is taken over; one without a readable
+  `owner.json` is stale after a minute. A queued taker writes `waiting/<pid>.json`. Apps that announce GPU work in
+  `announce/` are never waited for; `release.tenants` (and `FLEET_GPU_QUIET_AT_START` for `run`'s command) says who was
+  drawing when the lock was taken. `bridge gpu status` shows the holder, who waits and who announces. **Every runner
+  that draws for a result takes it, from any repository or session:**
   ```sh
   node acceptance/gpu-lock.mjs run --who my-runner -- <command> [args…]   # hold it while a command runs
   node acceptance/gpu-lock.mjs status                                     # who holds it
   ```
   or `import { acquireGpuLock } from '…/acceptance/gpu-lock.mjs'; const release = await acquireGpuLock({ who });`. A
-  child of a holder (`VRMXG_GPU_LOCK_HELD` names the holder's pid) doesn't take it again, so a locked runner can call
-  other locked runners (`node acceptance/gpu-lock.mjs held` exits 0 when `VRMXG_GPU_LOCK_HELD` names the live owner;
+  child of a holder (`FLEET_GPU_HELD` or `VRMXG_GPU_LOCK_HELD` names the holder's pid; this script sets both,
+  `bridge gpu run` the first) doesn't take it again, so a locked runner can call other locked runners, and a runner
+  started under `bridge gpu run` runs inside its hold (`node acceptance/gpu-lock.mjs held` exits 0 when the env names the live owner;
   the shell runners check that before re-running themselves under the lock). Taking over a stale lock is serialised by
   `<lock>.takeover`, and a taker reads `owner.json` back, so two waiters that saw the same dead owner can't both hold it
   (`acceptance/test/gpu-lock.test.mjs`). The matrix takes it per cell, starting its Chromium only once it holds it, and
   again for the SSIM step. Every runner here that draws takes it too: `acceptance/chromium.mjs`, `wkwebview.sh`, `m2/`,
   `m3/`, and `apps/playground/scripts/` (`chromium-check.mjs`, every `*-chromium.mjs`, and every `*-wkwebview.sh`).
-  `VRMXG_GPU_LOCK` moves the directory.
+  `FLEET_GPU_DIR` moves the folder and `VRMXG_GPU_LOCK` the lock directory itself (tests only: a lock elsewhere
+  excludes nobody; nothing is made beside it). A timed-out `run` exits 75 and a command killed by a signal 128 + its
+  number, as with `bridge gpu run`. **Switching over:** an old copy of the script (an old worktree) still takes
+  `/tmp/vrmxg-gpu.lock`, so for now a taker also waits while that has a live holder; the old copy doesn't wait for the
+  new lock, so rebase a worktree before running GPU work from it.
 - **A quiet GPU before each cell.** With the lock held and nothing of the matrix's running, it waits for three samples in
   a row (5 s apart) with the GPU's utilisation ≤ 30 % and no GPU-using process at ≥ 5 % CPU. It waits up to
   `--quiet-wait` minutes (20), then stops; `--allow-load` carries on, records the cell in `notQuiet`, and the run can't

@@ -59,8 +59,11 @@ node acceptance/gpu-lock.mjs run --who my-runner -- <command> [args…]   # hold
 node acceptance/gpu-lock.mjs status                                     # who holds it
 ```
 
-A process started by a holder doesn't take the lock again, so a locked runner can call other locked runners. A lock
-whose owner has gone is taken over. Every runner in the repository that draws takes it.
+It is the same lock the fleet's `bridge gpu run` takes: the lock is the directory `exclusive.lock` in the fleet's
+shared GPU folder, which every project on the Mac uses (`FLEET_GPU_DIR` moves it). `bridge gpu status` shows who holds it,
+who is waiting, and which apps say they are drawing. A process started by a holder, by this script or by
+`bridge gpu run`, doesn't take the lock again, so a locked runner can call other locked runners. A lock whose owner
+has gone is taken over. Every runner in the repository that draws takes it.
 
 ### A quiet GPU, and what happened recorded
 
