@@ -1,40 +1,117 @@
 // M4 W3 (AB-T-0575): one GPU runner at a time on this machine. Exact-frame checks only hold on a quiet GPU (AB-D-0278:
 // macOS 27.3 beta's Metal draws a rare odd MSAA frame while another process loads the GPU, AB-T-0589), so every runner
-// that draws for a result takes this lock first, from any repository or session. The lock is a directory made with
-// mkdir (atomic) holding owner.json (pid, who, since). A lock whose pid is gone is stale and is taken over; one with no
-// owner.json is stale after a minute (a runner that died between mkdir and writing it).
+// that draws for a result takes this lock first, from any repository or session.
+// Since AB-T-0698 this is a Node implementation of the fleet GPU lock (AB-D-0307), the same lock `bridge gpu run` takes:
+// the folder /Users/Shared/fleet-gpu (FLEET_GPU_DIR overrides it), the lock its directory exclusive.lock made with mkdir
+// (atomic) holding owner.json, a version-1 claim ({ v: 1, kind: "exclusive", pid, who, since in Unix seconds, host }).
+// A lock whose holder is gone is stale and is taken over; so is one whose pid now belongs to a process that started
+// after the claim (the folder survives reboots, so pids are reused); one with no readable owner.json is stale after a
+// minute (a runner that died between mkdir and writing it).
 //   node acceptance/gpu-lock.mjs run [--who name] [--wait seconds] -- <command> [args…]   hold it while a command runs
 //   node acceptance/gpu-lock.mjs status                                                   who holds it, if anyone
-//   node acceptance/gpu-lock.mjs held                                                     exit 0 if VRMXG_GPU_LOCK_HELD names the live holder
+//   node acceptance/gpu-lock.mjs held                                                     exit 0 if the env names the live holder
 //   import { acquireGpuLock } from './gpu-lock.mjs'; const release = await acquireGpuLock({ who }); … release();
-// VRMXG_GPU_LOCK overrides the directory (default /tmp/vrmxg-gpu.lock). A child of a holder sees VRMXG_GPU_LOCK_HELD
-// (the holder's pid) and doesn't take it again, so a locked runner can call other locked runners.
+// VRMXG_GPU_LOCK overrides the lock directory itself (tests). A child of a holder sees FLEET_GPU_HELD and
+// VRMXG_GPU_LOCK_HELD (the holder's pid) and doesn't take it again, so a locked runner can call other locked runners,
+// and a runner started under `bridge gpu run` runs inside its hold.
 // Taking over a stale lock is serialised by a second directory (<lock>.takeover), and whoever takes the lock reads
-// owner.json back: two waiters that both saw the same dead owner can't both end up holding it.
+// owner.json back: two waiters that both saw the same dead owner can't both end up holding it. A queued taker writes
+// waiting/<pid>.json. Processes that announce GPU work (announce/, Gaea, MLX hosts) are never waited for: the holder
+// is told who was drawing when it took the lock (release.tenants, FLEET_GPU_QUIET_AT_START for `run`'s command).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 
-export const LOCK_DIR = process.env.VRMXG_GPU_LOCK ?? '/tmp/vrmxg-gpu.lock';
+export const FLEET_DIR = process.env.FLEET_GPU_DIR ?? '/Users/Shared/fleet-gpu';
+export const LOCK_DIR = process.env.VRMXG_GPU_LOCK ?? path.join(FLEET_DIR, 'exclusive.lock');
 const OWNER = 'owner.json';
+const REUSE_TOLERANCE = 2; // seconds a process may have started after a claim's `since` and still own it (AB-D-0307)
 
+const nowSeconds = () => Date.now() / 1000;
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const readOwner = (dir) => { try { return JSON.parse(fs.readFileSync(path.join(dir, OWNER), 'utf8')); } catch { return null; } };
+
+const starts = new Map(); // pid → { start, at }: a status read in a loop asks ps once a second at most
+/** When a process started, in Unix seconds (ps gives whole seconds), or null when it can't be read. */
+function processStart(pid) {
+  if (pid === process.pid) return Math.floor(nowSeconds() - process.uptime());
+  const c = starts.get(pid);
+  if (c && Date.now() - c.at < 1000) return c.start;
+  const r = spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], { encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' } });
+  const t = Date.parse(r.stdout?.trim() ?? '');
+  const start = Number.isFinite(t) ? t / 1000 : null;
+  starts.set(pid, { start, at: Date.now() });
+  return start;
+}
+/** The claim's process is alive and is the one that wrote it (not a later process given the same pid). */
+function owns(pid, since) {
+  if (!alive(pid)) return false;
+  const started = processStart(pid);
+  return started == null || typeof since !== 'number' || started <= since + REUSE_TOLERANCE;
+}
+const live = (c) => owns(c.pid, c.since) && (c.gpu_pid == null || owns(c.gpu_pid, c.since));
+
+/** A version-1 claim, or null for anything else (unknown keys are kept and ignored). */
+function readClaim(file) {
+  try {
+    const c = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return c?.v === 1 && typeof c.kind === 'string' && Number.isInteger(c.pid) && c.pid > 0 && typeof c.who === 'string' && typeof c.since === 'number' ? c : null;
+  } catch { return null; }
+}
+const readOwner = (dir) => readClaim(path.join(dir, OWNER));
+const claim = (kind, who) => JSON.stringify({ v: 1, kind, pid: process.pid, who, since: nowSeconds(), host: os.hostname() }) + '\n';
+/** Writes a whole file under a temporary name, then renames it into place (readers see all of it or nothing). */
+function writeAtomic(file, text) {
+  const tmp = `${file}.tmp-${process.pid}`;
+  fs.writeFileSync(tmp, text);
+  fs.renameSync(tmp, file);
+}
 
 /**
- * Who holds the lock: { pid, who, since, alive }, or null when it is free. Safe against the holder releasing meanwhile
- * (the directory going between any two reads gives null, never a throw).
+ * Who holds the lock: { v, kind, pid, who, since (Unix seconds), host, alive }, or null when it is free. Safe against
+ * the holder releasing meanwhile (the directory going between any two reads gives null, never a throw).
  */
 export function lockStatus(dir = LOCK_DIR) {
   const o = readOwner(dir);
-  if (o) return { ...o, alive: alive(o.pid) };
+  if (o) return { ...o, alive: live(o) };
   let since;
-  try { since = fs.statSync(dir).mtimeMs; } catch { return null; } // released (or never taken)
+  try { since = fs.statSync(dir).mtimeMs / 1000; } catch { return null; } // released (or never taken)
   const again = readOwner(dir); // owner.json may have been written between the two reads
-  if (again) return { ...again, alive: alive(again.pid) };
+  if (again) return { ...again, alive: live(again) };
   return { pid: null, who: null, since, alive: false, noOwner: true };
+}
+
+/**
+ * The processes announcing GPU work in the fleet folder (announce/), one per drawing process (gpu_pid, else pid):
+ * [{ pid, who, since, detail }]. Empty when the folder doesn't exist. Read-only: stale files are bridge gpu's to sweep.
+ */
+export function gpuTenants(dir = LOCK_DIR) {
+  const folder = path.join(path.dirname(dir), 'announce');
+  let names;
+  try { names = fs.readdirSync(folder); } catch { return []; }
+  const byPid = new Map();
+  for (const name of names) {
+    if (!name.endsWith('.json') || name.startsWith('.')) continue; // atomic writers' temporary names
+    const c = readClaim(path.join(folder, name));
+    if (!c || c.kind !== 'announce' || !live(c)) continue;
+    const pid = c.gpu_pid ?? c.pid, t = byPid.get(pid);
+    if (!t) byPid.set(pid, { pid, who: c.who, since: c.since, detail: { ...(c.detail ?? {}) } });
+    else {
+      if (!t.who.split(' + ').includes(c.who)) t.who += ` + ${c.who}`;
+      t.since = Math.min(t.since, c.since);
+      Object.assign(t.detail, c.detail ?? {});
+    }
+  }
+  return [...byPid.values()].sort((a, b) => a.since - b.since);
+}
+
+/** The folder, announce/ and waiting/, made when missing (an exclusive taker may; announcers never do, AB-D-0307). */
+function ensureFolder(dir) {
+  const root = path.dirname(dir);
+  for (const d of [root, path.join(root, 'announce'), path.join(root, 'waiting')]) {
+    try { fs.mkdirSync(d, { mode: 0o755 }); } catch (e) { if (e.code !== 'EEXIST') throw e; }
+  }
 }
 
 /**
@@ -42,7 +119,7 @@ export function lockStatus(dir = LOCK_DIR) {
  * that only one waiter at a time clears it. Returns whether it removed it.
  */
 function clearStale(dir, seen) {
-  const stale = (s) => !!s && (s.noOwner ? Date.now() - s.since > 60000 : !s.alive);
+  const stale = (s) => !!s && (s.noOwner ? nowSeconds() - s.since > 60 : !s.alive);
   if (!stale(seen)) return false;
   const guard = `${dir}.takeover`;
   try { fs.mkdirSync(guard); } catch (e) {
@@ -62,52 +139,67 @@ function clearStale(dir, seen) {
   } finally { fs.rmSync(guard, { recursive: true, force: true }); }
 }
 
+/** The holder's pid named by the environment: FLEET_GPU_HELD (bridge gpu run, and us) or VRMXG_GPU_LOCK_HELD (us). */
+const heldPid = () => +(process.env.VRMXG_GPU_LOCK_HELD || process.env.FLEET_GPU_HELD || 0);
+
 /**
  * Takes the lock, waiting up to `waitMs` for the holder. Resolves to release(); rejects on time-out naming the holder.
  * release.held is the holder's pid (this process's, or the outer holder's when this was a no-op inside a holder's child).
- * Inside a holder's child (VRMXG_GPU_LOCK_HELD names the live holder) it resolves at once to a no-op.
+ * release.tenants is who announced GPU work when the lock was taken (empty: the GPU was quiet as far as anyone says).
+ * Inside a holder's child (FLEET_GPU_HELD or VRMXG_GPU_LOCK_HELD names the live holder) it resolves at once to a no-op.
  * @param {{ who?: string, waitMs?: number, dir?: string, onWait?: (holder: any) => void, pollMs?: number }} [o]
- * @returns {Promise<(() => void) & { held: number }>}
+ * @returns {Promise<(() => void) & { held: number, tenants: object[] }>}
  */
 export async function acquireGpuLock({ who = path.basename(process.argv[1] ?? 'node'), waitMs = 4 * 3600 * 1000, dir = LOCK_DIR, onWait = null, pollMs = 1000 } = {}) {
-  const held = +(process.env.VRMXG_GPU_LOCK_HELD ?? 0), s0 = lockStatus(dir);
-  if (held && s0?.pid === held && s0.alive) return Object.assign(() => {}, { held });
+  const held = heldPid(), s0 = lockStatus(dir);
+  if (held && s0?.pid === held && s0.alive) return Object.assign(() => {}, { held, tenants: gpuTenants(dir) });
+  ensureFolder(dir);
+  const queued = path.join(path.dirname(dir), 'waiting', `${process.pid}.json`);
+  let waiting = false;
+  const unqueue = () => { if (waiting) { waiting = false; try { fs.rmSync(queued, { force: true }); } catch { /* gone */ } } };
   const start = Date.now();
-  let told = false;
-  for (;;) {
-    let made = false;
-    try { fs.mkdirSync(dir); made = true; } catch (e) { if (e.code !== 'EEXIST') throw e; }
-    if (made) {
-      fs.writeFileSync(path.join(dir, OWNER), JSON.stringify({ pid: process.pid, who, since: Date.now(), host: os.hostname() }) + '\n');
-      // read it back: only the owner it names holds the lock
-      if (readOwner(dir)?.pid === process.pid) {
-        let released = false;
-        const release = Object.assign(() => {
-          if (released) return; released = true;
-          if (readOwner(dir)?.pid === process.pid) {
-            const aside = `${dir}.released-${process.pid}-${Date.now()}`;
-            try { fs.renameSync(dir, aside); fs.rmSync(aside, { recursive: true, force: true }); } catch { /* already gone */ }
-          }
-          if (process.env.VRMXG_GPU_LOCK_HELD === String(process.pid)) delete process.env.VRMXG_GPU_LOCK_HELD;
-          process.off('exit', release);
-        }, { held: process.pid });
-        process.on('exit', release);
-        process.env.VRMXG_GPU_LOCK_HELD = String(process.pid);
-        return release;
+  try {
+    for (;;) {
+      let made = false;
+      try { fs.mkdirSync(dir, { mode: 0o755 }); made = true; } catch (e) { if (e.code !== 'EEXIST') throw e; }
+      if (made) {
+        fs.writeFileSync(path.join(dir, OWNER), claim('exclusive', who));
+        // read it back: only the owner it names holds the lock
+        if (readOwner(dir)?.pid === process.pid) {
+          let released = false;
+          const release = Object.assign(() => {
+            if (released) return; released = true;
+            if (readOwner(dir)?.pid === process.pid) {
+              const aside = `${dir}.released-${process.pid}-${Date.now()}`;
+              try { fs.renameSync(dir, aside); fs.rmSync(aside, { recursive: true, force: true }); } catch { /* already gone */ }
+            }
+            for (const k of ['VRMXG_GPU_LOCK_HELD', 'FLEET_GPU_HELD']) if (process.env[k] === String(process.pid)) delete process.env[k];
+            process.off('exit', release);
+          }, { held: process.pid, tenants: gpuTenants(dir) });
+          process.on('exit', release);
+          process.env.VRMXG_GPU_LOCK_HELD = process.env.FLEET_GPU_HELD = String(process.pid);
+          return release;
+        }
+        continue; // someone else's owner.json: back off
       }
-      continue; // someone else's owner.json: back off
+      const s = lockStatus(dir);
+      if (s && clearStale(dir, s)) continue;
+      if (Date.now() - start > waitMs) {
+        const h = lockStatus(dir);
+        throw new Error(`gpu-lock: ${dir} is held by pid ${h?.pid} (${h?.who}) since ${new Date((h?.since ?? 0) * 1000).toISOString()}`);
+      }
+      if (!waiting && s) {
+        onWait?.(s);
+        try { writeAtomic(queued, claim('waiting', who)); waiting = true; } catch { /* best-effort: status only */ }
+      }
+      await sleep(pollMs);
     }
-    const s = lockStatus(dir);
-    if (s && clearStale(dir, s)) continue;
-    if (Date.now() - start > waitMs) { const h = lockStatus(dir); throw new Error(`gpu-lock: ${dir} is held by pid ${h?.pid} (${h?.who}) since ${new Date(h?.since ?? 0).toISOString()}`); }
-    if (!told && s) { told = true; onWait?.(s); }
-    await sleep(pollMs);
-  }
+  } finally { unqueue(); }
 }
 
-/** Whether VRMXG_GPU_LOCK_HELD names the lock's live owner (the shell runners' check before re-running under it). */
+/** Whether the env names the lock's live owner (the shell runners' check before re-running under it). */
 export function heldByEnv(dir = LOCK_DIR) {
-  const held = +(process.env.VRMXG_GPU_LOCK_HELD ?? 0), s = lockStatus(dir);
+  const held = heldPid(), s = lockStatus(dir);
   return !!held && s?.pid === held && s.alive;
 }
 
@@ -117,8 +209,9 @@ export const sayWaiting = (who) => (h) => console.error(`gpu-lock: ${who} waitin
 if (process.argv[1] === import.meta.filename) {
   const [cmd, ...rest] = process.argv.slice(2);
   if (cmd === 'status') {
-    const s = lockStatus();
+    const s = lockStatus(), tenants = gpuTenants();
     console.log(s ? JSON.stringify(s) : 'free');
+    if (tenants.length) console.log(`announced GPU work: ${tenants.map((t) => `${t.who} (pid ${t.pid})`).join(', ')}`);
   } else if (cmd === 'held') {
     process.exit(heldByEnv() ? 0 : 1);
   } else if (cmd === 'run') {
@@ -127,10 +220,14 @@ if (process.argv[1] === import.meta.filename) {
     const opt = (k) => { const i = opts.indexOf(k); return i < 0 ? null : opts[i + 1]; };
     if (!argv.length) { console.error('usage: gpu-lock.mjs run [--who name] [--wait seconds] -- <command> [args…]'); process.exit(2); }
     const who = opt('--who') ?? path.basename(argv[0]);
-    const release = await acquireGpuLock({ who, waitMs: opt('--wait') ? +opt('--wait') * 1000 : undefined, onWait: sayWaiting(who) });
+    let release;
+    try { release = await acquireGpuLock({ who, waitMs: opt('--wait') ? +opt('--wait') * 1000 : undefined, onWait: sayWaiting(who) }); }
+    catch (e) { console.error(e.message); process.exit(75); } // the wait ran out: bridge gpu run's code for it
+    if (release.tenants.length) console.error(`gpu-lock: ${who} holds the lock, but GPU work is announced: ${release.tenants.map((t) => `${t.who} (pid ${t.pid})`).join(', ')}`);
     // the holder's pid, passed through: inside an outer holder that is the outer holder's, not this process's
-    const child = spawn(argv[0], argv.slice(1), { stdio: 'inherit', env: { ...process.env, VRMXG_GPU_LOCK_HELD: String(release.held) } });
-    for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => child.kill(sig));
+    const env = { ...process.env, VRMXG_GPU_LOCK_HELD: String(release.held), FLEET_GPU_HELD: String(release.held), FLEET_GPU_QUIET_AT_START: release.tenants.length ? 'no' : 'yes' };
+    const child = spawn(argv[0], argv.slice(1), { stdio: 'inherit', env });
+    for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => child.kill(sig));
     child.on('exit', (code, sig) => { release(); process.exit(code ?? (sig ? 1 : 0)); });
   } else {
     console.error('usage: gpu-lock.mjs status | held | run [--who name] [--wait seconds] -- <command> [args…]');
