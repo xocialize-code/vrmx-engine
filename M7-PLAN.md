@@ -1,7 +1,7 @@
 # VRMXG M7 plan: worlds you can make
 
 **Approved by the operator 2026-11-29** (AB-P-0021: tasks AB-T-0677, 0711, 0676, 0674, 0712, 0675, 0713, 0714 and
-0715; decision AB-D-0309). The operator took the recommended option for each decision as it stands, and none of the
+0715; decision AB-D-0309). The operator took the recommended position on each decision as it stands, and none of the
 optional items in "In or out" is in M7.
 
 *M7 builds on M6 (done 2026-11-27 by the operator's call: [acceptance/](acceptance/README.md), "Result: M6's
@@ -10,7 +10,7 @@ already have: the cafe, its back room and the park. M6 left a new set out as con
 decision 8). Making a place still means writing a generator script that puts boxes through `writeGLB`, or sending a
 prop through TRELLIS, which our own settings cap at 40,000 faces. M7 closes that gap.*
 
-*Where this draft's facts come from:*
+*Where the plan's facts come from:*
 - *the PRD's M7 row and feature map (§5.3, §5.19);*
 - *the mesheditor review (`research/mesheditor-review.md`) and its four open tasks, AB-T-0674 to 0677;*
 - *M6's carried checks and the 38 tasks open on 2026-11-29;*
@@ -74,7 +74,7 @@ flickering surfaces, and holds a playable level.**
 11. **M0 to M6 still hold**, on both backends, at the M7 commit. The Rush and After Hours logs are re-recorded on M7's
     build, as a named step of the acceptance, and replay exactly. The canonical matrix follows decision 1.
 
-**The new place** (a proposal, the operator's to change): **the corner bookshop next door to the cafe.** It has two
+**The new place** (approved with the plan): **the corner bookshop next door to the cafe.** It has two
 floors joined by stairs, arched doorways, columns and a pitched roof. Shelves, a reading lamp, stacked books and a
 counter are made from part lists, and a decimated armchair or globe carries its levels. After Hours gains a level
 there: Mira returns a book a customer left in the cafe, and has to find the shelf it came from. That reuses After
@@ -103,7 +103,7 @@ Hours' `shelf` behaviour, so the work stays on the place and not on new game cod
 |---|---|---|
 | Building-piece generator: parameters to geometry and colliders to GLB bytes, portable maths | `engine/packages/model` | New |
 | A piece in a scene: its parameters, re-made on change; a visible grid with a size, and piece-to-piece snapping | `engine/packages/registry`, `model`, `editor-core`, `apps/editor` | Changed |
-| Signed-distance part list and surface-nets mesher | `content/starter/tools/` (or `@vrmxg/model` if the editor makes them, decision 3) | New |
+| Signed-distance part list and surface-nets mesher | `@vrmxg/model`, so the editor makes them too (decision 3), with the starter pack's remakes driven from `content/starter/tools/` | New |
 | Decimation with a per-part guard; LOD levels | `engine/packages/model`, `content/sample/tools/` | New |
 | The `LOD` node | `engine/packages/registry`, `model`, `render` | New |
 | Coplanar-overlap check, ported under Apache-2.0 | `engine/packages/model`, `mcp` | New |
@@ -116,10 +116,10 @@ Sizes are rough: S about a day, M a few days, L a week or more.
 
 | # | Workstream | Size | Needs | Task | What |
 |---|---|---|---|---|---|
-| W0 | **Building pieces** | M | none | AB-T-0677 | The generator in `@vrmxg/model`: walls with openings (earcut through three's `Shape` with holes and `ExtrudeGeometry`), arches, columns, stairs and roofs, mouldings from profiles; box colliders for walls, steps and columns. `dmath`, no `**`, and the same bytes in V8 and JSC, if decision 3 has the editor make them |
+| W0 | **Building pieces** | M | none | AB-T-0677 | The generator in `@vrmxg/model`: walls with openings (earcut through three's `Shape` with holes and `ExtrudeGeometry`), arches, columns, stairs and roofs, mouldings from profiles; box colliders for walls, steps and columns. `dmath`, no `**`, and the same bytes in V8 and JSC, because the editor makes them too (decision 3) |
 | W1 | **Blockout in the editor** | L | W0 | AB-T-0711 | A piece node or a piece kind of Model (decision 2): its parameters in the inspector from its schema; re-made on change into a project file; a visible grid with a size you set, and pieces that snap to each other's ends; one undo step each; MCP through `describe` and the generic ops |
 | W2 | **Part-list props** | M | none | AB-T-0676 | The signed-distance part list and a surface-nets mesher, written fresh from the published formulas (no port of mesheditor's file: its credits name no licence, and their terms weren't checked); welded GLBs with vertex colours; the starter item pack's props remade |
-| W3 | **Decimation and levels** | M | none | AB-T-0674 | The guard around three's meshopt simplifier (per part, small parts kept, bounds, face-count and finite checks, one gentler retry, then the original); refuses VRM; levels written for the `LOD` node; a prop's texture size as a separate step (open question). Applies to new or copied props, unless decision 1 says otherwise |
+| W3 | **Decimation and levels** | M | none | AB-T-0674 | The guard around three's meshopt simplifier (per part, small parts kept, bounds, face-count and finite checks, one gentler retry, then the original); refuses VRM; levels written for the `LOD` node; a prop's texture size as a separate step (open question). Applies to new or copied props only (decision 1) |
 | W4 | **The `LOD` node** | M | W3 | AB-T-0712 | Levels by camera distance as a pure function of the frame; colliders from the base level; frame hashes and scrub-equals-export checked with a level change on screen |
 | W5 | **Coplanar-overlap check** | M | none | AB-T-0675 | mesheditor's `detectZFighting` ported to plain arrays, with the Apache-2.0 text beside it and our changes marked; reported by `game op=validate` within MCP's budget and by the content tools' checks; the sample's sets checked |
 | W6 | **The new place** | L | W0–W5 | AB-T-0713 | The bookshop built in the Mac editor by an AppProbe scenario; After Hours' bookshop level; its recorded sessions replayed in three runtimes on both backends; 60 fps at 1080p |
@@ -157,7 +157,7 @@ approval (2026-11-29) none was put in: each stays an open task or a PRD row, and
 | AB-T-0628: props that carry a project file path typed as asset references | A piece's file and a prop's levels are file paths too | S |
 | AB-T-0669: Export Game leaves out a root `behaviours.js` that game.json doesn't name | A new level's behaviours have to reach the build | S |
 
-Carried whatever is chosen (as in M6):
+Carried, as in M6:
 - AB-T-0666 (the canonical matrix's single odd WebGPU loads), AB-T-0511 (the base Mac), AB-T-0642 (a real gamepad and
   VoiceOver);
 - AB-T-0640, AB-T-0680, AB-T-0557, AB-T-0591, AB-T-0596, AB-T-0610, AB-T-0556;
@@ -168,7 +168,7 @@ Carried whatever is chosen (as in M6):
 
 ## Decisions (AB-D-0309)
 
-Approved 2026-11-29: the operator took the first option of each, as recommended.
+Approved 2026-11-29: the operator took the recommended position on each (marked "taken" where there was a choice).
 1. **The canonical matrix and the cafe's props.** The espresso machine is in the scene the canonical matrix draws (its
    playground checks and its film exports), in the game app's test fixture, in M6's saves acceptance and in the Rush.
    The canonical digests are never re-blessed, and a changed prop also changes saves' asset fingerprints. Either:
@@ -197,15 +197,14 @@ Approved 2026-11-29: the operator took the first option of each, as recommended.
 
 ## Open questions that don't block M7's start
 
-- **The new place.** The bookshop is a proposal; any small place with stairs, doorways and a roof serves checks 7 and 8.
-- **How "looks the same" is judged after decimation.** This draft proposes a person's look at fixed-camera stills in
+- **How "looks the same" is judged after decimation.** The plan has a person look at fixed-camera stills in
   the hand test, with a pixel-difference number recorded beside it but not used as a gate. A judge model never fails a
   row.
 - **Textures.** Decimation cuts triangles, not bytes: 49 to 63 % of each TRELLIS prop's file is images. KTX2 is in
   the in-or-out list.
 - **Touch and the iPhone**, terrain, lightmaps (xatlas), localisation and visual scripting stay out of M7.
 - **Networking and XR.** The spikes have verdicts (lockstep now, rollback after AB-T-0657 to 0659; no WebXR in
-  WKWebView). Whether either becomes a workstream is still open; this draft leaves both out.
+  WKWebView). Neither is in M7; whether either becomes a later workstream is still open.
 
 ## Risks
 
