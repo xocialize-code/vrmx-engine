@@ -15,7 +15,7 @@ Hours. Carried on:
   (AB-T-0666); scene changes' 5-second windows run 47 to 68 fps, worst frame 210.5 ms, against steady play's 60.0 fps;
   and the base Mac and the Mac scenarios not re-run (AB-T-0511).
 Also open from M6: AB-T-0670 to 0673 (editor, particles and prop-path gaps), AB-T-0680 (AppProbe first-try races), and the rollback
-work AB-T-0657 to 0659. M7 (proposed in the PRD) waits on the operator's scoping.
+work AB-T-0657 to 0659. M7 was planned and approved on 2026-11-29 ([M7-PLAN.md](M7-PLAN.md), AB-P-0021).
 
 *Approved by the operator 2026-11-26 (AB-P-0020: tasks AB-T-0644 to 0652 with AB-T-0638, 0631, 0639, 0624, 0630, 0627, 0629 and 0626; decision AB-D-0297). M6 builds on M5 (done 2026-11-26 by the
 operator's call: [acceptance/](acceptance/README.md), "Result: M5's acceptance", receipts AB-R-1143 to 1154), which made

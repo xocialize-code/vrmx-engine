@@ -6,7 +6,7 @@ input, audio, NPC AI, capture) for a new editor app, a game UI app and an anime 
 
 | | |
 |---|---|
-| **State** | 2026-11-27. M0 to M6 are done: the runtime, the editor, the anime creator, the game app, a sample game, "The Morning Rush", and games others can build: behaviours and connections in the editor, hot reload, new projects, saves across updates, sharing a game, a game builder's guide and a second game made in the editor, "After Hours" ([acceptance/](acceptance/README.md), [M6-PLAN.md](M6-PLAN.md)). M7 (worlds you can make) is proposed in the PRD and waits on the operator's scoping. |
+| **State** | 2026-11-27. M0 to M6 are done: the runtime, the editor, the anime creator, the game app, a sample game, "The Morning Rush", and games others can build: behaviours and connections in the editor, hot reload, new projects, saves across updates, sharing a game, a game builder's guide and a second game made in the editor, "After Hours" ([acceptance/](acceptance/README.md), [M6-PLAN.md](M6-PLAN.md)). M7, worlds you can make ([M7-PLAN.md](M7-PLAN.md)), was planned and approved on 2026-11-29: building pieces and blockout in the editor, part-list props, decimation and a `LOD` node, a check for flickering surfaces, and a new place, the corner bookshop. |
 | **Read first** | [VRMXG-PRD.md](VRMXG-PRD.md) (the product), [M6-PLAN.md](M6-PLAN.md) (the latest milestone), [CLAUDE.md](CLAUDE.md) (the area contract and where everything is) |
 | **Stack** | three r187, `@pixiv/three-vrm` 3.5.5, Rapier (deterministic build), Vue 3, a thin sandboxed WKWebView wrapper for macOS |
 | **Bridge** | Area `vrmxg` on AgentBridge: `bridge assume vrmxg` |

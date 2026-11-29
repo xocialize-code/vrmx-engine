@@ -1,7 +1,8 @@
 # VRMXG M7 plan: worlds you can make
 
-**Draft for the operator's scoping (2026-11-29). Not approved.** Nothing here is filed yet: the plan record, its
-decisions and any new tasks are filed on approval. The PRD's M7 row (§8) stays "proposed, not yet planned" until then.
+**Approved by the operator 2026-11-29** (AB-P-0021: tasks AB-T-0677, 0711, 0676, 0674, 0712, 0675, 0713, 0714 and
+0715; decision AB-D-0309). The operator took the recommended option for each decision as it stands, and none of the
+optional items in "In or out" is in M7.
 
 *M7 builds on M6 (done 2026-11-27 by the operator's call: [acceptance/](acceptance/README.md), "Result: M6's
 acceptance", receipts AB-R-1200 to 1211), which made games others can build. They can build them only in the places we
@@ -15,8 +16,8 @@ prop through TRELLIS, which our own settings cap at 40,000 faces. M7 closes that
 - *M6's carried checks and the 38 tasks open on 2026-11-29;*
 - *a look at the repository on 2026-11-29 (below).*
 
-*The theme is the PRD's proposal. The new place, the decisions and the in-or-out list are this draft's proposals, and
-all of them are the operator's to change.*
+*The theme is the PRD's proposal. The new place, the decisions and the in-or-out list were this draft's proposals; the
+operator approved them as written.*
 
 ## What M7 is done looking like
 
@@ -116,14 +117,14 @@ Sizes are rough: S about a day, M a few days, L a week or more.
 | # | Workstream | Size | Needs | Task | What |
 |---|---|---|---|---|---|
 | W0 | **Building pieces** | M | none | AB-T-0677 | The generator in `@vrmxg/model`: walls with openings (earcut through three's `Shape` with holes and `ExtrudeGeometry`), arches, columns, stairs and roofs, mouldings from profiles; box colliders for walls, steps and columns. `dmath`, no `**`, and the same bytes in V8 and JSC, if decision 3 has the editor make them |
-| W1 | **Blockout in the editor** | L | W0 | filed on approval | A piece node or a piece kind of Model (decision 2): its parameters in the inspector from its schema; re-made on change into a project file; a visible grid with a size you set, and pieces that snap to each other's ends; one undo step each; MCP through `describe` and the generic ops |
+| W1 | **Blockout in the editor** | L | W0 | AB-T-0711 | A piece node or a piece kind of Model (decision 2): its parameters in the inspector from its schema; re-made on change into a project file; a visible grid with a size you set, and pieces that snap to each other's ends; one undo step each; MCP through `describe` and the generic ops |
 | W2 | **Part-list props** | M | none | AB-T-0676 | The signed-distance part list and a surface-nets mesher, written fresh from the published formulas (no port of mesheditor's file: its credits name no licence, and their terms weren't checked); welded GLBs with vertex colours; the starter item pack's props remade |
 | W3 | **Decimation and levels** | M | none | AB-T-0674 | The guard around three's meshopt simplifier (per part, small parts kept, bounds, face-count and finite checks, one gentler retry, then the original); refuses VRM; levels written for the `LOD` node; a prop's texture size as a separate step (open question). Applies to new or copied props, unless decision 1 says otherwise |
-| W4 | **The `LOD` node** | M | W3 | filed on approval | Levels by camera distance as a pure function of the frame; colliders from the base level; frame hashes and scrub-equals-export checked with a level change on screen |
+| W4 | **The `LOD` node** | M | W3 | AB-T-0712 | Levels by camera distance as a pure function of the frame; colliders from the base level; frame hashes and scrub-equals-export checked with a level change on screen |
 | W5 | **Coplanar-overlap check** | M | none | AB-T-0675 | mesheditor's `detectZFighting` ported to plain arrays, with the Apache-2.0 text beside it and our changes marked; reported by `game op=validate` within MCP's budget and by the content tools' checks; the sample's sets checked |
-| W6 | **The new place** | L | W0–W5 | filed on approval | The bookshop built in the Mac editor by an AppProbe scenario; After Hours' bookshop level; its recorded sessions replayed in three runtimes on both backends; 60 fps at 1080p |
-| W7 | **Agents and the guide** | S | W1, W2, W5 | filed on approval | An agent session blocks out a room; the skill's building rules extended to pieces and part lists; the guide's chapter and its scenario |
-| W8 | **M7 acceptance** | S | all | filed on approval | The eleven checks above; the Rush and After Hours logs re-recorded on M7's build, and a CI warning (not a failure) when the committed logs' build id differs from the current build; M0 to M6 re-run on both backends |
+| W6 | **The new place** | L | W0–W5 | AB-T-0713 | The bookshop built in the Mac editor by an AppProbe scenario; After Hours' bookshop level; its recorded sessions replayed in three runtimes on both backends; 60 fps at 1080p |
+| W7 | **Agents and the guide** | S | W1, W2, W5 | AB-T-0714 | An agent session blocks out a room; the skill's building rules extended to pieces and part lists; the guide's chapter and its scenario |
+| W8 | **M7 acceptance** | S | all | AB-T-0715 | The eleven checks above; the Rush and After Hours logs re-recorded on M7's build, and a CI warning (not a failure) when the committed logs' build id differs from the current build; M0 to M6 re-run on both backends |
 
 ```
 W0 pieces ───────► W1 blockout ──┬─► W6 the new place ──────┐
@@ -139,8 +140,8 @@ to separate files or run one after the other.
 
 ## In or out: the operator's choices
 
-The four mesheditor tasks are M7's core. These sit next to it and are listed so the operator can choose. None is in
-the workstreams above until the operator puts it in.
+The four mesheditor tasks are M7's core. These sit next to it and were listed so the operator could choose. On
+approval (2026-11-29) none was put in: each stays an open task or a PRD row, and the operator can put one in later.
 
 | Item | Why it's near M7 | Size |
 |---|---|---|
@@ -165,23 +166,23 @@ Carried whatever is chosen (as in M6):
 - AB-T-0681 (PR 74's old screenshots), the operator's step;
 - the rollback gaps AB-T-0657 to 0659, the XR findings AB-T-0660 to 0662, and the asks owed to other areas.
 
-## Decisions for the operator
+## Decisions (AB-D-0309)
 
-Proposed, with this draft's recommendation first:
+Approved 2026-11-29: the operator took the first option of each, as recommended.
 1. **The canonical matrix and the cafe's props.** The espresso machine is in the scene the canonical matrix draws (its
    playground checks and its film exports), in the game app's test fixture, in M6's saves acceptance and in the Rush.
    The canonical digests are never re-blessed, and a changed prop also changes saves' asset fingerprints. Either:
-   - **decimate new and copied props only** (recommended): the cafe and the park keep their TRELLIS props, and the
+   - **decimate new and copied props only** (taken): the cafe and the park keep their TRELLIS props, and the
      bookshop uses decimated copies with levels. The cafe's props are swapped later, with a baseline the operator
      authorises then; or
    - **decimate in place**, with a new canonical baseline the operator authorises at M7's acceptance.
 2. **A piece in a scene** is either:
-   - **a file the editor makes** (recommended): the scene names a GLB, and the piece's parameters live beside it.
+   - **a file the editor makes** (taken): the scene names a GLB, and the piece's parameters live beside it.
      Loading a scene runs no generator, so the runtime and the save fingerprint see only files; or
    - **a node that builds its geometry and colliders at load**, which puts the generator inside the determinism
      boundary.
 3. **Who makes pieces and part-list props.** Either:
-   - **the editor makes them too** (recommended): the generators use `dmath` and no `**`, and byte equality between
+   - **the editor makes them too** (taken): the generators use `dmath` and no `**`, and byte equality between
      Node and the Mac editor is part of checks 1 and 7. `writeGLB` uses `Math.pow` today (`glb.js:8`, marked "content
      tool, not simulation"), so if pieces are written through it, that path moves to `dmath` too; or
    - **Node content tools only**: then the editor places what a tool made and can't edit a piece's parameters, which
