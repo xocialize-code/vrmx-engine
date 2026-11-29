@@ -6,13 +6,13 @@ decisions and any new tasks are filed on approval. The PRD's M7 row (§8) stays 
 *M7 builds on M6 (done 2026-11-27 by the operator's call: [acceptance/](acceptance/README.md), "Result: M6's
 acceptance", receipts AB-R-1200 to 1211), which made games others can build. They can build them only in the places we
 already have: the cafe, its back room and the park. M6 left a new set out as content work outside the plan (its
-decision 8). Making a place still means writing a generator script, boxes and cylinders through `writeGLB`, or sending
-a prop through TRELLIS and getting back 35,000 to 40,000 triangles. M7 closes that gap.*
+decision 8). Making a place still means writing a generator script that puts boxes through `writeGLB`, or sending a
+prop through TRELLIS, which our own settings cap at 40,000 faces. M7 closes that gap.*
 
 *Where this draft's facts come from:*
 - *the PRD's M7 row and feature map (§5.3, §5.19);*
 - *the mesheditor review (`research/mesheditor-review.md`) and its four open tasks, AB-T-0674 to 0677;*
-- *M6's carried checks and the 30 tasks open on 2026-11-29;*
+- *M6's carried checks and the 38 tasks open on 2026-11-29;*
 - *a look at the repository on 2026-11-29 (below).*
 
 *The theme is the PRD's proposal. The new place, the decisions and the in-or-out list are this draft's proposals, and
@@ -32,11 +32,12 @@ flickering surfaces, and holds a playable level.**
    has). A character walks up the stairs and through the doorways. The same parameters give the same bytes in Node and
    in the Mac editor (decision 3).
 2. **Blockout in the editor.** A piece is added from the editor and its parameters are edited in the inspector, from
-   the piece's schema. It snaps to a grid and is re-made when its parameters change. Each edit is one undo step, and
+   the piece's schema. It snaps to a visible grid whose size can be set, and to the ends of other pieces, and it is
+   re-made when its parameters change. Each edit is one undo step, and
    nothing is typed as JSON. Through MCP an agent does the same with the existing generic ops (decision 5).
 3. **Rounder props from a part list.** A signed-distance generator turns a JSON list of parts into a welded GLB with
    vertex colours. A part is a shape combined by union, subtract or intersect, with a smooth blend, mirroring and a
-   colour. The starter item pack's boxes-and-cylinders props are remade with it, and every file has a `LICENCES.md`
+   colour. The starter item pack's box-and-cylinder props are remade with it, and every file has a `LICENCES.md`
    row.
 4. **Imported props are made light.** A content tool decimates a prop part by part:
    - parts under a minimum face count are left alone;
@@ -45,14 +46,15 @@ flickering surfaces, and holds a playable level.**
    - it refuses a `.vrm` or `.vrma`.
 
    A decimated TRELLIS prop meets a triangle target, and a person judges it in a hand test against stills of the
-   original from fixed cameras. Its texture bytes are a separate question (below), because they are half of each
-   file.
+   original from fixed cameras. Its texture bytes are a separate question (below), because they are 49 to 63 % of
+   each file.
 5. **A `LOD` node.** The PRD's P1 `LOD` node shows one of a model's levels by its distance from the camera:
    - the level is a pure function of the frame's camera and the node's pose, so scrubbing equals export;
    - it carries no hysteresis or other state from earlier frames;
    - colliders always come from the base level, and nothing about the level choice reaches the simulation.
 
-   The decimation tool writes the levels.
+   The decimation tool writes the levels. A test moves the camera through a level change and compares the scrubbed
+   frames with the exported ones.
 6. **Flicker is found before anyone sees it.** A coplanar-overlap check reports overlapping near-coplanar faces from
    `game op=validate` and the content tools' checks. Each report names the meshes, the faces, a severity and a fix.
    The sample's sets and the new place report none, or a listed few the operator accepts.
@@ -81,16 +83,16 @@ Hours' `shelf` behaviour, so the work stays on the place and not on new game cod
 
 | Need | State on 2026-11-29 |
 |---|---|
-| Making a set | Generator scripts per set (`content/sample/tools/make-*.mjs`, `generate-park.mjs`) through `@vrmxg/model`'s `writeGLB`, which writes boxes with flat PBR colours and KHR colliders and triggers. Not a general exporter |
+| Making a set | Generator scripts per set (`content/sample/tools/make-*.mjs`) through `@vrmxg/model`'s `writeGLB`, which writes boxes with flat PBR colours and KHR colliders and triggers. Not a general exporter |
 | Building pieces | None. The PRD lists "blockout primitives and a tile/grid layout tool" as P2 (§5.3) |
-| Starter props | 17 VRMXI items made of boxes and cylinders by `content/starter/tools/glb.mjs` |
-| Imported props | Five TRELLIS props in `content/sample/props/`, 35,068 to 39,782 triangles each. Images are 1.19 to 2.46 MB of each 2.45 to 4.95 MB file |
-| Where they are drawn | The espresso machine is in `cafe.vrmxs` and its five variants (the playground's default scene, which the canonical matrix draws) and in the Morning Rush's four scenes. The bench, planter, lamp and vending machine are in `park.vrmxs` |
+| Starter props | 17 VRMXI items: 14 made of boxes and cylinders by `content/starter/tools/glb.mjs`, and a sword, an axe and a hammer from mesh2motion's CC0 meshes (`make-items.mjs`) |
+| Imported props | Five TRELLIS props in `content/sample/props/` (`generate-prop.mjs`, `generate-park.mjs`, with `max_faces: 40000`), 35,068 to 39,782 triangles each. Images are 1.19 to 2.46 MB of each 2.45 to 4.95 MB file, 49 to 63 % |
+| Where they are drawn | The espresso machine is in `cafe.vrmxs` and its five variants, in all five sequences (which load `cafe.vrmxs`) and in the Morning Rush's four scenes. So the canonical matrix draws it, in the playground's checks and in the film exports. It is also in the game app's test fixture (`apps/game/test/fixtures/game/`), in `acceptance/m6/saves.mjs` and in the hand tests' level results. The bench, planter, lamp and vending machine are in `park.vrmxs` |
 | Decimation | None. three r187 ships meshoptimizer's simplifier (`examples/jsm/libs/meshopt_simplifier.module.js`), which `SimplifyModifier` uses. Nothing in the engine calls it yet |
 | `LOD` node, instancing | Neither is built (PRD §5.3, both P1) |
 | Generated colliders | A Model's `trimesh` and `convex` modes are reported as skipped, as they have been since M0 (`engine/packages/model/src/library.js:4`) |
 | Coplanar-overlap check | None |
-| Grid snapping | Shape handles snap their sizes (`apps/editor/src/viewport/shapes.js`). Moving a node has no grid |
+| Grid snapping | The move gizmo snaps to 0.25 m (15° for rotation, 0.1 for scale), on by default with a toolbar toggle (`apps/editor/src/host.js`), and shape handles snap their sizes (`apps/editor/src/viewport/shapes.js`). There is no visible grid, no grid size to set, and no snapping one piece to another |
 | MCP's tool list | 21 tools at about 1,958 tokens headless, 22 at about 2,087 in the editor, against limits of 2,000 and 2,200 (`engine/packages/mcp/test/mcp.test.mjs`) |
 | Agent building rules | In the `vrmxg` skill since M6 W8 (AB-T-0678) |
 
@@ -99,7 +101,7 @@ Hours' `shelf` behaviour, so the work stays on the place and not on new game cod
 | Piece | Where | New or changed |
 |---|---|---|
 | Building-piece generator: parameters to geometry and colliders to GLB bytes, portable maths | `engine/packages/model` | New |
-| A piece in a scene: its parameters, re-made on change, a grid for moving nodes | `engine/packages/registry`, `editor-core`, `apps/editor` | Changed |
+| A piece in a scene: its parameters, re-made on change; a visible grid with a size, and piece-to-piece snapping | `engine/packages/registry`, `model`, `editor-core`, `apps/editor` | Changed |
 | Signed-distance part list and surface-nets mesher | `content/starter/tools/` (or `@vrmxg/model` if the editor makes them, decision 3) | New |
 | Decimation with a per-part guard; LOD levels | `engine/packages/model`, `content/sample/tools/` | New |
 | The `LOD` node | `engine/packages/registry`, `model`, `render` | New |
@@ -114,21 +116,22 @@ Sizes are rough: S about a day, M a few days, L a week or more.
 | # | Workstream | Size | Needs | Task | What |
 |---|---|---|---|---|---|
 | W0 | **Building pieces** | M | none | AB-T-0677 | The generator in `@vrmxg/model`: walls with openings (earcut through three's `Shape` with holes and `ExtrudeGeometry`), arches, columns, stairs and roofs, mouldings from profiles; box colliders for walls, steps and columns. `dmath`, no `**`, and the same bytes in V8 and JSC, if decision 3 has the editor make them |
-| W1 | **Blockout in the editor** | L | W0 | filed on approval | A piece node or a piece kind of Model (decision 2): its parameters in the inspector from its schema; re-made on change into a project file; a grid for moving nodes; one undo step each; MCP through `describe` and the generic ops |
-| W2 | **Part-list props** | M | none | AB-T-0676 | The signed-distance part list and a surface-nets mesher, written fresh from the published formulas (no port of mesheditor's file, whose credits carry no terms); welded GLBs with vertex colours; the starter item pack's props remade |
+| W1 | **Blockout in the editor** | L | W0 | filed on approval | A piece node or a piece kind of Model (decision 2): its parameters in the inspector from its schema; re-made on change into a project file; a visible grid with a size you set, and pieces that snap to each other's ends; one undo step each; MCP through `describe` and the generic ops |
+| W2 | **Part-list props** | M | none | AB-T-0676 | The signed-distance part list and a surface-nets mesher, written fresh from the published formulas (no port of mesheditor's file: its credits name no licence, and their terms weren't checked); welded GLBs with vertex colours; the starter item pack's props remade |
 | W3 | **Decimation and levels** | M | none | AB-T-0674 | The guard around three's meshopt simplifier (per part, small parts kept, bounds, face-count and finite checks, one gentler retry, then the original); refuses VRM; levels written for the `LOD` node; a prop's texture size as a separate step (open question). Applies to new or copied props, unless decision 1 says otherwise |
 | W4 | **The `LOD` node** | M | W3 | filed on approval | Levels by camera distance as a pure function of the frame; colliders from the base level; frame hashes and scrub-equals-export checked with a level change on screen |
 | W5 | **Coplanar-overlap check** | M | none | AB-T-0675 | mesheditor's `detectZFighting` ported to plain arrays, with the Apache-2.0 text beside it and our changes marked; reported by `game op=validate` within MCP's budget and by the content tools' checks; the sample's sets checked |
 | W6 | **The new place** | L | W0–W5 | filed on approval | The bookshop built in the Mac editor by an AppProbe scenario; After Hours' bookshop level; its recorded sessions replayed in three runtimes on both backends; 60 fps at 1080p |
-| W7 | **Agents and the guide** | S | W1, W5 | filed on approval | An agent session blocks out a room; the skill's building rules extended to pieces and part lists; the guide's chapter and its scenario |
-| W8 | **M7 acceptance** | S | all | filed on approval | The eleven checks above; the Rush and After Hours logs re-recorded on M7's build; M0 to M6 re-run on both backends |
+| W7 | **Agents and the guide** | S | W1, W2, W5 | filed on approval | An agent session blocks out a room; the skill's building rules extended to pieces and part lists; the guide's chapter and its scenario |
+| W8 | **M7 acceptance** | S | all | filed on approval | The eleven checks above; the Rush and After Hours logs re-recorded on M7's build, and a CI check that the committed logs' build id matches the current build; M0 to M6 re-run on both backends |
 
 ```
-W0 pieces ───────► W1 blockout in the editor ──┬─► W7 agents and guide ──┐
-W2 part-list props ────────────────────────────┤                         │
-W3 decimation ───► W4 LOD node ────────────────┼─► W6 the new place ─────┼─► W8
-W5 overlap check ──────────────────────────────┘                         │
-(carried M6 work the operator puts in) ──────────────────────────────────┘
+W0 pieces ───────► W1 blockout ──┬─► W6 the new place ──────┐
+W2 part-list props ──────────────┤                           │
+W3 decimation ───► W4 LOD node ──┤                           ├─► W8 acceptance
+W5 overlap check ────────────────┘                           │
+W1, W2, W5 ──────► W7 agents and guide ──────────────────────┤
+carried M6 work the operator puts in ────────────────────────┘
 ```
 
 Four streams can start at once: W0, W2, W3 and W5. W1 and W4 both touch the registry and `@vrmxg/model`, so they keep
@@ -149,17 +152,25 @@ the workstreams above until the operator puts it in.
 | Generated colliders: a Model's `trimesh` and `convex` modes | Skipped since M0. An imported set with no KHR colliders has no collision today. Pieces bring their own | M |
 | The grid layout tool (PRD §5.3, P2) | Pieces on a grid are most of it; a tile palette would be more | M |
 | Instanced and batched mesh nodes (PRD §5.3, P1) | Shelves of books and repeated columns are the case for them | M |
-| Texture size for imported props (KTX2, PRD §5.19, P1) | Half of each TRELLIS prop's bytes are images | M |
+| Texture size for imported props (KTX2, PRD §5.19, P1) | 49 to 63 % of each TRELLIS prop's bytes are images | M |
+| AB-T-0628: props that carry a project file path typed as asset references | A piece's file and a prop's levels are file paths too | S |
+| AB-T-0669: Export Game leaves out a root `behaviours.js` that game.json doesn't name | A new level's behaviours have to reach the build | S |
 
-Carried whatever is chosen (as in M6): AB-T-0666 (the canonical matrix's single odd WebGPU loads), AB-T-0511 (the base
-Mac), AB-T-0642 (a real gamepad and VoiceOver), AB-T-0640, AB-T-0680, AB-T-0557, AB-T-0591, AB-T-0596, AB-T-0610,
-AB-T-0556, the rollback gaps AB-T-0657 to 0659, the XR findings AB-T-0660 to 0662, and the asks owed to other areas.
+Carried whatever is chosen (as in M6):
+- AB-T-0666 (the canonical matrix's single odd WebGPU loads), AB-T-0511 (the base Mac), AB-T-0642 (a real gamepad and
+  VoiceOver);
+- AB-T-0640, AB-T-0680, AB-T-0557, AB-T-0591, AB-T-0596, AB-T-0610, AB-T-0556;
+- the editor's and character layers' small gaps AB-T-0632 to 0635 and AB-T-0663, project-module import AB-T-0654,
+  `tree.detached` AB-T-0655, picked up where a workstream touches the same files;
+- AB-T-0681 (PR 74's old screenshots), the operator's step;
+- the rollback gaps AB-T-0657 to 0659, the XR findings AB-T-0660 to 0662, and the asks owed to other areas.
 
 ## Decisions for the operator
 
 Proposed, with this draft's recommendation first:
-1. **The canonical matrix and the cafe's props.** The espresso machine is in the scene the canonical matrix draws, and
-   the canonical digests are never re-blessed. Either:
+1. **The canonical matrix and the cafe's props.** The espresso machine is in the scene the canonical matrix draws (its
+   playground checks and its film exports), in the game app's test fixture, in M6's saves acceptance and in the Rush.
+   The canonical digests are never re-blessed, and a changed prop also changes saves' asset fingerprints. Either:
    - **decimate new and copied props only** (recommended): the cafe and the park keep their TRELLIS props, and the
      bookshop uses decimated copies with levels. The cafe's props are swapped later, with a baseline the operator
      authorises then; or
@@ -171,7 +182,8 @@ Proposed, with this draft's recommendation first:
      boundary.
 3. **Who makes pieces and part-list props.** Either:
    - **the editor makes them too** (recommended): the generators use `dmath` and no `**`, and byte equality between
-     Node and the Mac editor is part of checks 1 and 7; or
+     Node and the Mac editor is part of checks 1 and 7. `writeGLB` uses `Math.pow` today (`glb.js:8`, marked "content
+     tool, not simulation"), so if pieces are written through it, that path moves to `dmath` too; or
    - **Node content tools only**: then the editor places what a tool made and can't edit a piece's parameters, which
      makes blockout much weaker.
 4. **Decimation and LOD stay off characters.** No `.vrm` or `.vrma` is decimated or given levels. VRMXW wearables and
@@ -188,9 +200,9 @@ Proposed, with this draft's recommendation first:
 - **How "looks the same" is judged after decimation.** This draft proposes a person's look at fixed-camera stills in
   the hand test, with a pixel-difference number recorded beside it but not used as a gate. A judge model never fails a
   row.
-- **Textures.** Decimation cuts triangles, not bytes: about half of each TRELLIS prop's file is images. KTX2 is in the
-  in-or-out list.
-- **Touch and the iPhone**, terrain, lightmaps (xatlas), localisation and visual scripting stay later, as in M6.
+- **Textures.** Decimation cuts triangles, not bytes: 49 to 63 % of each TRELLIS prop's file is images. KTX2 is in
+  the in-or-out list.
+- **Touch and the iPhone**, terrain, lightmaps (xatlas), localisation and visual scripting stay out of M7.
 - **Networking and XR.** The spikes have verdicts (lockstep now, rollback after AB-T-0657 to 0659; no WebXR in
   WKWebView). Whether either becomes a workstream is still open; this draft leaves both out.
 
@@ -199,12 +211,12 @@ Proposed, with this draft's recommendation first:
 | Risk | Effect | Handling |
 |---|---|---|
 | A generator writes different bytes in V8 and JSC | The editor's saved place differs from Node's; replays and the save fingerprint split | `dmath`, no `**`, and a test that compares the bytes from both runtimes (decision 3) |
-| Decimation changes what's drawn in canonical cells | The matrix fails, and re-blessing is against the rules | Decision 1: copies only, or a baseline the operator authorises |
+| Decimation changes what's drawn in canonical cells | The matrix fails, and re-blessing is against the rules; fixtures and saves' fingerprints change | Decision 1: copies only, or a baseline the operator authorises |
 | A decimated prop looks wrong | A prop breaks up or loses its details | The per-part guard and rollback, small parts kept, a person's look in the hand test |
 | LOD switching breaks exact export | Scrubbed frames differ from exported ones | The level is a pure function of the frame; check 5 tests a level change on screen |
+| Content changes force re-recording | The Rush and After Hours logs stop replaying mid-milestone | Re-recording is a named step of W8. CI doesn't notice a changed build today, so W8 adds a check that compares the committed logs' build id with the current build |
 | The editor work has no natural end again | M7 becomes a modelling tool | Checks 2 and 7 are the limit: what the bookshop's scenario needs. Mesh editing stays out (the mesheditor review's verdict) |
 | The overlap check reports too much on existing sets | Validate becomes noise agents ignore | Tolerances set on the sample's sets first; a listed few accepted by the operator |
-| Content changes force re-recording | The Rush and After Hours logs stop replaying mid-milestone | Re-recording is a named step of W8; CI's notice of a changed build is the reminder |
 
 ## Where things come from
 
