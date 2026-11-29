@@ -660,7 +660,10 @@ scheme origin's timer resolves 1 ms (AB-L-0346), and each WKWebView load is a fr
   again for the SSIM step. Every runner here that draws takes it too: `acceptance/chromium.mjs`, `wkwebview.sh`, `m2/`,
   `m3/`, and `apps/playground/scripts/` (`chromium-check.mjs`, every `*-chromium.mjs`, and every `*-wkwebview.sh`).
   `FLEET_GPU_DIR` moves the folder and `VRMXG_GPU_LOCK` the lock directory itself (tests only: a lock elsewhere
-  excludes nobody). A timed-out `run` exits 75, as `bridge gpu run` does.
+  excludes nobody; nothing is made beside it). A timed-out `run` exits 75 and a command killed by a signal 128 + its
+  number, as with `bridge gpu run`. **Switching over:** an old copy of the script (an old worktree) still takes
+  `/tmp/vrmxg-gpu.lock`, so for now a taker also waits while that has a live holder; the old copy doesn't wait for the
+  new lock, so rebase a worktree before running GPU work from it.
 - **A quiet GPU before each cell.** With the lock held and nothing of the matrix's running, it waits for three samples in
   a row (5 s apart) with the GPU's utilisation ≤ 30 % and no GPU-using process at ≥ 5 % CPU. It waits up to
   `--quiet-wait` minutes (20), then stops; `--allow-load` carries on, records the cell in `notQuiet`, and the run can't

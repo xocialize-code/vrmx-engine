@@ -38,7 +38,7 @@ test('take, status, release; a second take waits for the first', async () => {
   fs.mkdirSync(dir); claimFile(path.join(dir, 'owner.json'), { pid: process.ppid, who: 'live' });
   const queued = path.join(path.dirname(dir), 'waiting', `${process.pid}.json`);
   let sawQueued = null;
-  await assert.rejects(acquireGpuLock({ dir, waitMs: 60, pollMs: 5, onWait: () => setTimeout(() => { sawQueued = fs.existsSync(queued) && JSON.parse(fs.readFileSync(queued, 'utf8')); }, 10) }), new RegExp(`held by pid ${process.ppid} \\(live\\) since ${new Date().getUTCFullYear()}`));
+  await assert.rejects(acquireGpuLock({ dir, waitMs: 500, pollMs: 5, onWait: () => setTimeout(() => { sawQueued = fs.existsSync(queued) && JSON.parse(fs.readFileSync(queued, 'utf8')); }, 10) }), (e) => e.code === 'GPU_LOCK_TIMEOUT' && new RegExp(`held by pid ${process.ppid} \\(live\\) since \\d{4}-`).test(e.message));
   assert.equal(sawQueued?.kind, 'waiting', 'a queued taker writes waiting/<pid>.json');
   assert.ok(!fs.existsSync(queued), 'and removes it when it stops waiting');
   assert.equal(lockStatus(dir).pid, process.ppid, 'a live holder is never taken over');
@@ -102,15 +102,19 @@ test('an owner.json that is not a version-1 claim counts as no owner: stale afte
 test('FLEET_GPU_HELD from bridge gpu run makes the take a no-op', async () => {
   const dir = path.join(tmp(), 'lock');
   fs.mkdirSync(dir); claimFile(path.join(dir, 'owner.json'), { pid: process.ppid, who: 'bridge gpu run' });
-  const saved = process.env.FLEET_GPU_HELD;
+  const saved = process.env.FLEET_GPU_HELD, savedOurs = process.env.VRMXG_GPU_LOCK_HELD;
   process.env.FLEET_GPU_HELD = String(process.ppid);
+  process.env.VRMXG_GPU_LOCK_HELD = deadPid(); // a stale value left by an old holder doesn't hide FLEET_GPU_HELD
   try {
     assert.ok(heldByEnv(dir));
     const inner = await acquireGpuLock({ dir, waitMs: 0 });
     assert.equal(inner.held, process.ppid);
     inner();
     assert.equal(lockStatus(dir).pid, process.ppid);
-  } finally { if (saved === undefined) delete process.env.FLEET_GPU_HELD; else process.env.FLEET_GPU_HELD = saved; }
+  } finally {
+    if (saved === undefined) delete process.env.FLEET_GPU_HELD; else process.env.FLEET_GPU_HELD = saved;
+    if (savedOurs === undefined) delete process.env.VRMXG_GPU_LOCK_HELD; else process.env.VRMXG_GPU_LOCK_HELD = savedOurs;
+  }
 });
 
 test('announced GPU work: live claims only, one tenant per drawing process, temporary names skipped', () => {
@@ -129,4 +133,30 @@ test('announced GPU work: live claims only, one tenant per drawing process, temp
   assert.equal(t[0].pid, process.pid);
   assert.deepEqual(t[0].who.split(' + ').sort(), ['gaea', 'mlx-engine']);
   assert.deepEqual(t[0].detail, { plugin: 'x', model: 'y' });
+});
+
+test('an owner.json that is not an exclusive claim, or names a bad gpu_pid, is not a live holder', () => {
+  const dir = path.join(tmp(), 'lock');
+  fs.mkdirSync(dir); claimFile(path.join(dir, 'owner.json'), { kind: 'announce', pid: process.ppid, who: 'wrong kind' });
+  assert.equal(lockStatus(dir).noOwner, true);
+  claimFile(path.join(dir, 'owner.json'), { pid: process.ppid, gpu_pid: 0, who: 'bad gpu_pid' });
+  assert.equal(lockStatus(dir).alive, false);
+});
+
+test('an old copy\'s lock (/tmp/vrmxg-gpu.lock) with a live holder is waited for; a dead one is ignored', () => {
+  const base = tmp(), legacy = path.join(base, 'legacy.lock');
+  fs.mkdirSync(legacy); fs.writeFileSync(path.join(legacy, 'owner.json'), JSON.stringify({ pid: process.ppid, who: 'old script', since: Date.now() }));
+  const take = (extra) => spawnSync(process.execPath, ['--input-type=module', '-e',
+    `import { acquireGpuLock } from ${JSON.stringify(path.join(import.meta.dirname, '..', 'gpu-lock.mjs'))};
+     try { const r = await acquireGpuLock({ dir: ${JSON.stringify(path.join(base, 'lock'))}, waitMs: 100, pollMs: 5 }); r(); console.log('took'); }
+     catch (e) { console.log(e.code, e.message); }`], { encoding: 'utf8', env: { ...process.env, VRMXG_GPU_LOCK_HELD: '', FLEET_GPU_HELD: '', VRMXG_GPU_LEGACY_LOCK: legacy, ...extra } }).stdout;
+  assert.match(take(), /GPU_LOCK_TIMEOUT .*legacy\.lock \(an old copy of gpu-lock\.mjs\) is held by pid \d+ \(old script\)/);
+  fs.writeFileSync(path.join(legacy, 'owner.json'), JSON.stringify({ pid: +deadPid(), who: 'old script', since: Date.now() }));
+  assert.equal(take().trim(), 'took');
+});
+
+test('an empty FLEET_GPU_DIR counts as unset, as bridge gpu reads it', () => {
+  const out = spawnSync(process.execPath, ['--input-type=module', '-e', `import { FLEET_DIR, LOCK_DIR } from ${JSON.stringify(path.join(import.meta.dirname, '..', 'gpu-lock.mjs'))}; console.log(FLEET_DIR, LOCK_DIR)`],
+    { encoding: 'utf8', env: { ...process.env, FLEET_GPU_DIR: '', VRMXG_GPU_LOCK: '' } }).stdout.trim();
+  assert.equal(out, '/Users/Shared/fleet-gpu /Users/Shared/fleet-gpu/exclusive.lock');
 });
