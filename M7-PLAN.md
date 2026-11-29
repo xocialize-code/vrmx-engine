@@ -85,7 +85,7 @@ Hours' `shelf` behaviour, so the work stays on the place and not on new game cod
 |---|---|
 | Making a set | Generator scripts per set (`content/sample/tools/make-*.mjs`) through `@vrmxg/model`'s `writeGLB`, which writes boxes with flat PBR colours and KHR colliders and triggers. Not a general exporter |
 | Building pieces | None. The PRD lists "blockout primitives and a tile/grid layout tool" as P2 (§5.3) |
-| Starter props | 17 VRMXI items: 14 made of boxes and cylinders by `content/starter/tools/glb.mjs`, and a sword, an axe and a hammer from mesh2motion's CC0 meshes (`make-items.mjs`) |
+| Starter props | 17 VRMXI items: 13 made of boxes and cylinders by `content/starter/tools/glb.mjs`, an empty spawn marker, and a sword, an axe and a hammer from mesh2motion's CC0 meshes (`make-items.mjs`) |
 | Imported props | Five TRELLIS props in `content/sample/props/` (`generate-prop.mjs`, `generate-park.mjs`, with `max_faces: 40000`), 35,068 to 39,782 triangles each. Images are 1.19 to 2.46 MB of each 2.45 to 4.95 MB file, 49 to 63 % |
 | Where they are drawn | The espresso machine is in `cafe.vrmxs` and its five variants, in all five sequences (which load `cafe.vrmxs`) and in the Morning Rush's four scenes. So the canonical matrix draws it, in the playground's checks and in the film exports. It is also in the game app's test fixture (`apps/game/test/fixtures/game/`), in `acceptance/m6/saves.mjs` and in the hand tests' level results. The bench, planter, lamp and vending machine are in `park.vrmxs` |
 | Decimation | None. three r187 ships meshoptimizer's simplifier (`examples/jsm/libs/meshopt_simplifier.module.js`), which `SimplifyModifier` uses. Nothing in the engine calls it yet |
@@ -123,7 +123,7 @@ Sizes are rough: S about a day, M a few days, L a week or more.
 | W5 | **Coplanar-overlap check** | M | none | AB-T-0675 | mesheditor's `detectZFighting` ported to plain arrays, with the Apache-2.0 text beside it and our changes marked; reported by `game op=validate` within MCP's budget and by the content tools' checks; the sample's sets checked |
 | W6 | **The new place** | L | W0–W5 | filed on approval | The bookshop built in the Mac editor by an AppProbe scenario; After Hours' bookshop level; its recorded sessions replayed in three runtimes on both backends; 60 fps at 1080p |
 | W7 | **Agents and the guide** | S | W1, W2, W5 | filed on approval | An agent session blocks out a room; the skill's building rules extended to pieces and part lists; the guide's chapter and its scenario |
-| W8 | **M7 acceptance** | S | all | filed on approval | The eleven checks above; the Rush and After Hours logs re-recorded on M7's build, and a CI check that the committed logs' build id matches the current build; M0 to M6 re-run on both backends |
+| W8 | **M7 acceptance** | S | all | filed on approval | The eleven checks above; the Rush and After Hours logs re-recorded on M7's build, and a CI warning (not a failure) when the committed logs' build id differs from the current build; M0 to M6 re-run on both backends |
 
 ```
 W0 pieces ───────► W1 blockout ──┬─► W6 the new place ──────┐
@@ -214,7 +214,7 @@ Proposed, with this draft's recommendation first:
 | Decimation changes what's drawn in canonical cells | The matrix fails, and re-blessing is against the rules; fixtures and saves' fingerprints change | Decision 1: copies only, or a baseline the operator authorises |
 | A decimated prop looks wrong | A prop breaks up or loses its details | The per-part guard and rollback, small parts kept, a person's look in the hand test |
 | LOD switching breaks exact export | Scrubbed frames differ from exported ones | The level is a pure function of the frame; check 5 tests a level change on screen |
-| Content changes force re-recording | The Rush and After Hours logs stop replaying mid-milestone | Re-recording is a named step of W8. CI doesn't notice a changed build today, so W8 adds a check that compares the committed logs' build id with the current build |
+| Content changes force re-recording | The Rush and After Hours logs stop replaying mid-milestone | Re-recording is a named step of W8. CI doesn't notice a changed build today, so W8 adds a warning, not a failure, when the committed logs' build id differs from the current build |
 | The editor work has no natural end again | M7 becomes a modelling tool | Checks 2 and 7 are the limit: what the bookshop's scenario needs. Mesh editing stays out (the mesheditor review's verdict) |
 | The overlap check reports too much on existing sets | Validate becomes noise agents ignore | Tolerances set on the sample's sets first; a listed few accepted by the operator |
 
