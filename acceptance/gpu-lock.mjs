@@ -113,7 +113,7 @@ export function gpuTenants(dir = LOCK_DIR) {
 
 /** The old lock's live holder ({ pid, who, legacy: true }), or null. Its owner.json had no v and since in ms. */
 function legacyHolder(dir) {
-  if (path.resolve(dir) === LEGACY_LOCK_DIR) return null;
+  if (path.resolve(dir) === path.resolve(LEGACY_LOCK_DIR)) return null;
   try {
     const o = JSON.parse(fs.readFileSync(path.join(LEGACY_LOCK_DIR, OWNER), 'utf8'));
     return positive(o?.pid) && alive(o.pid) && o.pid !== process.pid ? { pid: o.pid, who: o.who ?? null, legacy: true } : null;
