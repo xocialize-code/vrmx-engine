@@ -59,7 +59,7 @@ flickering surfaces, and holds a playable level.**
 6. **Flicker is found before anyone sees it.** A coplanar-overlap check reports overlapping near-coplanar faces from
    `game op=validate` and the content tools' checks. Each report names the meshes, the faces, a severity and a fix.
    The sample's sets and the new place report none, or a listed few the operator accepts.
-7. **A new place is built in the editor.** An AppProbe scenario builds the new place (proposed below) in the Mac
+7. **A new place is built in the editor.** An AppProbe scenario builds the new place (the bookshop, below) in the Mac
    editor, from New Project or an open project:
    - its shell is made from building pieces;
    - it is furnished with part-list props and at least one decimated prop with levels.
