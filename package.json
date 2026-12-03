@@ -1,8 +1,8 @@
 {
-  "name": "vrmxg",
+  "name": "vrmx-engine",
   "private": true,
   "license": "MIT OR Apache-2.0",
-  "description": "VRMXG engine workspace: engine packages and (later) apps",
+  "description": "VRMX Engine workspace (formerly VRMXG, vrmxa-game-engine): engine packages and apps",
   "type": "module",
   "workspaces": [
     "engine/packages/*",

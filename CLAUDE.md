@@ -1,4 +1,14 @@
-# VRMXG: area contract
+# VRMX Engine (VRMXG): area contract
+
+> **Moved, 2026-12-02.** This is the VRMX Engine, the VRMXG engine brought into the VRMX family. It was copied from
+> `../../vrmxa-game-engine` at its commit `4deff61` (history included; that repository is the git remote `legacy`,
+> fetch only). The old repository stays in place, unchanged, until the move is finished; never edit it from here.
+> Only the name changed: the folder, the root package (`vrmx-engine`) and the headings. Every machine-readable name
+> keeps its spelling, because builds, saves and replays carry them: the `@vrmxg/*` packages, the `vrmxg-*` commands,
+> `vrmxg-build.json`, the `vrmxg/deterministic` lint rule, the `vrmxg` skill and the bridge area `vrmxg`. Which
+> checkout is live during the move, a new GitHub repository, and whether the engine's name settles VRMX V5 are the
+> operator's word.
+
 
 ## Bridge identity
 
@@ -24,7 +34,10 @@ game UI app, an anime creator app, and later the avatar studio and the companion
 
 ## Repository
 
-[xocialize-code/vrmxa-game-engine](https://github.com/xocialize-code/vrmxa-game-engine), private, `main`. CI
+Local git repository, `main`, with no GitHub remote yet; its history came from
+[xocialize-code/vrmxa-game-engine](https://github.com/xocialize-code/vrmxa-game-engine) (private). The repositories
+it reads beside it (`../vrmxa-core`, `../VRMXA_Specification`, `../vrmxa-avatar-studio`) are reached through symlinks
+in `VRMX/` that point at the Development root, as a worktree reaches them. CI
 (`.github/workflows/ci.yml`) runs on Node 26 for every push and pull request. `reference/` and all VRM models are
 git-ignored; commit only what this session owns, staging by path. `npm run check` at the root runs lint (with
 `vrmxg/deterministic` on packages marked `"vrmxg": { "determinism": "simulation" }`), the type check and every package's tests.

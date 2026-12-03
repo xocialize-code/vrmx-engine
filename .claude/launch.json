@@ -6,7 +6,7 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "--prefix",
-        "/Volumes/Satechi/Development/vrmxa-game-engine/spike-physics/web",
+        "/Volumes/Satechi/Development/VRMX/vrmx-engine/spike-physics/web",
         "run",
         "dev"
       ],
@@ -17,7 +17,7 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "--prefix",
-        "/Volumes/Satechi/Development/vrmxa-game-engine/apps/playground",
+        "/Volumes/Satechi/Development/VRMX/vrmx-engine/apps/playground",
         "run",
         "dev"
       ],
@@ -28,7 +28,7 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "--prefix",
-        "/Volumes/Satechi/Development/vrmxa-game-engine/apps/editor",
+        "/Volumes/Satechi/Development/VRMX/vrmx-engine/apps/editor",
         "run",
         "dev"
       ],

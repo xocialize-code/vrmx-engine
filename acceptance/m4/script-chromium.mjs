@@ -26,7 +26,7 @@ const port = /** @type {any} */ (server.address()).port;
 
 const require = createRequire(path.join(here, '../../spike-determinism/web/package.json'));
 let chromiumMod;
-try { chromiumMod = require('playwright-core'); } catch { chromiumMod = createRequire('/Volumes/Satechi/Development/vrmxa-game-engine/spike-determinism/web/package.json')('playwright-core'); }
+try { chromiumMod = require('playwright-core'); } catch { chromiumMod = createRequire(new URL('../../spike-determinism/web/package.json', import.meta.url))('playwright-core'); }
 const exe = path.join(process.env.HOME, 'Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing');
 const browser = await chromiumMod.chromium.launch({ executablePath: exe, headless: true });
 const page = await browser.newPage();

@@ -1,4 +1,7 @@
-# VRMXG
+# VRMX Engine (VRMXG)
+
+> Moved here from `vrmxa-game-engine` on 2026-12-02; only the name changed (see [CLAUDE.md](CLAUDE.md)). The packages
+> keep the `@vrmxg/` scope.
 
 A three.js game engine built around the VRMX formats: VRMXA characters, VRMXW wearables and the proposed VRMXI game
 items, with a feature set modelled on Godot 4. It runs the interactive world (scene, physics, characters, cameras,
