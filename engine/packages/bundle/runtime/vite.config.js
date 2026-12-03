@@ -3,11 +3,11 @@ import path from 'node:path';
 import { defineConfig } from 'vite';
 import { vrmxgRuntime } from '../src/vite.js';
 // The minimal runtime, built into runtime/dist with its table (vrmxg-runtime.json): `npm run build:runtime -w
-// @vrmxg/bundle`. vrmxa-core is read from its repository beside this one (../vrmxa-core), in place (AB-D-0249), as the
+// @vrmxg/bundle`. vrmxa-core is read from its repository beside this one (../vrmx-core), in place (AB-D-0249), as the
 // apps read it. base './': a build is opened from wherever its folder is served.
 const here = (p) => path.resolve(import.meta.dirname, p);
 const pkg = JSON.parse(fs.readFileSync(here('../package.json'), 'utf8'));
-const core = here('../../../../../vrmxa-core');
+const core = here('../../../../../vrmx-core');
 // sql.js's script and WebAssembly are copied in as files (apps/playground/src/sqljs.js), so no chunk names them: their
 // licence is said here, and its text is in THIRD-PARTY-LICENCES.txt (vrmxa-core imports the package too)
 const sqlJs = (() => { try { return JSON.parse(fs.readFileSync(path.join(core, 'node_modules/sql.js/package.json'), 'utf8')); } catch { return { version: '', license: 'MIT' }; } })();

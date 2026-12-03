@@ -139,7 +139,7 @@ const cupboardManifest = {
 };
 
 // ---------------------------------------------------------------- characters and clips (need the sibling repos)
-const core = path.join(dev, 'vrmxa-core');
+const core = path.join(dev, 'vrmx-core');
 if (fs.existsSync(core)) {
   write('characters/mira.vrmxa', fs.readFileSync(path.join(core, 'fixtures/characters/full.vrmxa')));
   write('characters/hana.vrmxa', fs.readFileSync(path.join(core, 'fixtures/characters/minimal.vrmxa')));

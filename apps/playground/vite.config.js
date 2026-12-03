@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { vrmxgNotices } from '@vrmxg/bundle/notices';
 // The sample project is served as the site's files (scenes, models, clips by their refs); vrmxa-core is read
-// from its repository beside this one (../vrmxa-core, pinned in vrmxa-core.json), in place (AB-D-0249). base './' for the Mac wrapper's origins.
+// from its repository beside this one (../vrmx-core, pinned in vrmxa-core.json), in place (AB-D-0249). base './' for the Mac wrapper's origins.
 const here = (p) => path.resolve(import.meta.dirname, p);
 // THIRD-PARTY-LICENCES.txt in the build (M6 W7, AB-T-0624): the licence texts and notices of what the bundle includes;
 // the Mac app opens it from Help › Third-Party Notices
@@ -27,9 +27,9 @@ const starter = () => ({
 export default defineConfig({
   root: here('.'), base: './', publicDir: here('../../content/sample'),
   plugins: [vue(), vrmxgNotices({ name: 'vrmxg-playground', version: pkg.version }), starter()],
-  resolve: { alias: { '@vrmxa-core': here('../../../vrmxa-core/src'), '@content': here('../../content/sample') }, dedupe: ['three'] },
+  resolve: { alias: { '@vrmxa-core': here('../../../vrmx-core/src'), '@content': here('../../content/sample') }, dedupe: ['three'] },
   optimizeDeps: { exclude: ['sql.js'] },
   // game-ui.html: the game UI demo (M5 W3), a page of its own so the playground's page and checks don't move
   build: { outDir: here('dist'), emptyOutDir: true, target: 'safari16', chunkSizeWarningLimit: 4000, rolldownOptions: { input: { main: here('index.html'), 'game-ui': here('game-ui.html') } } },
-  server: { port: 5181, fs: { allow: [here('../..'), here('../../../vrmxa-core')] } },
+  server: { port: 5181, fs: { allow: [here('../..'), here('../../../vrmx-core')] } },
 });

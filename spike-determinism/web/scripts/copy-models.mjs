@@ -14,7 +14,7 @@ const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dev = path.resolve(web, '../../..'); // /Volumes/Satechi/Development
 const out = path.join(web, 'public', 'models');
 const physics = path.join(dev, 'vrmxa-game-engine/spike-physics/web/public/models');
-const kimodo = path.join(dev, 'vrmxa-core/assets/motions/kimodo');
+const kimodo = path.join(dev, 'vrmx-core/assets/motions/kimodo');
 const wanted = [
   ['spec.vrm', path.join(physics, 'spec.vrm')],
   ['vroid10.vrm', path.join(physics, 'vroid10.vrm')],

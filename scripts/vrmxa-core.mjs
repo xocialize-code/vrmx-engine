@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // vrmxa-core beside the repository, at the commit vrmxa-core.json pins (AB-A-0337). The apps bundle it, and the
-// character tests and acceptance runs read it from ../vrmxa-core; it's public, so no key is needed. A game build's
+// character tests and acceptance runs read it from ../vrmx-core; it's public, so no key is needed. A game build's
 // digest covers vrmxa-core's files, so a clone at another commit makes builds that recorded logs refuse.
 //
 //   node scripts/vrmxa-core.mjs             clone it beside the repository at the pinned commit if it's missing,
@@ -12,14 +12,14 @@
 //
 // pinState() is the same check for scripts that import this module (vrmxg-export warns on the repo's own game runtime, the
 // recorded Rush run refuses).
-// A worktree under .claude/worktrees/ reaches ../vrmxa-core through a symlink there, as it reaches
+// A worktree under .claude/worktrees/ reaches ../vrmx-core through a symlink there, as it reaches
 // VRMXA_Specification: ln -s <Development>/vrmxa-core .claude/worktrees/vrmxa-core
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.join(import.meta.dirname, '..');
-export const VRMXA_CORE_DIR = path.resolve(root, '../vrmxa-core');
+export const VRMXA_CORE_DIR = path.resolve(root, '../vrmx-core');
 export const VRMXA_CORE_PIN = JSON.parse(fs.readFileSync(path.join(root, 'vrmxa-core.json'), 'utf8'));
 const dir = VRMXA_CORE_DIR, pin = VRMXA_CORE_PIN;
 const git = (...a) => execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
