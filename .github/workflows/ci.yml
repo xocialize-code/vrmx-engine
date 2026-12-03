@@ -1,9 +1,10 @@
 # Lints, type-checks and tests the engine workspace, and runs the spikes that need no models, on every push
 # and pull request.
 # Modelled on xocialize-code/vrmxa-avatar-studio's ci.yml. The VRM models the character spikes need are
-# never committed (see .gitignore), so those suites run on the development Mac only. vrmx-core and
-# vrmx-specification are public (xocialize-code/vrmx-core, pinned in vrmxa-core.json; xocialize-code/vrmx-specification),
-# but CI does not check them out yet, so the tests that read characters and items skip here.
+# never committed (see .gitignore), so those suites run on the development Mac only. The repositories the engine
+# reads beside it are public and checked out beside it here, as on the Mac: vrmx-specification (spec.vrm) and
+# vrmx-core at the commit vrmxa-core.json pins (scripts/vrmxa-core.mjs clones it and installs its packages), so
+# the tests that read characters and items run.
 name: ci
 
 on:
@@ -23,14 +24,29 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: vrmx-engine
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: vrmx-engine
+
+      - name: Check out the specification beside it (spec.vrm)
+        uses: actions/checkout@v4
+        with:
+          repository: xocialize-code/vrmx-specification
+          path: vrmx-specification
+          lfs: true
 
       - uses: actions/setup-node@v4
         with:
           node-version: 26
           cache: npm
-          cache-dependency-path: "**/package-lock.json"
+          cache-dependency-path: "vrmx-engine/**/package-lock.json"
+
+      - name: vrmx-core beside it, at the pinned commit
+        run: node scripts/vrmxa-core.mjs
 
       - name: Install the workspace (postinstall applies engine/patches)
         run: npm ci
@@ -54,14 +70,14 @@ jobs:
         run: node content/starter/tools/check-licences.mjs
 
       - name: spike-registry
-        working-directory: spike-registry
+        working-directory: vrmx-engine/spike-registry
         run: npm ci && npm test && node scripts/mcp-client.mjs > /dev/null
 
       - name: The generated reference and llms.txt are what the code produces (AB-T-0611)
         run: node scripts/docs-reference.mjs --check
 
       - name: The documentation site builds, its links and anchors resolve, and the Worker's config is valid
-        working-directory: docs
+        working-directory: vrmx-engine/docs
         run: npm ci && npm run build && npm run links && npm run worker:check
         env:
           WRANGLER_SEND_METRICS: "false"
