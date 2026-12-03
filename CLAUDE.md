@@ -6,8 +6,7 @@
 > Only the name changed: the folder, the root package (`vrmx-engine`) and the headings. Every machine-readable name
 > keeps its spelling, because builds, saves and replays carry them: the `@vrmxg/*` packages, the `vrmxg-*` commands,
 > `vrmxg-build.json`, the `vrmxg/deterministic` lint rule, the `vrmxg` skill and the bridge area `vrmxg`. Which
-> checkout is live during the move, a new GitHub repository, and whether the engine's name settles VRMX V5 are the
-> operator's word.
+> checkout is live during the move, and whether the engine's name settles VRMX V5, are the operator's word.
 
 
 ## Bridge identity
@@ -34,10 +33,12 @@ game UI app, an anime creator app, and later the avatar studio and the companion
 
 ## Repository
 
-Local git repository, `main`, with no GitHub remote yet; its history came from
-[xocialize-code/vrmxa-game-engine](https://github.com/xocialize-code/vrmxa-game-engine) (private). The repositories
-it reads beside it (`../vrmxa-core`, `../VRMXA_Specification`, `../vrmxa-avatar-studio`) are reached through symlinks
-in `VRMX/` that point at the Development root, as a worktree reaches them. CI
+[xocialize-code/vrmx-engine](https://github.com/xocialize-code/vrmx-engine), **public** (2026-12-02, the operator's
+word), `main`; its history came from [xocialize-code/vrmxa-game-engine](https://github.com/xocialize-code/vrmxa-game-engine)
+(private). Everything it reads beside it is inside `VRMX/`: `../vrmx-core` (the reference library, public
+xocialize-code/vrmx-core, pinned in `vrmxa-core.json`) and `../vrmx-specification` (`spec.vrm`). The item, closet and
+interaction tests read VRMX-I 0.2's files frozen in `engine/packages/item/test/vrmxi-0.2/` until the engine moves to
+0.3 (AB-A-0370). Being public, nothing third-party, private or personal is committed. CI
 (`.github/workflows/ci.yml`) runs on Node 26 for every push and pull request. `reference/` and all VRM models are
 git-ignored; commit only what this session owns, staging by path. `npm run check` at the root runs lint (with
 `vrmxg/deterministic` on packages marked `"vrmxg": { "determinism": "simulation" }`), the type check and every package's tests.
