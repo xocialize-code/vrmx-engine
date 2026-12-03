@@ -1,9 +1,9 @@
 # Lints, type-checks and tests the engine workspace, and runs the spikes that need no models, on every push
 # and pull request.
 # Modelled on xocialize-code/vrmxa-avatar-studio's ci.yml. The VRM models the character spikes need are
-# never committed (see .gitignore), so those suites run on the development Mac only. vrmxa-core is public
-# (xocialize-code/vrmxa-core, pinned in vrmxa-core.json, AB-A-0337): CI could clone it with no key, but it
-# doesn't: the tests that read characters also need vrmx-specification, which is private, so they skip here.
+# never committed (see .gitignore), so those suites run on the development Mac only. vrmx-core and
+# vrmx-specification are public (xocialize-code/vrmx-core, pinned in vrmxa-core.json; xocialize-code/vrmx-specification),
+# but CI does not check them out yet, so the tests that read characters and items skip here.
 name: ci
 
 on:
