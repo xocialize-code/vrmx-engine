@@ -1,10 +1,10 @@
-// The starter item pack (M6 W4, AB-T-0647): game items as VRMXI (the draft, VRMXA_Specification's VRMXI-base-draft.md;
+// The starter item pack (M6 W4, AB-T-0647): game items as VRMXI (the draft, vrmx-specification's VRMXI-base-draft.md;
 // the engine's reader is @vrmxg/item), every one CC0 1.0.
 //
 //   node content/starter/tools/make-items.mjs [--check] [--source <mesh2motion-app-main>]
 //
 // Writes content/starter/items/*.vrmxi and items/provenance.json (tools/make-licences.mjs turns it into LICENCES.md
-// rows). Each item is checked by the specification's own checker (VRMXI §13) when VRMXA_Specification with the VRMXI
+// rows). Each item is checked by the specification's own checker (VRMXI §13) when vrmx-specification with the VRMXI
 // draft is beside the repository, and refused on any error or warning. --check builds in memory and fails when a
 // committed file differs.
 //
@@ -92,5 +92,5 @@ for (const [rel, data] of out) {
 }
 const dir = path.join(root, 'items');
 for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.vrmxi') && !out.has(`items/${x}`)) : []) { if (!check) fs.rmSync(path.join(dir, f)); differ.push(`items/${f} (stale)`); }
-console.log(`${ITEMS.length} items${checker ? ', each valid by the VRMXI checker' : ' (VRMXA_Specification with the VRMXI draft not found: not checked)'}; ${differ.length ? `${check ? 'differ' : 'wrote'}: ${differ.join(', ')}` : 'up to date'}`);
+console.log(`${ITEMS.length} items${checker ? ', each valid by the VRMXI checker' : ' (vrmx-specification with the VRMXI draft not found: not checked)'}; ${differ.length ? `${check ? 'differ' : 'wrote'}: ${differ.join(', ')}` : 'up to date'}`);
 process.exit(check && differ.length ? 1 : 0);

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const DEV = new URL('../../../../../', import.meta.url);
 export const PATHS = {
-  spec: fileURLToPath(new URL('VRMXA_Specification/assets/spec/spec.vrm', DEV)),
+  spec: fileURLToPath(new URL('vrmx-specification/assets/spec/spec.vrm', DEV)),
   core: fileURLToPath(new URL('vrmx-core/src/index.js', DEV)),
   coreAnim: fileURLToPath(new URL('vrmx-core/src/anim/index.js', DEV)),
   full: fileURLToPath(new URL('vrmx-core/fixtures/characters/full.vrmxa', DEV)),

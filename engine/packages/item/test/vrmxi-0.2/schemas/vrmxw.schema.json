@@ -1,0 +1,501 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xocialize-code/vrmxa-spec/raw/main/schemas/vrmxw.schema.json",
+  "title": "VRMXW item manifest (vrmxw.json), item format version 1",
+  "description": "VRMXW §4 to §11. A reader ignores keys it doesn't know and keeps them (§4), so unknown keys are allowed. The rows of §13 that need the model (every mesh skinned, the bind matrices Spec's, the springs) or the item's other entries (each clip file exists, a set requires one of the item's own tags) are checked beside the schema.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "id",
+    "revision",
+    "name",
+    "slot",
+    "type",
+    "kind",
+    "base",
+    "model",
+    "rig",
+    "fit",
+    "meta",
+    "files"
+  ],
+  "properties": {
+    "format": {
+      "const": "vrmxw",
+      "x-section": "VRMXW §4",
+      "x-rule": "format is \"vrmxw\""
+    },
+    "version": {
+      "const": 1,
+      "x-section": "VRMXW §4, §13 Manifest",
+      "x-rule": "the item format version is 1"
+    },
+    "id": {
+      "$ref": "defs.schema.json#/$defs/uuid",
+      "x-section": "VRMXW §3",
+      "x-rule": "an item's id is a UUID, kept through every edit and copy"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "x-section": "VRMXW §4, W28",
+      "x-rule": "revision counts saves, from 1"
+    },
+    "name": {
+      "$ref": "defs.schema.json#/$defs/nonEmptyText",
+      "x-section": "VRMXW §4",
+      "x-rule": "an item has a display name"
+    },
+    "created": {
+      "$ref": "defs.schema.json#/$defs/isoTime",
+      "x-severity": "warning"
+    },
+    "generator": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "slot": {
+      "$ref": "defs.schema.json#/$defs/slot"
+    },
+    "type": {
+      "$ref": "defs.schema.json#/$defs/itemType"
+    },
+    "kind": {
+      "$ref": "defs.schema.json#/$defs/kind"
+    },
+    "layer": {
+      "type": "integer",
+      "x-section": "VRMXW §4",
+      "x-rule": "layer is a whole number"
+    },
+    "tags": {
+      "$ref": "defs.schema.json#/$defs/tags"
+    },
+    "base": {
+      "type": "object",
+      "required": [
+        "sha256"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "species": {
+          "$ref": "defs.schema.json#/$defs/species"
+        },
+        "sha256": {
+          "$ref": "defs.schema.json#/$defs/sha256"
+        }
+      },
+      "x-section": "VRMXW §4, §13 Base",
+      "x-rule": "the item names the base it is fitted to by SHA-256"
+    },
+    "model": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "$ref": "defs.schema.json#/$defs/entryPath"
+        }
+      },
+      "x-section": "VRMXW §4",
+      "x-rule": "model.file names the model entry"
+    },
+    "rig": {
+      "type": "object",
+      "required": [
+        "humanBones"
+      ],
+      "properties": {
+        "humanBones": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "defs.schema.json#/$defs/humanBone"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "x-section": "VRMXW §5.3 rule 2, §13 Rig",
+          "x-rule": "rig.humanBones maps VRM 1.0 humanoid bone names to node indices"
+        }
+      }
+    },
+    "fit": {
+      "type": "object",
+      "required": [
+        "method"
+      ],
+      "properties": {
+        "method": {
+          "$ref": "defs.schema.json#/$defs/fitMethod"
+        },
+        "class": {
+          "enum": [
+            "top",
+            "bottom",
+            "skirt",
+            "dress"
+          ]
+        },
+        "ease": {
+          "enum": [
+            "fitted",
+            "relaxed"
+          ]
+        },
+        "hemAnchor": {
+          "enum": [
+            "body",
+            "absolute"
+          ]
+        },
+        "lift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.3,
+          "x-section": "VRMXW §7.1, W28",
+          "x-rule": "a shoe's lift is a height in metres, 0 to 0.3 (0 when they add none)"
+        },
+        "hideSkin": {
+          "type": "boolean",
+          "x-section": "VRMXW §7, W29",
+          "x-rule": "hideSkin: false forbids hiding the skin under the item; absent or true, the app decides"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "spec-fit"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "required": [
+              "class"
+            ]
+          },
+          "x-section": "VRMXW §7; FITTING §6",
+          "x-rule": "a spec-fit item names its class: top, bottom, skirt or dress"
+        }
+      ],
+      "x-section": "VRMXW §7",
+      "x-rule": "fit is the item's rule for being adjusted to a body"
+    },
+    "attach": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "bone"
+          ],
+          "properties": {
+            "bone": {
+              "$ref": "defs.schema.json#/$defs/humanBone"
+            }
+          }
+        }
+      ],
+      "x-section": "VRMXW §4, §8",
+      "x-rule": "attach is { bone } for a pinned item"
+    },
+    "states": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "defs.schema.json#/$defs/nonEmptyText"
+          },
+          "tags": {
+            "$ref": "defs.schema.json#/$defs/tags"
+          },
+          "bone": {
+            "$ref": "defs.schema.json#/$defs/humanBone"
+          },
+          "matrix": {
+            "type": "array",
+            "minItems": 16,
+            "maxItems": 16,
+            "items": {
+              "type": "number"
+            },
+            "x-rule": "a state's matrix is 16 numbers, column-major"
+          },
+          "show": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "defs.schema.json#/$defs/nonEmptyText"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ]
+            },
+            "x-section": "VRMXW §8, W24",
+            "x-rule": "show names the meshes shown by node name (an older item's node indices are read as names)"
+          },
+          "morphs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "x-rule": "a state's morph weights are 0 to 1"
+          }
+        },
+        "x-section": "VRMXW §8",
+        "x-rule": "a state has a name"
+      }
+    },
+    "animations": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "clips": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "defs.schema.json#/$defs/clip"
+                  },
+                  {
+                    "properties": {
+                      "file": {
+                        "type": "string",
+                        "pattern": "^animations/[0-9a-f]{12}\\.vrma$",
+                        "x-rule": "an item's clip is stored as animations/<sha12>.vrma"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "sets": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "requires",
+                  "slots"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "number"
+                  },
+                  "requires": {
+                    "allOf": [
+                      {
+                        "$ref": "defs.schema.json#/$defs/tags"
+                      },
+                      {
+                        "minItems": 1
+                      }
+                    ],
+                    "x-section": "VRMXW §9",
+                    "x-rule": "every set an item brings requires at least one of the item's own tags"
+                  },
+                  "slots": {
+                    "$ref": "defs.schema.json#/$defs/slots"
+                  }
+                },
+                "allOf": [
+                  {
+                    "not": {
+                      "required": [
+                        "default"
+                      ],
+                      "properties": {
+                        "default": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "x-section": "VRMXW §9, W28",
+                    "x-rule": "a set an item brings has no default"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "x-section": "VRMXW §9",
+      "x-rule": "animations are the clips and sets the item brings, or null"
+    },
+    "extensions": {
+      "type": "object",
+      "allOf": [
+        {
+          "propertyNames": {
+            "$ref": "defs.schema.json#/$defs/vendorName"
+          },
+          "x-severity": "warning",
+          "x-section": "VRMXW §10",
+          "x-rule": "extension names without an x-<vendor>. prefix are reserved for the specification"
+        }
+      ],
+      "x-section": "VRMXW §10",
+      "x-rule": "extensions is an object of named extensions"
+    },
+    "meta": {
+      "allOf": [
+        {
+          "$ref": "defs.schema.json#/$defs/licence"
+        },
+        {
+          "not": {
+            "required": [
+              "avatarPermission"
+            ]
+          },
+          "x-severity": "info",
+          "x-section": "VRMXW §11",
+          "x-rule": "avatarPermission does not apply to an item"
+        }
+      ],
+      "x-section": "VRMXW §11, §13 Licence"
+    },
+    "listing": {
+      "$ref": "defs.schema.json#/$defs/listing"
+    },
+    "origin": {
+      "$ref": "defs.schema.json#/$defs/origin"
+    },
+    "thumbnail": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "defs.schema.json#/$defs/entryPath"
+        }
+      ]
+    },
+    "files": {
+      "$ref": "defs.schema.json#/$defs/files"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "pin"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "attach"
+        ],
+        "properties": {
+          "attach": {
+            "type": "object"
+          }
+        }
+      },
+      "x-section": "VRMXW §4, §8, §13 Pin",
+      "x-rule": "a pinned item names the humanoid bone it follows (attach.bone)"
+    },
+    {
+      "if": {
+        "properties": {
+          "fit": {
+            "required": [
+              "lift"
+            ]
+          }
+        },
+        "required": [
+          "fit"
+        ]
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "const": "shoes"
+          }
+        }
+      },
+      "x-section": "VRMXW §7.1",
+      "x-rule": "only shoes record a lift"
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "worn"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "attach": {
+            "type": "null"
+          }
+        }
+      },
+      "x-severity": "warning",
+      "x-section": "VRMXW §4",
+      "x-rule": "only pinned items have attach"
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "shoes"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "fit": {
+            "required": [
+              "lift"
+            ]
+          }
+        }
+      },
+      "x-severity": "warning",
+      "x-section": "VRMXW §7.1, W28",
+      "x-rule": "shoes record their lift in fit.lift, 0 when they add none"
+    }
+  ]
+}

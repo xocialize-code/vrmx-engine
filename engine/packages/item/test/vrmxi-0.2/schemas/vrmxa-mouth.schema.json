@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xocialize-code/vrmxa-spec/raw/main/schemas/vrmxa-mouth.schema.json",
+  "title": "Mouth states (appearance/mouth/mouth.json), format vrmxa-mouth version 1",
+  "description": "VRMXA §6.0, §6.2, D37. That an offsets file holds `count` records of 16 bytes, in order of vertex index and inside the face mesh, and that each picture is in the bundle, are checks on the files beside the schema.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "states"
+  ],
+  "properties": {
+    "format": {
+      "const": "vrmxa-mouth"
+    },
+    "version": {
+      "const": 1
+    },
+    "mesh": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "vertices": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "x-section": "VRMXA §6.2",
+      "x-rule": "mesh names the face mesh the offsets belong to, and its vertex count"
+    },
+    "targets": {
+      "type": "object",
+      "properties": {
+        "mouth": {
+          "$ref": "#/$defs/target"
+        },
+        "lips": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/target"
+            },
+            {
+              "properties": {
+                "region": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "x-section": "VRMXA §6.2",
+      "x-rule": "targets are mouth and lips",
+      "propertyNames": {
+        "enum": [
+          "mouth",
+          "lips"
+        ]
+      }
+    },
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "prefixItems": [
+        {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "const": "default"
+            }
+          },
+          "x-section": "VRMXA §6.2",
+          "x-rule": "the first state is default, which has nothing else",
+          "propertyNames": {
+            "enum": [
+              "name"
+            ]
+          }
+        }
+      ],
+      "items": {
+        "$ref": "#/$defs/state"
+      }
+    }
+  },
+  "$defs": {
+    "target": {
+      "type": "object",
+      "required": [
+        "material"
+      ],
+      "properties": {
+        "material": {
+          "$ref": "defs.schema.json#/$defs/nonEmptyText"
+        },
+        "size": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
+          }
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "defs.schema.json#/$defs/nonEmptyText"
+        },
+        "morphs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "x-rule": "a mouth state's morphs are base face shapes, each 0 to 1"
+        },
+        "offsets": {
+          "type": "object",
+          "required": [
+            "file",
+            "count"
+          ],
+          "properties": {
+            "file": {
+              "type": "string",
+              "pattern": "^appearance/mouth/shapes/[0-9a-f]{12}\\.bin$",
+              "x-rule": "a shape is stored as appearance/mouth/shapes/<sha12>.bin"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "of": {
+              "type": "object",
+              "properties": {
+                "edits": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "defs.schema.json#/$defs/sha256"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "x-section": "VRMXA §6.2",
+          "x-rule": "offsets are { file, count, of }"
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/layer"
+              },
+              {
+                "required": [
+                  "target"
+                ],
+                "properties": {
+                  "target": {
+                    "enum": [
+                      "mouth",
+                      "lips"
+                    ],
+                    "x-rule": "a mouth layer's target is mouth or lips"
+                  }
+                },
+                "x-rule": "a mouth layer has one target"
+              }
+            ]
+          }
+        },
+        "baked": {
+          "type": "object",
+          "properties": {
+            "mouth": {
+              "$ref": "defs.schema.json#/$defs/entryPath"
+            },
+            "lips": {
+              "$ref": "defs.schema.json#/$defs/entryPath"
+            },
+            "of": {
+              "$ref": "defs.schema.json#/$defs/bakedOf"
+            }
+          },
+          "propertyNames": {
+            "enum": [
+              "mouth",
+              "lips",
+              "of"
+            ]
+          },
+          "x-section": "VRMXA §6.2, D37",
+          "x-rule": "baked holds the finished mouth and lips textures, and of: the documents a lips patch was flattened over"
+        },
+        "hide": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "mouth",
+              "lips"
+            ]
+          }
+        }
+      },
+      "x-section": "VRMXA §6.2",
+      "x-rule": "a mouth state is the default mouth plus its morphs and its offsets, with its textures"
+    }
+  }
+}

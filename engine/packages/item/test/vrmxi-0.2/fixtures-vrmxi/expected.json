@@ -1,0 +1,223 @@
+{
+  "format": "vrmxa-fixtures",
+  "version": 1,
+  "note": "VRMXI game items (VRMXI-base-draft.md). A valid file passes with nothing to report. An invalid file breaks one rule: `rule` and `section` name it, and `spec` lists the codes tools/check reports for it. The reference library does not read VRMXI yet, so there is no `library`. Sizes are bytes; Git LFS keeps the files.",
+  "generator": "VRMXA_Specification tools/make-vrmxi-fixtures/make.mjs",
+  "valid": {
+    "items/door.vrmxi": {
+      "what": "a door: a fixed frame of three box colliders, a dynamic leaf held by a hinge with limits and a position motor, closed, open and locked states that set the motor's target, open and close verbs offered by state, a reach sensor with a collision filter",
+      "covers": "VRMXI §2, §5.1, §6, §7, §8",
+      "size": 9170,
+      "sha256": "d62885e7307ce37d54ecba21b44cc8ff52c0313e4d698a9c1e44160961ae50b8"
+    },
+    "items/chest.vrmxi": {
+      "what": "a loot chest (container): a kinematic lid moved by the model's own LidOpen and LidClose animations, a glow mesh shown only while closed, an open verb that moves to open and makes the character face the chest",
+      "covers": "VRMXI §2, §5.1, §7, §7.1, §8",
+      "size": 7639,
+      "sha256": "3873d23eeb4fbdc0c10e5445f54a4e09cde078814645d7b2a3964e6d02266c70"
+    },
+    "items/sword-pickup.vrmxi": {
+      "what": "a sword lying on a counter (pickup), takeable: a dynamic body with a box and a capsule collider, a sphere sensor, take, and fixtures/items/states-pinned.vrmxw embedded byte for byte as wearable.vrmxw, put on held; its terms the same as the wearable's",
+      "covers": "VRMXI §2, §9, §11; AB-D-0252",
+      "size": 8521,
+      "sha256": "248ae1b0cd32e28408349ae5a381c87a5adf07b2a65238695b4818f663ec2828"
+    },
+    "items/key-pickup.vrmxi": {
+      "what": "a key (pickup) that is not takeable: take puts it in the game's own inventory, so it carries no VRMXW",
+      "covers": "VRMXI §9 rule 2, I13",
+      "size": 4802,
+      "sha256": "277a6fa41328c9cb7af9899eb4fb3ea27871d3d51a4599b3573377684245cee3"
+    },
+    "items/switch.vrmxi": {
+      "what": "a light switch: a kinematic lever with a capsule collider, FlipOn and FlipOff animations played by the off and on states, lamp meshes shown by state, use verbs offered by state",
+      "covers": "VRMXI §2, §7, §7.1, §8",
+      "size": 8244,
+      "sha256": "8f5c098f6cb5763e64dccfcb48cf3cfa4ef8ccdbbe68ecd8fa6899a6e208b1ae"
+    },
+    "items/stool.vrmxi": {
+      "what": "a stool (seat): a dynamic body of cylinder colliders, one seat point with its exit, a sit verb that brings the character to the exit point first",
+      "covers": "VRMXI §2, §8, §8.2",
+      "size": 6635,
+      "sha256": "5f6a8234045f58b31f388d3f05469e7971b0175bbb55cde7dcba286947ca497f"
+    },
+    "items/spawn.vrmxi": {
+      "what": "a player start (spawnPoint): one node, no mesh, no collider, no verbs",
+      "covers": "VRMXI §2, §8.3",
+      "size": 1503,
+      "sha256": "38989707090791e71fb7cfd189d85a6e427df7a15c865886f3d10373b56b1125"
+    }
+  },
+  "invalid": {
+    "invalid/without-licence.vrmxi": {
+      "rule": "meta is present with authors and licenseUrl",
+      "section": "VRMXI §11, §13 Licence",
+      "spec": [
+        "schema.vrmxi"
+      ],
+      "size": 8819,
+      "sha256": "cf684431ed6f150e0579a52957393a290c25863433132ed42e97b585d22daeb0"
+    },
+    "invalid/takeable-without-wearable.vrmxi": {
+      "rule": "a takeable item embeds its VRMXW, named in wearable",
+      "section": "VRMXI §9 rule 1, I2, §13 Takeable",
+      "spec": [
+        "schema.vrmxi"
+      ],
+      "size": 5060,
+      "sha256": "c91bb801a796bf3427f3a5b0f7ba72ef1ca86e7b721006d34873b21b55a747eb"
+    },
+    "invalid/not-takeable-with-wearable.vrmxi": {
+      "rule": "an item that can't be taken carries no VRMXW",
+      "section": "VRMXI §9 rule 2, I2, §13 Takeable",
+      "spec": [
+        "vrmxi.wearable"
+      ],
+      "size": 8319,
+      "sha256": "e53bc8f146631d1d0c72676240053f41138c72acc80db0543cd352bac2df6ec4"
+    },
+    "invalid/plane-collider.vrmxi": {
+      "rule": "colliders and sensors use a box, sphere, capsule or cylinder: no plane",
+      "section": "VRMXI §5.2, I6, §13 Shapes",
+      "spec": [
+        "vrmxi.shape"
+      ],
+      "size": 9338,
+      "sha256": "e9e4592f025a7ee98443ca46156f61e5272cf5bcdec2a3de174bcf9c332ce2f2"
+    },
+    "invalid/tapered-capsule.vrmxi": {
+      "rule": "a capsule's two radii are equal (no tapered shapes in version 1)",
+      "section": "VRMXI §5.2, I6, §13 Shapes",
+      "spec": [
+        "vrmxi.shape"
+      ],
+      "size": 8240,
+      "sha256": "68ed4d703cbab195de733dc26b35a8f595801a1bdd7415b16c549a02f5d60968"
+    },
+    "invalid/wearable-hash.vrmxi": {
+      "rule": "the wearable's SHA-256 is wearable.sha256",
+      "section": "VRMXI §9, §13 Wearable",
+      "spec": [
+        "vrmxi.wearable"
+      ],
+      "size": 8521,
+      "sha256": "bd47c815208aca72ede1c5c97274dcd97a33a7669c8e8f34b9510189b444f451"
+    },
+    "invalid/wearable-not-valid.vrmxi": {
+      "rule": "the embedded wearable is a valid .vrmxw (here: it has no meta)",
+      "section": "VRMXI §9 rule 1, §13 Wearable; VRMXW §13 Licence",
+      "spec": [
+        "schema.item"
+      ],
+      "size": 8903,
+      "sha256": "99d35b4d8077f8901bd151fdb468f72671bcd40d814a6830250c9b5bbe87395a"
+    },
+    "invalid/looser-than-wearable.vrmxi": {
+      "rule": "a takeable item's permissions are no looser than its wearable's",
+      "section": "VRMXI §9 rule 7, I15, §13 Licence",
+      "spec": [
+        "vrmxi.licence"
+      ],
+      "size": 8697,
+      "sha256": "dcb5da1f16d83864cbdf572dc599f922ab82d5ab3246bc279e7d833c1764ffb0"
+    },
+    "invalid/joint-body-kinematic.vrmxi": {
+      "rule": "a joint's body is a node with a dynamic body",
+      "section": "VRMXI §6, §13 Joints",
+      "spec": [
+        "vrmxi.joint"
+      ],
+      "size": 9190,
+      "sha256": "4cc9b250a2bf31a154a07d0572043e88208da6053945e0f526d2538e272c1d4b"
+    },
+    "invalid/state-target-outside-limits.vrmxi": {
+      "rule": "a state's joint target is within the joint's limits",
+      "section": "VRMXI §7, §13 States",
+      "spec": [
+        "vrmxi.state"
+      ],
+      "size": 9170,
+      "sha256": "2c1c86cd1fa2cebf887f1511db8cb4820dcdd5229cfe9d4ff4c5a191582bbf50"
+    },
+    "invalid/verb-unknown-state.vrmxi": {
+      "rule": "a verb's to is a state of the item",
+      "section": "VRMXI §8, §13 Verbs",
+      "spec": [
+        "vrmxi.verb"
+      ],
+      "size": 9170,
+      "sha256": "12b52c40b11760cd871320eff4d1a9b8e20b6468863523ee479ade4682fc7b0d"
+    },
+    "invalid/animated-collider-fixed.vrmxi": {
+      "rule": "every animated node with a collider under it is in a kinematic body",
+      "section": "VRMXI §5.1, §13 Bodies",
+      "spec": [
+        "vrmxi.body"
+      ],
+      "size": 7555,
+      "sha256": "b3799453e321be0116ae362398d423680af610fe14da8de13537ce68e745b966"
+    },
+    "invalid/node-name-twice.vrmxi": {
+      "rule": "node names are unique within the model",
+      "section": "VRMXI §5, I8, §13 Model",
+      "spec": [
+        "vrmxi.nodes"
+      ],
+      "size": 9170,
+      "sha256": "45d9f2b71080319681ce4b164f727f008bb1fd67f713187baa38abbe879acb4a"
+    },
+    "invalid/door-without-open.vrmxi": {
+      "rule": "a door offers open",
+      "section": "VRMXI §2, §13 Type",
+      "spec": [
+        "vrmxi.type"
+      ],
+      "size": 8875,
+      "sha256": "b24b3e51e564b19094fddfe3bc6b08e65ff72c4a513099b5b9de21372129ea39"
+    },
+    "invalid/seat-without-seat.vrmxi": {
+      "rule": "a seat says where a character sits (seat)",
+      "section": "VRMXI §2, §8.2",
+      "spec": [
+        "schema.vrmxi"
+      ],
+      "size": 6533,
+      "sha256": "8c1f10250c16454dd545b18f64a0dcc453297c71e373aff658109d7159674632"
+    },
+    "invalid/unknown-type.vrmxi": {
+      "rule": "type is one of §2's or an x-<vendor>.<name>",
+      "section": "VRMXI §2, §13 Type",
+      "spec": [
+        "schema.vrmxi"
+      ],
+      "size": 7637,
+      "sha256": "c0e058f28458982f76578d0376f9f054a96cdfbccb708dddd346447bd53e4907"
+    },
+    "invalid/version-newer.vrmxi": {
+      "rule": "a game item format newer than the reader knows is refused",
+      "section": "VRMXI §13 Manifest",
+      "spec": [
+        "schema.vrmxi"
+      ],
+      "size": 8244,
+      "sha256": "dd730a2b52dc22fe1d606afb51cbd9ea89e9305ef15741a8d0c48d6c61f9ece5"
+    },
+    "invalid/manifest-not-first.vrmxi": {
+      "rule": "vrmxi.json is the first entry",
+      "section": "VRMXI §3, §13 Container",
+      "spec": [
+        "container.manifest-first"
+      ],
+      "size": 6635,
+      "sha256": "48e42f9df65bfa638e5ee3666a88ae342ebd3bd355d38df8560cede77c5682b6"
+    },
+    "invalid/model-is-a-vrm.vrmxi": {
+      "rule": "the model is a glTF 2.0 GLB with no VRMC_vrm",
+      "section": "VRMXI §5, §13 Model",
+      "spec": [
+        "vrmxi.model"
+      ],
+      "size": 1583,
+      "sha256": "104e63e13c8a33920f0123ebdb316d6c59c10c0546a68016117b7207bbe4576c"
+    }
+  }
+}

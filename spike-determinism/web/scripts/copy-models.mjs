@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Puts the avatars and motions into public/models/ (not in git; never ship or commit it).
-//   spec      VRMXA base character (via spike-physics, from VRMXA_Specification)
+//   spec      VRMXA base character (via spike-physics, from vrmx-specification)
 //   vroid10   VRoid Hub 9096495490126901469, VRM 1.0 (licence: modification + corporate use, credit required)
 //   vroid0x   VRoid Hub 1020331055235827291, VRM 0.x (same licence terms)
 //   seed-san  vrm-specification sample (VRM Public License 1.0): springs, constraints, expression overrides

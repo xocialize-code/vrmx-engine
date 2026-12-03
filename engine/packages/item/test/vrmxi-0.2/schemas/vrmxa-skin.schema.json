@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xocialize-code/vrmxa-spec/raw/main/schemas/vrmxa-skin.schema.json",
+  "title": "The skin's layers (appearance/skin/skin.json), format vrmxa-skin version 1",
+  "description": "VRMXA §6.0, §6.3, D37. That each picture a layer names is in the bundle, and that a fill a layer names is in fills, are cross-references a checker tests beside the schema. Skin hidden under worn items is never stored here (VRMXA §5.2).",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "targets",
+    "layers"
+  ],
+  "properties": {
+    "format": {
+      "const": "vrmxa-skin"
+    },
+    "version": {
+      "const": 1
+    },
+    "targets": {
+      "type": "object",
+      "required": [
+        "skinFace",
+        "skinBody"
+      ],
+      "properties": {
+        "skinFace": {
+          "$ref": "#/$defs/target"
+        },
+        "skinBody": {
+          "$ref": "#/$defs/target"
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "skinFace",
+          "skinBody"
+        ]
+      },
+      "x-section": "VRMXA §6.3",
+      "x-rule": "targets are the base's two skin textures, skinFace and skinBody"
+    },
+    "fills": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "defs.schema.json#/$defs/fill"
+      }
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "defs.schema.json#/$defs/layer"
+          },
+          {
+            "properties": {
+              "target": {
+                "enum": [
+                  "skinFace",
+                  "skinBody"
+                ]
+              },
+              "targets": {
+                "items": {
+                  "enum": [
+                    "skinFace",
+                    "skinBody"
+                  ]
+                }
+              },
+              "images": {
+                "propertyNames": {
+                  "enum": [
+                    "skinFace",
+                    "skinBody"
+                  ]
+                }
+              },
+              "masks": {
+                "propertyNames": {
+                  "enum": [
+                    "skinFace",
+                    "skinBody"
+                  ]
+                }
+              },
+              "eye": false
+            },
+            "x-rule": "a skin layer's targets are skinFace and skinBody"
+          }
+        ]
+      },
+      "x-section": "VRMXA §6.3"
+    },
+    "baked": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "skinFace",
+          "skinBody"
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "defs.schema.json#/$defs/entryPath"
+      },
+      "x-section": "VRMXA §6.3",
+      "x-rule": "baked holds the flattened skin textures"
+    }
+  },
+  "$defs": {
+    "target": {
+      "type": "object",
+      "required": [
+        "material"
+      ],
+      "properties": {
+        "material": {
+          "$ref": "defs.schema.json#/$defs/nonEmptyText"
+        },
+        "size": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
+          }
+        }
+      }
+    }
+  }
+}

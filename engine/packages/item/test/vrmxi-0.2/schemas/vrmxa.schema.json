@@ -1,0 +1,462 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xocialize-code/vrmxa-spec/raw/main/schemas/vrmxa.schema.json",
+  "title": "VRMXA bundle manifest (vrmxa.json), bundle version 5",
+  "description": "The first entry of a .vrmxa (VRMXA §4). Unknown keys are allowed: a writer keeps what it doesn't understand (§2 rule 5).",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "id",
+    "fileId",
+    "revision",
+    "base",
+    "avatar",
+    "files"
+  ],
+  "properties": {
+    "format": {
+      "const": "vrmxa",
+      "x-section": "VRMXA §4",
+      "x-rule": "format is \"vrmxa\""
+    },
+    "version": {
+      "const": 5,
+      "x-section": "VRMXA §1, D22",
+      "x-rule": "this schema is bundle version 5; versions 2 to 4 are earlier forms, read and brought forward"
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "metaDataVersion": {
+          "type": "integer",
+          "maximum": 1,
+          "x-rule": "a manifest layout newer than 1 is refused"
+        },
+        "schemaVersion": {
+          "const": 5
+        },
+        "binEncodingVersion": {
+          "type": "integer",
+          "maximum": 1,
+          "x-rule": "an encoding newer than 1 is refused"
+        }
+      },
+      "x-section": "VRMXA §4 (version 3's meta, unchanged)"
+    },
+    "id": {
+      "$ref": "defs.schema.json#/$defs/uuid",
+      "x-section": "VRMXA §4.1",
+      "x-rule": "id, the character's identity, is a UUID"
+    },
+    "fileId": {
+      "$ref": "defs.schema.json#/$defs/uuid",
+      "x-section": "VRMXA §4.1",
+      "x-rule": "fileId, this file's identity, is a UUID"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "x-section": "VRMXA §4, D36",
+      "x-rule": "revision counts saves, from 1"
+    },
+    "title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-section": "VRMXA §4",
+      "x-rule": "title is text: a copy of avatar.vrm's own name"
+    },
+    "author": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-section": "VRMXA §4",
+      "x-rule": "author is text: avatar.vrm's authors joined with \", \""
+    },
+    "created": {
+      "$ref": "defs.schema.json#/$defs/isoTime",
+      "x-severity": "warning"
+    },
+    "updated": {
+      "$ref": "defs.schema.json#/$defs/isoTime",
+      "x-severity": "warning"
+    },
+    "generator": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "thumbnail": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "defs.schema.json#/$defs/entryPath"
+        }
+      ]
+    },
+    "base": {
+      "type": "object",
+      "required": [
+        "sha256"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "species": {
+          "$ref": "defs.schema.json#/$defs/species"
+        },
+        "vrm": {
+          "type": "string"
+        },
+        "sha256": {
+          "$ref": "defs.schema.json#/$defs/sha256",
+          "x-rule": "the base is named by its SHA-256"
+        }
+      },
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "file"
+            ]
+          },
+          "x-severity": "warning",
+          "x-section": "VRMXA §5.1",
+          "x-rule": "the base has no file in a version 5 bundle: the reader supplies it"
+        }
+      ],
+      "x-section": "VRMXA §4, §5.1"
+    },
+    "avatar": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "header": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "resourceName": {
+              "type": "string"
+            },
+            "formatVersion": {
+              "type": "integer"
+            }
+          }
+        },
+        "file": {
+          "$ref": "defs.schema.json#/$defs/entryPath",
+          "x-rule": "avatar.file names avatar.vrm"
+        },
+        "vrm": {
+          "type": "string"
+        },
+        "of": {
+          "type": "object",
+          "properties": {
+            "base": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "defs.schema.json#/$defs/sha256"
+                }
+              ]
+            },
+            "edits": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "defs.schema.json#/$defs/sha256"
+                }
+              ]
+            },
+            "closet": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "defs.schema.json#/$defs/sha256"
+                }
+              ]
+            }
+          },
+          "x-section": "VRMXA §4 avatar.of, §5.2, D32",
+          "x-rule": "avatar.of holds the SHA-256 of the base, edits.json and closet.json avatar.vrm was made from"
+        }
+      },
+      "allOf": [
+        {
+          "required": [
+            "of"
+          ],
+          "x-severity": "warning",
+          "x-section": "VRMXA §4",
+          "x-rule": "without avatar.of a reader can't tell whether avatar.vrm matches the edits and the closet"
+        }
+      ],
+      "x-section": "VRMXA §5.2, D2",
+      "x-rule": "every bundle carries the last configured VRM"
+    },
+    "database": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "file",
+            "schema"
+          ],
+          "properties": {
+            "file": {
+              "$ref": "defs.schema.json#/$defs/entryPath"
+            },
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      ],
+      "x-section": "VRMXA §3.3, §4, §12, D30",
+      "x-rule": "database is { file, schema } or null"
+    },
+    "sections": {
+      "type": "object",
+      "properties": {
+        "appearance": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "version"
+              ],
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "edits": {
+                  "$ref": "#/$defs/docRef"
+                },
+                "measurements": {
+                  "$ref": "#/$defs/docRef"
+                },
+                "eyes": {
+                  "$ref": "#/$defs/docRef"
+                },
+                "mouth": {
+                  "$ref": "#/$defs/docRef"
+                },
+                "skin": {
+                  "$ref": "#/$defs/docRef"
+                }
+              }
+            }
+          ]
+        },
+        "closet": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "version",
+                "file"
+              ],
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "file": {
+                  "$ref": "defs.schema.json#/$defs/entryPath"
+                },
+                "vrmxw": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          ]
+        },
+        "animations": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "version",
+                "file"
+              ],
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "file": {
+                  "$ref": "defs.schema.json#/$defs/entryPath"
+                }
+              }
+            }
+          ]
+        },
+        "voice": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "version",
+                "file"
+              ],
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "file": {
+                  "$ref": "defs.schema.json#/$defs/entryPath"
+                }
+              }
+            }
+          ]
+        },
+        "persona": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "version"
+              ],
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "object"
+          }
+        ]
+      },
+      "x-section": "VRMXA §4, §2 rule 4",
+      "x-rule": "each section present has its own version; a section absent or null is not in the bundle"
+    },
+    "files": {
+      "$ref": "defs.schema.json#/$defs/files"
+    }
+  },
+  "allOf": [
+    {
+      "required": [
+        "thumbnail"
+      ],
+      "properties": {
+        "thumbnail": {
+          "type": "string"
+        }
+      },
+      "x-severity": "warning",
+      "x-section": "VRMXA §3.3, D30",
+      "x-rule": "a bundle should carry thumbnail.png: lists and pickers show it"
+    },
+    {
+      "if": {
+        "required": [
+          "sections"
+        ],
+        "properties": {
+          "sections": {
+            "required": [
+              "persona"
+            ],
+            "properties": {
+              "persona": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "database"
+        ],
+        "properties": {
+          "database": {
+            "type": "object"
+          }
+        }
+      },
+      "x-section": "VRMXA §3.3",
+      "x-rule": "a persona section requires character.sqlite, named in database"
+    }
+  ],
+  "$defs": {
+    "docRef": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "file"
+          ],
+          "properties": {
+            "file": {
+              "$ref": "defs.schema.json#/$defs/entryPath"
+            },
+            "format": {
+              "type": "string"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        {
+          "$ref": "defs.schema.json#/$defs/entryPath"
+        }
+      ],
+      "x-section": "VRMXA §4",
+      "x-rule": "a section document is named as { file, format, version }; a bare path is also accepted"
+    }
+  }
+}

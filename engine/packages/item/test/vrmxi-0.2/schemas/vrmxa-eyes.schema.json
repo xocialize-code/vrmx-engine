@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xocialize-code/vrmxa-spec/raw/main/schemas/vrmxa-eyes.schema.json",
+  "title": "Eye states and their layered art (appearance/eyes/eyes.json), format vrmxa-eyes version 1",
+  "description": "VRMXA §6.0, §6.1, D37. That each picture a layer or a state names is in the bundle, and that a fill a layer names is in fills, are cross-references a checker tests beside the schema.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "size",
+    "targets",
+    "states"
+  ],
+  "properties": {
+    "format": {
+      "const": "vrmxa-eyes"
+    },
+    "version": {
+      "const": 1
+    },
+    "size": {
+      "$ref": "#/$defs/size",
+      "x-section": "VRMXA §6.1",
+      "x-rule": "size is the [width, height] in pixels of every finished texture whose target gives none"
+    },
+    "targets": {
+      "type": "object",
+      "required": [
+        "white",
+        "iris",
+        "highlight"
+      ],
+      "properties": {
+        "white": {
+          "$ref": "#/$defs/target"
+        },
+        "iris": {
+          "$ref": "#/$defs/target"
+        },
+        "highlight": {
+          "$ref": "#/$defs/target"
+        },
+        "brow": {
+          "$ref": "#/$defs/target"
+        },
+        "eyeline": {
+          "$ref": "#/$defs/target"
+        },
+        "eyelash": {
+          "$ref": "#/$defs/target"
+        }
+      },
+      "x-section": "VRMXA §6.1, D37",
+      "x-rule": "targets are the base's eye textures: white, iris, highlight (required), brow, eyeline, eyelash",
+      "propertyNames": {
+        "enum": [
+          "white",
+          "iris",
+          "highlight",
+          "brow",
+          "eyeline",
+          "eyelash"
+        ]
+      }
+    },
+    "eyes": {
+      "type": "object",
+      "properties": {
+        "left": {
+          "$ref": "#/$defs/eye"
+        },
+        "right": {
+          "$ref": "#/$defs/eye"
+        }
+      }
+    },
+    "fills": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "defs.schema.json#/$defs/fill"
+      }
+    },
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "prefixItems": [
+        {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "const": "default"
+            }
+          },
+          "x-section": "VRMXA §6.1",
+          "x-rule": "the first state is default"
+        }
+      ],
+      "items": {
+        "$ref": "#/$defs/state"
+      },
+      "x-section": "VRMXA §6.1"
+    }
+  },
+  "$defs": {
+    "size": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 8192
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "material"
+      ],
+      "properties": {
+        "material": {
+          "$ref": "defs.schema.json#/$defs/nonEmptyText"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "eyes": {
+          "type": "object",
+          "properties": {
+            "left": {
+              "$ref": "#/$defs/eye"
+            },
+            "right": {
+              "$ref": "#/$defs/eye"
+            }
+          }
+        }
+      }
+    },
+    "eye": {
+      "type": "object",
+      "properties": {
+        "center": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          }
+        },
+        "radius": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "defs.schema.json#/$defs/nonEmptyText"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "standard",
+                "confused",
+                "angry",
+                "surprised",
+                "love",
+                "admiration"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^x-[a-z0-9-]+\\.[A-Za-z0-9._-]+$"
+            }
+          ],
+          "x-section": "VRMXA §6.1, D39",
+          "x-rule": "an eye state's kind is standard, confused, angry, surprised, love, admiration or x-<vendor>.<name>"
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "defs.schema.json#/$defs/layer"
+              },
+              {
+                "required": [
+                  "target"
+                ],
+                "properties": {
+                  "target": {
+                    "enum": [
+                      "white",
+                      "iris",
+                      "highlight",
+                      "brow",
+                      "eyeline",
+                      "eyelash"
+                    ],
+                    "x-rule": "an eye layer's target is one of the six eye targets"
+                  }
+                },
+                "x-rule": "an eye layer has one target"
+              }
+            ]
+          }
+        },
+        "baked": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "white",
+              "iris",
+              "highlight",
+              "brow",
+              "eyeline",
+              "eyelash"
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "defs.schema.json#/$defs/entryPath"
+          }
+        },
+        "hide": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "white",
+              "iris",
+              "highlight",
+              "brow",
+              "eyeline",
+              "eyelash"
+            ]
+          }
+        },
+        "from": {
+          "type": "string"
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "morphs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "x-section": "VRMXA §6.1, D36",
+          "x-rule": "an eye state's morphs are face shape → weight, 0 to 1, named as in the edit document"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "from"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "layers"
+              ]
+            }
+          },
+          "x-rule": "a state made from another has no layers of its own"
+        }
+      ],
+      "x-section": "VRMXA §6.1",
+      "x-rule": "a state has a name, and its layers and finished textures, or is made from another"
+    }
+  }
+}

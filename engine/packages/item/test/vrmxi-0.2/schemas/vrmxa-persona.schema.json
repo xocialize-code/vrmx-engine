@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xocialize-code/vrmxa-spec/raw/main/schemas/vrmxa-persona.schema.json",
+  "title": "The core persona's exchange form, format vrmxa-persona",
+  "description": "VRMXA §10.1: the persona row's fields written as one JSON object, for importing, exporting or handing a persona to an app with no SQLite. In a bundle the persona is in character.sqlite (§12), whose schema is exact SQL, not JSON. App-side fields (§10.2) and memory (§11) never go here.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "name"
+  ],
+  "properties": {
+    "format": {
+      "const": "vrmxa-persona"
+    },
+    "version": {
+      "const": 1,
+      "x-section": "VRMXA §10.1, D36",
+      "x-rule": "the exchange form is vrmxa-persona version 1"
+    },
+    "name": {
+      "$ref": "defs.schema.json#/$defs/nonEmptyText",
+      "x-section": "VRMXA §10.1, §12",
+      "x-rule": "a persona has a name (NOT NULL)"
+    },
+    "age": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-rule": "age is text: \"27\", \"mid-twenties\", \"ageless\""
+    },
+    "summary": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "personality": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "traits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "speech_style": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rest_expression": {
+      "enum": [
+        "neutral",
+        "happy",
+        "angry",
+        "sad",
+        "relaxed",
+        "surprised"
+      ],
+      "x-rule": "the face at rest is neutral or one of VRM 1.0's five emotions"
+    },
+    "allowed_expressions": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "happy",
+          "angry",
+          "sad",
+          "relaxed",
+          "surprised"
+        ]
+      },
+      "uniqueItems": true,
+      "x-section": "VRMXA §10.1 Emotion vocabulary",
+      "x-rule": "a reply's emotions are VRM 1.0's five emotion presets"
+    },
+    "voice_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "creator": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "x-section": "VRMXA §10.2, §11",
+      "x-rule": "extensions holds data meant to travel with the character: never app data or memory"
+    },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "user",
+          "character"
+        ],
+        "properties": {
+          "user": {
+            "type": "string"
+          },
+          "character": {
+            "type": "string"
+          }
+        }
+      },
+      "x-section": "VRMXA §10.1, D36",
+      "x-rule": "examples are the persona_example rows in order, as { user, character }"
+    },
+    "updated": {
+      "$ref": "defs.schema.json#/$defs/isoTime",
+      "x-severity": "warning"
+    }
+  },
+  "x-section": "VRMXA §10.1",
+  "x-rule": "the exchange form is the core persona's fields as one object"
+}

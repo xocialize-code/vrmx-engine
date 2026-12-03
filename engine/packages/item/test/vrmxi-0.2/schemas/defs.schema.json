@@ -1,0 +1,1047 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xocialize-code/vrmxa-spec/raw/main/schemas/defs.schema.json",
+  "title": "Shared definitions",
+  "description": "Pieces the other schemas share: identifiers, hashes, times, tags, slots, item types, VRM 1.0's humanoid bones and its licence values. `x-section` names the part of the drafts a definition comes from; `x-rule` says the rule in plain words; `x-severity` (absent: error) is how a checker reports a breach; the layers the appearance editors share (VRMXA §6.0).",
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "x-section": "VRMXA §4.1",
+      "x-rule": "an identifier is a UUID"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "x-section": "VRMXA §2 rule 2",
+      "x-rule": "a SHA-256 is 64 lower-case hex digits"
+    },
+    "isoTime": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$",
+      "x-section": "VRMXA §3.4",
+      "x-rule": "a time is an ISO 8601 UTC string, such as 2026-11-13T15:38:00.000Z"
+    },
+    "text": {
+      "type": "string"
+    },
+    "nonEmptyText": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entryPath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*//)(?!.*\\\\)(?!(.*/)?\\.\\.?(/|$))[^\\u0000-\\u001f]*[^/\\u0000-\\u001f]$",
+      "x-section": "VRMXA §3.5",
+      "x-rule": "an entry name is relative, has no '.' or '..' or empty segment, no backslash, no drive letter, no control character, and does not end in '/'"
+    },
+    "vendorName": {
+      "type": "string",
+      "pattern": "^x-[a-z0-9-]+\\.[A-Za-z0-9._-]+$",
+      "x-section": "VRMXW §6, §10; VRMXA §8.2",
+      "x-rule": "a vendor's own name is x-<vendor>.<name>"
+    },
+    "species": {
+      "type": "string",
+      "pattern": "^(human|x-[a-z0-9-]+\\.[a-z0-9-]+)$",
+      "x-section": "VRMXA §5.1, D24",
+      "x-rule": "a species is human, or x-<vendor>.<name>: other names without a prefix are reserved for the specification"
+    },
+    "tag": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*:[a-z0-9][a-z0-9._-]*$",
+      "x-section": "VRMXA §8.3; VRMXW §13 Tags",
+      "x-rule": "a tag is namespace:value, each part matching [a-z0-9][a-z0-9._-]*"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tag"
+      }
+    },
+    "slot": {
+      "enum": [
+        "tops",
+        "bottoms",
+        "onepiece",
+        "outer",
+        "socks",
+        "shoes",
+        "gloves",
+        "accessory",
+        "hair"
+      ],
+      "x-section": "VRMXA §7.2",
+      "x-rule": "a slot is one of VRMXA §7.2's"
+    },
+    "itemType": {
+      "anyOf": [
+        {
+          "enum": [
+            "top",
+            "pants",
+            "skirt",
+            "dress",
+            "coat",
+            "socks",
+            "shoes",
+            "gloves",
+            "hair",
+            "hat",
+            "glasses",
+            "earrings",
+            "necklace",
+            "back",
+            "belt",
+            "tail",
+            "charm",
+            "handR",
+            "handL",
+            "bodyAccessory"
+          ]
+        },
+        {
+          "$ref": "#/$defs/vendorName"
+        }
+      ],
+      "x-section": "VRMXW §6, §13 Type",
+      "x-rule": "a type is one of VRMXW §6's, or an x-<vendor>.<name> that names a slot of §6"
+    },
+    "kind": {
+      "enum": [
+        "worn",
+        "pin"
+      ],
+      "x-section": "VRMXW §5.2",
+      "x-rule": "kind is worn or pin"
+    },
+    "fitMethod": {
+      "enum": [
+        "spec-fit",
+        "bones",
+        "head",
+        "pin"
+      ],
+      "x-section": "VRMXW §7",
+      "x-rule": "a fit method is spec-fit, bones, head or pin"
+    },
+    "humanBone": {
+      "enum": [
+        "hips",
+        "spine",
+        "chest",
+        "upperChest",
+        "neck",
+        "head",
+        "leftEye",
+        "rightEye",
+        "jaw",
+        "leftUpperLeg",
+        "leftLowerLeg",
+        "leftFoot",
+        "leftToes",
+        "rightUpperLeg",
+        "rightLowerLeg",
+        "rightFoot",
+        "rightToes",
+        "leftShoulder",
+        "leftUpperArm",
+        "leftLowerArm",
+        "leftHand",
+        "rightShoulder",
+        "rightUpperArm",
+        "rightLowerArm",
+        "rightHand",
+        "leftThumbMetacarpal",
+        "leftThumbProximal",
+        "leftThumbDistal",
+        "leftIndexProximal",
+        "leftIndexIntermediate",
+        "leftIndexDistal",
+        "leftMiddleProximal",
+        "leftMiddleIntermediate",
+        "leftMiddleDistal",
+        "leftRingProximal",
+        "leftRingIntermediate",
+        "leftRingDistal",
+        "leftLittleProximal",
+        "leftLittleIntermediate",
+        "leftLittleDistal",
+        "rightThumbMetacarpal",
+        "rightThumbProximal",
+        "rightThumbDistal",
+        "rightIndexProximal",
+        "rightIndexIntermediate",
+        "rightIndexDistal",
+        "rightMiddleProximal",
+        "rightMiddleIntermediate",
+        "rightMiddleDistal",
+        "rightRingProximal",
+        "rightRingIntermediate",
+        "rightRingDistal",
+        "rightLittleProximal",
+        "rightLittleIntermediate",
+        "rightLittleDistal"
+      ],
+      "x-section": "VRMXW §13 Rig; VRM 1.0 humanoid",
+      "x-rule": "a bone is one of VRM 1.0's 55 humanoid bones"
+    },
+    "animationSlot": {
+      "anyOf": [
+        {
+          "enum": [
+            "idle",
+            "walk",
+            "run",
+            "jump",
+            "fall",
+            "land",
+            "sit",
+            "sitIdle",
+            "stand",
+            "talk",
+            "listen",
+            "think",
+            "greet",
+            "nod",
+            "shake",
+            "shrug",
+            "point",
+            "laugh",
+            "bow",
+            "clap",
+            "emote.happy",
+            "emote.angry",
+            "emote.sad",
+            "emote.relaxed",
+            "emote.surprised",
+            "equip",
+            "unequip",
+            "use"
+          ]
+        },
+        {
+          "$ref": "#/$defs/vendorName"
+        }
+      ],
+      "x-section": "VRMXA §8.2, D6",
+      "x-rule": "a slot is one of the starting vocabulary, or x-<vendor>.<name>"
+    },
+    "colour": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "x-section": "VRMXA §6.1; EDITS §3.2",
+      "x-rule": "a colour is [r, g, b], each 0 to 1"
+    },
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "localPathFree": {
+      "type": "string",
+      "not": {
+        "pattern": "^(/|~/|file:|[A-Za-z]:[\\\\/])"
+      },
+      "x-section": "VRMXA §9.2",
+      "x-rule": "madeWith never holds a local path"
+    },
+    "licence": {
+      "description": "Who made it and what they allow, in VRM 1.0's own terms (VRMC_vrm meta). Used by items (VRMXW §11), voices (VRMXA §9.3), clips given a licence block (VRMXA §8.4), the closet's copies (§7.4) and the pieces in avatar.vrm (§5.2).",
+      "type": "object",
+      "required": [
+        "authors",
+        "licenseUrl"
+      ],
+      "properties": {
+        "authors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmptyText"
+          },
+          "x-rule": "authors names at least one author"
+        },
+        "licenseUrl": {
+          "$ref": "#/$defs/nonEmptyText",
+          "x-rule": "licenseUrl gives the licence it is under"
+        },
+        "version": {
+          "type": "string"
+        },
+        "copyrightInformation": {
+          "type": "string"
+        },
+        "contactInformation": {
+          "type": "string"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "otherLicenseUrl": {
+          "type": "string"
+        },
+        "thirdPartyLicenses": {
+          "type": "string"
+        },
+        "avatarPermission": {
+          "enum": [
+            "onlyAuthor",
+            "onlySeparatelyLicensedPerson",
+            "everyone"
+          ]
+        },
+        "commercialUsage": {
+          "enum": [
+            "personalNonProfit",
+            "personalProfit",
+            "corporation"
+          ]
+        },
+        "creditNotation": {
+          "enum": [
+            "required",
+            "unnecessary"
+          ]
+        },
+        "modification": {
+          "enum": [
+            "prohibited",
+            "allowModification",
+            "allowModificationRedistribution"
+          ]
+        },
+        "allowRedistribution": {
+          "type": "boolean"
+        },
+        "allowExcessivelyViolentUsage": {
+          "type": "boolean"
+        },
+        "allowExcessivelySexualUsage": {
+          "type": "boolean"
+        },
+        "allowPoliticalOrReligiousUsage": {
+          "type": "boolean"
+        },
+        "allowAntisocialOrHateUsage": {
+          "type": "boolean"
+        }
+      },
+      "x-section": "VRMXW §11; VRMXA §2 rule 6, §9.3",
+      "x-rule": "a licence block names its authors and licenseUrl, and every permission it gives is one of VRM's values"
+    },
+    "listing": {
+      "description": "Where it was obtained: a URL, the marketplace's name and the id it gave the listing. No price.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "marketplace": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "not": {
+            "type": "object",
+            "required": [
+              "price"
+            ]
+          },
+          "x-severity": "warning",
+          "x-section": "VRMXA §5.3; VRMXW §11",
+          "x-rule": "a listing stores no price: prices change"
+        }
+      ],
+      "x-section": "VRMXW §11; VRMXA §9.2",
+      "x-rule": "a listing is { url, marketplace, id }"
+    },
+    "origin": {
+      "description": "How an item was made and from what (VRMXW §11, W17, W26). Every key is optional; writers may add keys of their own.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "made": {
+          "enum": [
+            "authored",
+            "extracted",
+            "generated",
+            "imported"
+          ],
+          "x-rule": "origin.made is authored, extracted, generated or imported"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256",
+          "x-severity": "warning"
+        },
+        "fit": {
+          "enum": [
+            "spec-fit",
+            "bones",
+            "four-steps"
+          ],
+          "x-severity": "warning",
+          "x-rule": "origin.fit is spec-fit, bones or four-steps"
+        },
+        "lift": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 0.5,
+          "x-severity": "warning",
+          "x-rule": "origin.lift is the donor's shoe lift taken out, in metres"
+        },
+        "headScale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "x-severity": "warning",
+          "x-rule": "origin.headScale is Spec's head size over the donor's"
+        },
+        "converted": {
+          "type": "boolean",
+          "x-severity": "warning"
+        }
+      },
+      "x-section": "VRMXW §11",
+      "x-rule": "origin says how the item was made"
+    },
+    "fileRecord": {
+      "type": "object",
+      "required": [
+        "path",
+        "size",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/entryPath"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "x-section": "VRMXA §4 files; VRMXW §4 files",
+      "x-rule": "files lists every entry but the manifest: path, size and SHA-256"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fileRecord"
+      }
+    },
+    "clip": {
+      "description": "A clip's record (VRMXA §8.4), the same in a character's animations.json and in an item's animations (VRMXW §9).",
+      "type": "object",
+      "required": [
+        "sha256",
+        "file"
+      ],
+      "properties": {
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "file": {
+          "$ref": "#/$defs/entryPath"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "duration": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "loops": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "rootMotion": {
+          "enum": [
+            "inPlace",
+            "travel",
+            null
+          ],
+          "x-rule": "rootMotion is inPlace, travel or null"
+        },
+        "speed": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "rate": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "x-rule": "a clip's rate is a playback speed above 0"
+        },
+        "tracks": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "humanoid",
+              "expressions",
+              "lookAt"
+            ]
+          },
+          "uniqueItems": true,
+          "x-rule": "tracks are humanoid, expressions and lookAt"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "licence": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/licence"
+            }
+          ],
+          "x-section": "VRMXA §8.4, D35",
+          "x-rule": "a clip's licence is text, a licence block in VRM's terms, or null"
+        },
+        "derivedFrom": {
+          "$ref": "#/$defs/sha256",
+          "x-section": "VRMXA §8.1, §8.4, D34"
+        },
+        "edit": {
+          "type": "string",
+          "pattern": "^animations/edits/[0-9a-f]{12}\\.json$",
+          "x-section": "VRMXA §8.4, D34",
+          "x-rule": "a clip's edit document is animations/edits/<sha12>.json"
+        },
+        "groundedFor": {
+          "type": "object",
+          "required": [
+            "base"
+          ],
+          "properties": {
+            "base": {
+              "$ref": "#/$defs/sha256"
+            },
+            "lift": {
+              "type": "number"
+            },
+            "edits": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/sha256"
+                }
+              ]
+            }
+          },
+          "x-section": "VRMXA §8.1, §8.4, D34",
+          "x-rule": "groundedFor names the figure a clip's floor was set for: base, lift, edits"
+        },
+        "from": {
+          "$ref": "#/$defs/uuid",
+          "x-section": "VRMXA §8.3, §8.4"
+        }
+      },
+      "x-section": "VRMXA §8.4",
+      "x-rule": "a clip's record has its sha256 and its file"
+    },
+    "slotEntry": {
+      "type": "object",
+      "required": [
+        "clip"
+      ],
+      "properties": {
+        "clip": {
+          "$ref": "#/$defs/sha256"
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "blendIn": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "x-section": "VRMXA §8.4",
+      "x-rule": "a slot's entry names its clip by sha256, with an optional weight, rate and blendIn"
+    },
+    "slots": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/animationSlot",
+        "x-severity": "warning"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/slotEntry"
+        }
+      },
+      "x-section": "VRMXA §8.2",
+      "x-rule": "a set maps slots to lists of clips"
+    },
+    "fill": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "solid",
+            "linear",
+            "radial"
+          ]
+        },
+        "color": {
+          "$ref": "#/$defs/colour"
+        },
+        "stops": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "color"
+            ],
+            "properties": {
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "color": {
+                "$ref": "#/$defs/colour"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "solid"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "color"
+            ]
+          },
+          "x-rule": "a solid fill has a color"
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "linear",
+                  "radial"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "stops"
+            ]
+          },
+          "x-rule": "a linear or radial fill has stops"
+        }
+      ],
+      "x-section": "VRMXA §6.0",
+      "x-rule": "a fill is solid (a color), linear or radial (stops)"
+    },
+    "picturesByTarget": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/entryPath"
+      },
+      "x-section": "VRMXA §6.0",
+      "x-rule": "a picture per target: { \"<target>\": \"<path>\" }"
+    },
+    "layerSource": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "how": {
+          "enum": [
+            "copied",
+            "refit",
+            "mark-separated"
+          ]
+        },
+        "from": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string"
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "name": {
+              "type": "string"
+            },
+            "authors": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "licence": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "import"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "how",
+              "from"
+            ],
+            "properties": {
+              "from": {
+                "required": [
+                  "licence"
+                ]
+              }
+            }
+          },
+          "x-rule": "an imported layer records how it came in and where from, with the source's terms (from.licence)"
+        }
+      ],
+      "x-section": "VRMXA §6.0, D37",
+      "x-rule": "source says how a layer was made: stroke, mark or import (informative; the pictures are authoritative)"
+    },
+    "layer": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "fill",
+            "image",
+            "adjust"
+          ],
+          "x-rule": "a layer's kind is fill, image or adjust"
+        },
+        "target": {
+          "type": "string"
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "image": {
+          "$ref": "#/$defs/entryPath"
+        },
+        "images": {
+          "$ref": "#/$defs/picturesByTarget"
+        },
+        "fill": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/fill"
+            }
+          ]
+        },
+        "mask": {
+          "$ref": "#/$defs/entryPath"
+        },
+        "masks": {
+          "$ref": "#/$defs/picturesByTarget"
+        },
+        "tone": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/colour"
+            },
+            "to": {
+              "$ref": "#/$defs/colour"
+            }
+          },
+          "x-rule": "tone is { from, to }, two colours"
+        },
+        "brightness": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "saturation": {
+          "type": "number",
+          "minimum": 0
+        },
+        "multiply": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "blend": {
+          "enum": [
+            "normal",
+            "multiply",
+            "screen",
+            "overlay"
+          ],
+          "x-rule": "blend is normal, multiply, screen or overlay"
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "eye": {
+          "enum": [
+            "both",
+            "left",
+            "right"
+          ]
+        },
+        "band": {
+          "enum": [
+            "skin",
+            "adjust",
+            "on",
+            "worn"
+          ],
+          "x-section": "VRMXA §6.2, D37",
+          "x-rule": "band is skin, adjust, on or worn"
+        },
+        "source": {
+          "$ref": "#/$defs/layerSource"
+        }
+      },
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "targets"
+              ]
+            },
+            {
+              "required": [
+                "images"
+              ]
+            }
+          ],
+          "x-rule": "a layer names its target, its targets, or a picture per target"
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "fill"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "fill"
+            ]
+          },
+          "x-rule": "a fill layer names its fill"
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "image"
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "image"
+                ]
+              },
+              {
+                "required": [
+                  "images"
+                ]
+              }
+            ]
+          },
+          "x-rule": "an image layer names its picture, or a picture per target"
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "adjust"
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "tone"
+                ]
+              },
+              {
+                "required": [
+                  "brightness"
+                ]
+              },
+              {
+                "required": [
+                  "saturation"
+                ]
+              },
+              {
+                "required": [
+                  "multiply"
+                ]
+              }
+            ]
+          },
+          "x-rule": "an adjust layer has a tone, brightness, saturation or multiply"
+        }
+      ],
+      "x-section": "VRMXA §6.0 (a layer), D37",
+      "x-rule": "a layer has a kind and a target (or targets, or a picture per target)"
+    },
+    "bakedOf": {
+      "type": "object",
+      "properties": {
+        "skin": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/sha256"
+            }
+          ]
+        },
+        "edits": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/sha256"
+            }
+          ]
+        }
+      },
+      "x-section": "VRMXA §6.2, D37",
+      "x-rule": "baked.of names the skin and edit documents a lips patch was flattened over, by SHA-256"
+    }
+  }
+}

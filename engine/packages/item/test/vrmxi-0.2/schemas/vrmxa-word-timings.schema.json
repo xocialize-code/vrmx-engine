@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xocialize-code/vrmxa-spec/raw/main/schemas/vrmxa-word-timings.schema.json",
+  "title": "A voice clip's word timings (voice/clips/<sha12>.timings.json), format vrmxa-word-timings version 1",
+  "description": "VRMXA §9.2, D40. When each word of a clip is spoken, for lip sync. Optional: a reader that doesn't lip-sync ignores it.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "text",
+    "words",
+    "source"
+  ],
+  "properties": {
+    "format": {
+      "const": "vrmxa-word-timings",
+      "x-section": "VRMXA §9.2",
+      "x-rule": "a word-timings document's format is vrmxa-word-timings"
+    },
+    "version": {
+      "const": 1,
+      "x-section": "VRMXA §9.2",
+      "x-rule": "a word-timings document's version is 1"
+    },
+    "text": {
+      "type": "string",
+      "x-section": "VRMXA §9.2, D40",
+      "x-rule": "text is the words the clip speaks"
+    },
+    "words": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/word"
+      },
+      "x-section": "VRMXA §9.2, D40",
+      "x-rule": "words lists each word with its start and duration"
+    },
+    "offset": {
+      "type": "number",
+      "x-section": "VRMXA §9.2, D40",
+      "x-rule": "offset, optional, is seconds added to every word's start"
+    },
+    "source": {
+      "type": "string",
+      "x-section": "VRMXA §9.2, D40",
+      "x-rule": "source says how the timings were made"
+    }
+  },
+  "$defs": {
+    "word": {
+      "type": "object",
+      "required": [
+        "text",
+        "start",
+        "duration"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "start": {
+          "type": "number",
+          "x-rule": "a word's start is in seconds from the clip's first sample"
+        },
+        "duration": {
+          "type": "number",
+          "x-rule": "a word's duration is in seconds"
+        }
+      },
+      "x-section": "VRMXA §9.2, D40",
+      "x-rule": "a word has its text, start and duration"
+    }
+  }
+}

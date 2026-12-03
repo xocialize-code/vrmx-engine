@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xocialize-code/vrmxa-spec/raw/main/schemas/vrmxa-pieces.schema.json",
+  "title": "The pieces merged into avatar.vrm (glTF root extras.vrmxaPieces)",
+  "description": "VRMXA §5.2, D33; CLOSET.md §4 requirement 9. VRM 1.0 has one meta, the character's own (§5.3), so each merged piece (the hair piece and every worn item) is listed here with its licence, never dropped or weakened. This schema validates the value of `extras.vrmxaPieces` in avatar.vrm's glTF JSON; and the terms of every imported layer flattened into its textures (kind layer, VRMXA §6.0, D37).",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "name",
+      "meta"
+    ],
+    "properties": {
+      "id": {
+        "$ref": "defs.schema.json#/$defs/uuid"
+      },
+      "name": {
+        "type": "string"
+      },
+      "slot": {
+        "$ref": "defs.schema.json#/$defs/slot"
+      },
+      "type": {
+        "$ref": "defs.schema.json#/$defs/itemType"
+      },
+      "revision": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "state": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "meta": {
+        "$ref": "defs.schema.json#/$defs/licence"
+      },
+      "listing": {
+        "$ref": "defs.schema.json#/$defs/listing"
+      },
+      "origin": {
+        "$ref": "defs.schema.json#/$defs/origin"
+      },
+      "kind": {
+        "enum": [
+          "piece",
+          "layer"
+        ],
+        "x-rule": "kind is piece (the hair piece or a worn item; the default) or layer (an imported layer flattened into a texture)"
+      },
+      "layer": {
+        "type": "object",
+        "required": [
+          "document",
+          "id"
+        ],
+        "properties": {
+          "document": {
+            "$ref": "defs.schema.json#/$defs/entryPath"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "x-rule": "a layer piece names the document and the layer it comes from"
+      }
+    },
+    "x-section": "VRMXA §5.2, D33",
+    "x-rule": "each merged piece keeps its id, name, slot, type, revision, state, meta, listing and origin; an imported layer its document, layer and meta",
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "kind": {
+              "const": "layer"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        "then": {
+          "required": [
+            "layer"
+          ]
+        },
+        "else": {
+          "required": [
+            "id",
+            "slot"
+          ]
+        },
+        "x-section": "VRMXA §5.2, §6.0, D37",
+        "x-rule": "a merged piece has its id and slot; an imported layer names its document and layer"
+      }
+    ]
+  }
+}

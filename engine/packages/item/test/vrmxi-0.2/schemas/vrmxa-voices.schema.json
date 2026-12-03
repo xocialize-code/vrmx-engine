@@ -1,0 +1,422 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xocialize-code/vrmxa-spec/raw/main/schemas/vrmxa-voices.schema.json",
+  "title": "The voices document (voice/voices.json), format vrmxa-voices version 1",
+  "description": "VRMXA §9. That each clip file is in the bundle with the SHA-256 its record gives, and that a clip's timings file is there and is a vrmxa-word-timings document, are cross-references a checker tests beside the schema.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "voices"
+  ],
+  "properties": {
+    "format": {
+      "const": "vrmxa-voices"
+    },
+    "version": {
+      "const": 1
+    },
+    "default": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "voices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/voice"
+      }
+    }
+  },
+  "$defs": {
+    "voice": {
+      "type": "object",
+      "required": [
+        "id",
+        "origin",
+        "realPerson",
+        "meta"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "defs.schema.json#/$defs/nonEmptyText"
+        },
+        "name": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+          "x-severity": "warning",
+          "x-section": "VRMXA §9.2",
+          "x-rule": "language is a BCP 47 tag (en, ja, en-GB)"
+        },
+        "origin": {
+          "enum": [
+            "designed",
+            "recorded",
+            "imported",
+            "preset"
+          ],
+          "x-section": "VRMXA §9",
+          "x-rule": "origin is designed, recorded, imported or preset"
+        },
+        "design": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "description": {
+                  "type": "string"
+                },
+                "seed": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "params": {
+                  "type": "object"
+                }
+              }
+            }
+          ],
+          "x-section": "VRMXA §9, §9.2"
+        },
+        "madeWith": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "model"
+            ],
+            "properties": {
+              "model": {
+                "allOf": [
+                  {
+                    "$ref": "defs.schema.json#/$defs/nonEmptyText"
+                  },
+                  {
+                    "$ref": "defs.schema.json#/$defs/localPathFree"
+                  }
+                ]
+              },
+              "version": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "defs.schema.json#/$defs/localPathFree"
+                  }
+                ]
+              },
+              "license": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "spdx": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "commercialUse": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "termsUrl": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "defs.schema.json#/$defs/localPathFree"
+                      }
+                    ]
+                  },
+                  "notice": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "attribution": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "seed": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "prompt": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "defs.schema.json#/$defs/localPathFree"
+                  }
+                ]
+              },
+              "input": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "defs.schema.json#/$defs/sha256"
+                  }
+                ]
+              }
+            }
+          },
+          "x-section": "VRMXA §9.2, D35",
+          "x-rule": "madeWith lists the models that made the voice and their terms, one entry per model, with no local paths"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-section": "VRMXA §9.2",
+          "x-rule": "source is text: what an imported voice was made from"
+        },
+        "realPerson": {
+          "type": "boolean",
+          "x-section": "VRMXA §9.2, §9.3",
+          "x-rule": "realPerson (true or false) is required"
+        },
+        "speaker": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "consent": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "given"
+              ],
+              "properties": {
+                "given": {
+                  "type": "boolean"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "record": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "meta": {
+          "$ref": "defs.schema.json#/$defs/licence",
+          "x-section": "VRMXA §9.3, D19",
+          "x-rule": "a voice says who made it and what they allow (meta)"
+        },
+        "listing": {
+          "$ref": "defs.schema.json#/$defs/listing"
+        },
+        "created": {
+          "$ref": "defs.schema.json#/$defs/isoTime",
+          "x-severity": "warning"
+        },
+        "clips": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "file",
+              "sha256",
+              "transcript"
+            ],
+            "properties": {
+              "sha256": {
+                "$ref": "defs.schema.json#/$defs/sha256"
+              },
+              "file": {
+                "type": "string",
+                "pattern": "^voice/clips/[0-9a-f]{12}\\.(wav|flac)$",
+                "x-section": "VRMXA §3.3, §9.1",
+                "x-rule": "a clip is stored as voice/clips/<sha12>.wav (FLAC is read too)"
+              },
+              "transcript": {
+                "$ref": "defs.schema.json#/$defs/nonEmptyText",
+                "x-section": "VRMXA §9.1, D8",
+                "x-rule": "every clip has its exact transcript"
+              },
+              "language": {
+                "type": "string"
+              },
+              "duration": {
+                "type": "number",
+                "minimum": 0
+              },
+              "sampleRate": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "style": {
+                "type": "string"
+              },
+              "primary": {
+                "type": "boolean"
+              },
+              "timings": {
+                "type": "string",
+                "pattern": "^voice/clips/[0-9a-f]{12}\\.timings\\.json$",
+                "x-section": "VRMXA §3.3, §9.2, D40",
+                "x-rule": "a clip's word timings are stored beside it as voice/clips/<sha12>.timings.json"
+              }
+            },
+            "x-section": "VRMXA §9.2, D36",
+            "x-rule": "a clip's record has its file, its sha256 and its exact transcript"
+          }
+        },
+        "engines": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "preset": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "origin"
+            ],
+            "properties": {
+              "origin": {
+                "const": "designed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "design"
+            ],
+            "properties": {
+              "design": {
+                "type": "object"
+              }
+            }
+          },
+          "x-section": "VRMXA §9.2",
+          "x-rule": "a designed voice records how it was made (design)"
+        },
+        {
+          "if": {
+            "required": [
+              "realPerson"
+            ],
+            "properties": {
+              "realPerson": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "speaker",
+              "consent"
+            ],
+            "properties": {
+              "speaker": {
+                "type": "string",
+                "minLength": 1
+              },
+              "consent": {
+                "type": "object",
+                "required": [
+                  "given"
+                ]
+              }
+            }
+          },
+          "x-section": "VRMXA §9.3, D19",
+          "x-rule": "a real person's voice says whose it is (speaker) and how they agreed (consent)"
+        },
+        {
+          "if": {
+            "required": [
+              "origin"
+            ],
+            "properties": {
+              "origin": {
+                "not": {
+                  "const": "preset"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "clips"
+            ],
+            "properties": {
+              "clips": {
+                "minItems": 1
+              }
+            }
+          },
+          "x-section": "VRMXA §9, D36",
+          "x-rule": "a voice is one or more reference clips with their transcripts (a preset voice may have none)"
+        }
+      ],
+      "x-section": "VRMXA §9.2",
+      "x-rule": "a voice has an id, its origin, whether it is a real person's, and its licence"
+    }
+  }
+}

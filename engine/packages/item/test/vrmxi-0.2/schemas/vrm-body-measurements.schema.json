@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xocialize-code/vrmxa-spec/raw/main/schemas/vrm-body-measurements.schema.json",
+  "title": "A body's measurements, format vrm-body-measurements version 1",
+  "description": "FITTING.md §4.5. Spec's copy is assets/spec/spec.measurements.json; a character's is cached in its bundle as appearance/measurements.json, with `of` naming the base and the edit document it was measured from (VRMXA §6).",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "units",
+    "joints",
+    "lengths",
+    "stations"
+  ],
+  "properties": {
+    "format": {
+      "const": "vrm-body-measurements"
+    },
+    "version": {
+      "const": 1
+    },
+    "units": {
+      "const": "m",
+      "x-section": "FITTING §4.5",
+      "x-rule": "measurements are in metres"
+    },
+    "frame": {
+      "type": "object",
+      "properties": {
+        "up": {
+          "type": "string"
+        },
+        "forward": {
+          "type": "string"
+        },
+        "turned": {
+          "type": "boolean"
+        },
+        "profileAngles": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "profileZero": {
+          "type": "string"
+        }
+      }
+    },
+    "joints": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "defs.schema.json#/$defs/humanBone"
+      },
+      "additionalProperties": {
+        "$ref": "defs.schema.json#/$defs/vec3"
+      },
+      "x-section": "FITTING §4.5",
+      "x-rule": "joints maps humanoid bones to their [x, y, z] at rest"
+    },
+    "lengths": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      },
+      "x-section": "FITTING §4.5",
+      "x-rule": "lengths are numbers in metres (lift: the shoe lift taken out)"
+    },
+    "stations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "segment": {
+            "type": "string"
+          },
+          "axis": {
+            "enum": [
+              "y",
+              "arm"
+            ],
+            "x-section": "FITTING §4.5",
+            "x-rule": "a station's axis is y (torso and leg stations, horizontal cuts) or arm (arm stations, cut across the arm)"
+          },
+          "at": {
+            "type": "number"
+          },
+          "girth": {
+            "type": "number",
+            "minimum": 0
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0
+          },
+          "depth": {
+            "type": "number",
+            "minimum": 0
+          },
+          "center": {
+            "$ref": "defs.schema.json#/$defs/vec3"
+          },
+          "profile": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "coverage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "defs.schema.json#/$defs/sha256"
+            }
+          ]
+        }
+      }
+    },
+    "of": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "defs.schema.json#/$defs/sha256"
+            }
+          ]
+        },
+        "edits": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "defs.schema.json#/$defs/sha256"
+            }
+          ]
+        }
+      },
+      "x-section": "VRMXA §6; FITTING §4.5",
+      "x-rule": "a bundle's copy names the base and the edit document it measured (of)"
+    }
+  }
+}

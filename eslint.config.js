@@ -15,7 +15,7 @@ const simulation = fs.readdirSync(path.join(root, 'engine/packages'))
   .map((d) => `engine/packages/${d}/src/**/*.js`);
 
 export default [
-  { ignores: ['**/node_modules/**', '**/build/**', '**/.build/**', '**/dist/**', '**/results/**', 'engine/vendor/**', 'engine/packages/*/src/vendor/**'] }, // vendored code is upstream's
+  { ignores: ['**/node_modules/**', '**/build/**', '**/.build/**', '**/dist/**', '**/results/**', 'engine/vendor/**', 'engine/packages/*/src/vendor/**', 'engine/packages/item/test/vrmxi-0.2/**'] }, // vendored code is upstream's; vrmxi-0.2 is the specification's, frozen
   {
     files: ['engine/**/*.{js,mjs}', 'tools/**/*.{js,mjs}', 'scripts/**/*.{js,mjs}', 'eslint.config.js'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.node, ...globals.browser } },

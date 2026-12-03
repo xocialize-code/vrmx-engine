@@ -3,7 +3,7 @@
 # Modelled on xocialize-code/vrmxa-avatar-studio's ci.yml. The VRM models the character spikes need are
 # never committed (see .gitignore), so those suites run on the development Mac only. vrmxa-core is public
 # (xocialize-code/vrmxa-core, pinned in vrmxa-core.json, AB-A-0337): CI could clone it with no key, but it
-# doesn't: the tests that read characters also need VRMXA_Specification, which is private, so they skip here.
+# doesn't: the tests that read characters also need vrmx-specification, which is private, so they skip here.
 name: ci
 
 on:

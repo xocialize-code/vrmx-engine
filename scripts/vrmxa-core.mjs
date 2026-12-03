@@ -13,7 +13,7 @@
 // pinState() is the same check for scripts that import this module (vrmxg-export warns on the repo's own game runtime, the
 // recorded Rush run refuses).
 // A worktree under .claude/worktrees/ reaches ../vrmx-core through a symlink there, as it reaches
-// VRMXA_Specification: ln -s <Development>/vrmxa-core .claude/worktrees/vrmxa-core
+// vrmx-specification: ln -s <Development>/vrmxa-core .claude/worktrees/vrmxa-core
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

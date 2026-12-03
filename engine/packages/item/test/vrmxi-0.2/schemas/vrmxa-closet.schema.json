@@ -1,0 +1,384 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xocialize-code/vrmxa-spec/raw/main/schemas/vrmxa-closet.schema.json",
+  "title": "The closet document (closet/closet.json), format vrmxa-closet version 1",
+  "description": "VRMXA §7.4 and §7.5. The cross-references (an outfit's items are in the closet, a recorded state is one the item has, one item per slot) are CLOSET.md's invariants C3 to C5: a checker tests them beside the schema.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "worn",
+    "items"
+  ],
+  "properties": {
+    "format": {
+      "const": "vrmxa-closet"
+    },
+    "version": {
+      "const": 1
+    },
+    "hair": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "defs.schema.json#/$defs/uuid"
+        }
+      ],
+      "x-section": "VRMXA §7.4, D4",
+      "x-rule": "hair is the id of the hair piece worn, or null"
+    },
+    "worn": {
+      "type": "object",
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "defs.schema.json#/$defs/uuid"
+          },
+          "uniqueItems": true,
+          "x-rule": "worn.items lists each item worn once, by id"
+        },
+        "states": {
+          "$ref": "#/$defs/states"
+        },
+        "outfit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "x-section": "VRMXA §7.3, §7.4",
+      "x-rule": "worn records what the character has on"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "outfits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "items"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "defs.schema.json#/$defs/uuid",
+            "x-section": "VRMXA §7.4, D36",
+            "x-rule": "an outfit's id is a UUID, unique among the closet's outfits"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "x-severity": "warning",
+            "x-rule": "an outfit has a name"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "defs.schema.json#/$defs/uuid"
+            },
+            "uniqueItems": true
+          },
+          "states": {
+            "$ref": "#/$defs/states"
+          },
+          "thumbnail": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "defs.schema.json#/$defs/entryPath"
+              }
+            ]
+          }
+        },
+        "x-section": "VRMXA §7.3, §7.4, D23",
+        "x-rule": "an outfit is a named preset of items and their states"
+      }
+    }
+  },
+  "$defs": {
+    "states": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "defs.schema.json#/$defs/uuid"
+      },
+      "additionalProperties": {
+        "$ref": "defs.schema.json#/$defs/nonEmptyText"
+      },
+      "x-section": "VRMXA §7.4",
+      "x-rule": "states maps an item id to the name of the state it is in, where it isn't the first"
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "id",
+        "file"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "defs.schema.json#/$defs/uuid",
+          "x-rule": "an item is identified by its id, the UUID in its own manifest"
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^(closet/items/[^/]+|appearance/hair/hair-[^/]+)\\.vrmxw$",
+          "x-section": "VRMXA §3.3, §7.1, D12",
+          "x-rule": "a closet item is always a .vrmxw, under closet/items/ (or appearance/hair/ for hair)"
+        },
+        "model": {
+          "$ref": "defs.schema.json#/$defs/sha256"
+        },
+        "name": {
+          "type": "string"
+        },
+        "slot": {
+          "$ref": "defs.schema.json#/$defs/slot"
+        },
+        "type": {
+          "$ref": "defs.schema.json#/$defs/itemType"
+        },
+        "kind": {
+          "$ref": "defs.schema.json#/$defs/kind"
+        },
+        "bone": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "defs.schema.json#/$defs/humanBone"
+            }
+          ],
+          "x-section": "VRMXA §7.4; VRMXW §12, W28",
+          "x-rule": "bone is a pinned item's attach.bone, or null for a worn item"
+        },
+        "layer": {
+          "type": "integer"
+        },
+        "base": {
+          "$ref": "defs.schema.json#/$defs/sha256"
+        },
+        "tags": {
+          "$ref": "defs.schema.json#/$defs/tags"
+        },
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "defs.schema.json#/$defs/nonEmptyText"
+              },
+              "bone": {
+                "$ref": "defs.schema.json#/$defs/humanBone"
+              },
+              "tags": {
+                "$ref": "defs.schema.json#/$defs/tags"
+              }
+            }
+          }
+        },
+        "fitting": {
+          "$ref": "#/$defs/fitting"
+        },
+        "thumbnail": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "defs.schema.json#/$defs/entryPath"
+            }
+          ]
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meta": {
+          "$ref": "defs.schema.json#/$defs/licence"
+        },
+        "listing": {
+          "$ref": "defs.schema.json#/$defs/listing"
+        },
+        "origin": {
+          "$ref": "defs.schema.json#/$defs/origin"
+        }
+      },
+      "allOf": [
+        {
+          "required": [
+            "meta"
+          ],
+          "x-severity": "warning",
+          "x-section": "VRMXA §7.4",
+          "x-rule": "the entry keeps a copy of the item's licence block"
+        },
+        {
+          "not": {
+            "required": [
+              "attach"
+            ]
+          },
+          "x-severity": "info",
+          "x-section": "VRMXW §12, W28",
+          "x-rule": "a closet entry names a pinned item's bone in bone; attach is not copied (an older entry's attach is ignored)"
+        }
+      ],
+      "x-section": "VRMXA §7.4",
+      "x-rule": "each closet entry names its item by id and its file"
+    },
+    "fitting": {
+      "type": "object",
+      "properties": {
+        "auto": {
+          "type": "boolean"
+        },
+        "method": {
+          "$ref": "defs.schema.json#/$defs/fitMethod"
+        },
+        "rule": {
+          "type": "object",
+          "properties": {
+            "ease": {
+              "enum": [
+                "fitted",
+                "relaxed"
+              ]
+            },
+            "hemAnchor": {
+              "enum": [
+                "body",
+                "absolute"
+              ]
+            }
+          }
+        },
+        "adjust": {
+          "type": "object",
+          "properties": {
+            "loose": {
+              "type": "number",
+              "minimum": -0.005,
+              "maximum": 0.02
+            },
+            "size": {
+              "type": "number",
+              "minimum": 0.9,
+              "maximum": 1.15
+            },
+            "up": {
+              "type": "number",
+              "minimum": -0.03,
+              "maximum": 0.03
+            },
+            "forward": {
+              "type": "number",
+              "minimum": -0.03,
+              "maximum": 0.03
+            },
+            "right": {
+              "type": "number",
+              "minimum": -0.03,
+              "maximum": 0.03
+            }
+          },
+          "x-severity": "warning",
+          "x-section": "VRMXA §7.5; EDITS §5",
+          "x-rule": "adjust is loose (−0.005 … 0.02 m), size (0.9 … 1.15), up, forward and right (±0.03 m); a value outside its range is clamped",
+          "propertyNames": {
+            "enum": [
+              "loose",
+              "size",
+              "up",
+              "forward",
+              "right"
+            ]
+          }
+        },
+        "fitted": {
+          "type": "object",
+          "required": [
+            "file",
+            "of"
+          ],
+          "properties": {
+            "file": {
+              "$ref": "defs.schema.json#/$defs/entryPath"
+            },
+            "of": {
+              "type": "object",
+              "properties": {
+                "edits": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "defs.schema.json#/$defs/sha256"
+                    }
+                  ]
+                },
+                "model": {
+                  "$ref": "defs.schema.json#/$defs/sha256"
+                }
+              }
+            },
+            "accessors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "accessor",
+                  "offset",
+                  "count"
+                ],
+                "properties": {
+                  "accessor": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "attribute": {
+                    "type": "string"
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "nodes": {
+              "type": "object"
+            }
+          },
+          "x-section": "VRMXA §7.5; CLOSET.md C8",
+          "x-rule": "a stored fitted shape names its file and what it was made from"
+        }
+      },
+      "x-section": "VRMXA §7.5",
+      "x-rule": "fitting is this character's fine-tuning of the item"
+    }
+  }
+}

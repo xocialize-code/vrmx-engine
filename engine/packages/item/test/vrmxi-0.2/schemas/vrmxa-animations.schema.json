@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xocialize-code/vrmxa-spec/raw/main/schemas/vrmxa-animations.schema.json",
+  "title": "The animations document (animations/animations.json), format vrmxa-animations version 1",
+  "description": "VRMXA §8. That every clip a set plays is in clips, and that a set or clip marked from an item belongs to an item in the closet (CLOSET.md C7), are cross-references a checker tests beside the schema.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "clips",
+    "sets"
+  ],
+  "properties": {
+    "format": {
+      "const": "vrmxa-animations"
+    },
+    "version": {
+      "const": 1
+    },
+    "clips": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "defs.schema.json#/$defs/clip"
+          },
+          {
+            "properties": {
+              "file": {
+                "type": "string",
+                "pattern": "^animations/clips/[0-9a-f]{12}\\.vrma$",
+                "x-section": "VRMXA §3.3, §2 rule 2",
+                "x-rule": "a clip is stored as animations/clips/<sha12>.vrma"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "sets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/set"
+      },
+      "contains": {
+        "type": "object",
+        "required": [
+          "default"
+        ],
+        "properties": {
+          "default": {
+            "const": true
+          }
+        }
+      },
+      "minContains": 0,
+      "maxContains": 1,
+      "x-section": "VRMXA §8.2",
+      "x-rule": "one set is the default"
+    }
+  },
+  "$defs": {
+    "set": {
+      "type": "object",
+      "required": [
+        "id",
+        "slots"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "defs.schema.json#/$defs/nonEmptyText"
+        },
+        "name": {
+          "type": "string"
+        },
+        "default": {
+          "type": "boolean"
+        },
+        "priority": {
+          "type": "number"
+        },
+        "requires": {
+          "$ref": "defs.schema.json#/$defs/tags"
+        },
+        "from": {
+          "$ref": "defs.schema.json#/$defs/uuid"
+        },
+        "slots": {
+          "$ref": "defs.schema.json#/$defs/slots"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "default"
+            ],
+            "properties": {
+              "default": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "slots": {
+                "required": [
+                  "idle"
+                ],
+                "properties": {
+                  "idle": {
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          },
+          "x-section": "VRMXA §8.2",
+          "x-rule": "the default set fills idle"
+        }
+      ],
+      "x-section": "VRMXA §8.2, §8.4",
+      "x-rule": "a set maps slots to clips, and lists the tags it requires"
+    }
+  }
+}

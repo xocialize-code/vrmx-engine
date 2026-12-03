@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Puts the avatars and motions the stage loads into public/models/ (not in git; never ship it).
-//   spec      the VRMXA base character (VRMXA_Specification/assets/spec/spec.vrm)
+//   spec      the VRMXA base character (vrmx-specification/assets/spec/spec.vrm)
 //   vroid10   a VRM 1.0 model from the local VRoid dataset (licence: modification + corporate use allowed, credit necessary)
 //   vroid0x   a VRM 0.x model from the same dataset, to check the 0.x path
 //   idle/walk .vrma motions from vrmxa-core/assets/motions/kimodo
@@ -15,7 +15,7 @@ const out = path.join(web, 'public', 'models');
 const DATASET = process.env.VROID_DATASET || '/Volumes/DEV_ARCHIVE/vroid-vrm-dataset/vroid';
 
 const wanted = [
-  { key: 'spec', file: 'spec.vrm', env: 'SPIKE_SPEC_VRM', from: path.join(dev, 'VRMXA_Specification/assets/spec/spec.vrm'), label: 'Spec (VRMXA base, VRM 1.0)' },
+  { key: 'spec', file: 'spec.vrm', env: 'SPIKE_SPEC_VRM', from: path.join(dev, 'vrmx-specification/assets/spec/spec.vrm'), label: 'Spec (VRMXA base, VRM 1.0)' },
   { key: 'vroid10', file: 'vroid10.vrm', env: 'SPIKE_VROID10_VRM', from: path.join(DATASET, '9/9096495490126901469/9096495490126901469.vrm'), label: 'VRoid 9096… (VRM 1.0)' },
   { key: 'vroid0x', file: 'vroid0x.vrm', env: 'SPIKE_VROID0X_VRM', from: path.join(DATASET, '1/1020331055235827291/1020331055235827291.vrm'), label: 'VRoid 1020… (VRM 0.x)' },
   { key: 'idle', file: 'idle.vrma', env: 'SPIKE_IDLE_VRMA', from: path.join(dev, 'vrmx-core/assets/motions/kimodo/idle.vrma') },

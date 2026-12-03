@@ -2,7 +2,7 @@
 // §8.4): a 250 kg chassis on four raycast wheels (front ones steer, back ones drive), a driver's seat on its left and a
 // passenger's on its right with exits beside them, a Reach sensor around it that moves with it, and a "Get in" verb.
 // Boxes with flat colours, as the sample's other generated items; W12 brings a proper model.
-// Checked by the specification's VRMXI checker when VRMXA_Specification (with the VRMXI draft) is beside the repo.
+// Checked by the specification's VRMXI checker when vrmx-specification (with the VRMXI draft) is beside the repo.
 //   node content/sample/tools/make-vehicle.mjs
 import fs from 'node:fs';
 import path from 'node:path';

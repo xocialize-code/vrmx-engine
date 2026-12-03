@@ -1,0 +1,551 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xocialize-code/vrmxa-spec/raw/main/schemas/vrmxa-edits.schema.json",
+  "title": "The edit document (appearance/edits.json), format vrmxa-edits version 7",
+  "description": "EDITS.md. Within a version it knows, a reader ignores (and reports) keys it doesn't recognise and clamps values to their ranges (§1), so unknown keys are reported as notes and values out of range as warnings, never as reasons to refuse. A document of a newer version is opened without, never applied in part.",
+  "type": "object",
+  "required": [
+    "format",
+    "version"
+  ],
+  "properties": {
+    "format": {
+      "const": "vrmxa-edits"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 7,
+      "x-section": "EDITS §1",
+      "x-rule": "the edit document's version is 1 to 7 (a newer one is opened without)"
+    },
+    "editor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "madeOn": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "sha256"
+          ],
+          "properties": {
+            "sha256": {
+              "type": "string"
+            }
+          }
+        }
+      ],
+      "x-severity": "warning",
+      "x-section": "EDITS §2",
+      "x-rule": "madeOn is { sha256 } or null"
+    },
+    "face": {
+      "type": "object",
+      "x-section": "EDITS §1, §3",
+      "properties": {
+        "morphs": {
+          "type": "object",
+          "x-section": "EDITS §3.1",
+          "allOf": [
+            {
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "x-severity": "warning",
+              "x-section": "EDITS §3.1",
+              "x-rule": "a morph weight is 0 to 1 (clamped)"
+            },
+            {
+              "propertyNames": {
+                "pattern": "^(ALL|BRW|EYE|MTH|HA)_[A-Za-z0-9]+(_[LR])?$"
+              },
+              "x-severity": "info",
+              "x-section": "EDITS §3.1",
+              "x-rule": "a morph key is <GROUP>_<Name> (ALL, BRW, EYE, MTH, HA); others are ignored and reported"
+            }
+          ]
+        },
+        "colors": {
+          "type": "object",
+          "x-section": "EDITS §3.2",
+          "allOf": [
+            {
+              "properties": {
+                "skin": {
+                  "$ref": "defs.schema.json#/$defs/colour"
+                },
+                "brow": {
+                  "$ref": "defs.schema.json#/$defs/colour"
+                },
+                "eyeline": {
+                  "$ref": "defs.schema.json#/$defs/colour"
+                },
+                "mouth": {
+                  "$ref": "defs.schema.json#/$defs/colour"
+                },
+                "eyeWhite": {
+                  "$ref": "defs.schema.json#/$defs/colour"
+                },
+                "irisL": {
+                  "$ref": "defs.schema.json#/$defs/colour"
+                },
+                "irisR": {
+                  "$ref": "defs.schema.json#/$defs/colour"
+                },
+                "cheek": {
+                  "$ref": "defs.schema.json#/$defs/colour"
+                },
+                "hair": {
+                  "$ref": "defs.schema.json#/$defs/colour"
+                },
+                "hairEmission": {
+                  "$ref": "defs.schema.json#/$defs/colour"
+                }
+              },
+              "x-severity": "warning",
+              "x-section": "EDITS §3.2",
+              "x-rule": "colour roles are skin, brow, eyeline, mouth, eyeWhite, irisL, irisR, cheek, hair and hairEmission, each [r, g, b] 0 to 1"
+            },
+            {
+              "propertyNames": {
+                "enum": [
+                  "skin",
+                  "brow",
+                  "eyeline",
+                  "mouth",
+                  "eyeWhite",
+                  "irisL",
+                  "irisR",
+                  "cheek",
+                  "hair",
+                  "hairEmission"
+                ]
+              },
+              "x-severity": "info",
+              "x-section": "EDITS §1",
+              "x-rule": "face.colors keys a reader does not recognise are ignored and reported"
+            }
+          ]
+        },
+        "bones": {
+          "type": "object",
+          "x-section": "EDITS §3.3",
+          "allOf": [
+            {
+              "properties": {
+                "iris": {
+                  "type": "number",
+                  "minimum": 0.7,
+                  "maximum": 1.3
+                }
+              },
+              "x-severity": "warning",
+              "x-section": "EDITS §3.3",
+              "x-rule": "face.bones has iris, 0.7 to 1.3"
+            },
+            {
+              "propertyNames": {
+                "enum": [
+                  "iris"
+                ]
+              },
+              "x-severity": "info",
+              "x-section": "EDITS §1",
+              "x-rule": "face.bones keys a reader does not recognise are ignored and reported"
+            }
+          ]
+        },
+        "shapes": {
+          "type": "object",
+          "x-section": "EDITS §3.4",
+          "allOf": [
+            {
+              "properties": {
+                "noseY": {
+                  "$ref": "#/$defs/signed"
+                },
+                "noseSize": {
+                  "$ref": "#/$defs/signed"
+                },
+                "noseWidth": {
+                  "$ref": "#/$defs/signed"
+                },
+                "noseTipY": {
+                  "$ref": "#/$defs/signed"
+                },
+                "noseTipZ": {
+                  "$ref": "#/$defs/signed"
+                },
+                "noseBridge": {
+                  "$ref": "#/$defs/signed"
+                },
+                "cheekZ": {
+                  "$ref": "#/$defs/signed"
+                },
+                "cheekFull": {
+                  "$ref": "#/$defs/signed"
+                },
+                "blush": {
+                  "$ref": "#/$defs/unit"
+                },
+                "canvas": {
+                  "$ref": "#/$defs/unit"
+                },
+                "headFemale": {
+                  "$ref": "#/$defs/unit"
+                },
+                "headMale": {
+                  "$ref": "#/$defs/unit"
+                },
+                "faceRound": {
+                  "$ref": "#/$defs/unit"
+                },
+                "headWidth": {
+                  "$ref": "#/$defs/signed"
+                },
+                "headHeight": {
+                  "$ref": "#/$defs/signed"
+                },
+                "headDepth": {
+                  "$ref": "#/$defs/signed"
+                },
+                "forehead": {
+                  "$ref": "#/$defs/signed"
+                },
+                "cheekbone": {
+                  "$ref": "#/$defs/signed"
+                },
+                "jawSize": {
+                  "$ref": "#/$defs/unit"
+                },
+                "chinSlim": {
+                  "$ref": "#/$defs/unit"
+                },
+                "chinLength": {
+                  "$ref": "#/$defs/signed"
+                }
+              },
+              "x-severity": "warning",
+              "x-section": "EDITS §3.4",
+              "x-rule": "face.shapes holds the 21 keys of EDITS §3.4, each in its range"
+            },
+            {
+              "propertyNames": {
+                "enum": [
+                  "noseY",
+                  "noseSize",
+                  "noseWidth",
+                  "noseTipY",
+                  "noseTipZ",
+                  "noseBridge",
+                  "cheekZ",
+                  "cheekFull",
+                  "blush",
+                  "canvas",
+                  "headFemale",
+                  "headMale",
+                  "faceRound",
+                  "headWidth",
+                  "headHeight",
+                  "headDepth",
+                  "forehead",
+                  "cheekbone",
+                  "jawSize",
+                  "chinSlim",
+                  "chinLength"
+                ]
+              },
+              "x-severity": "info",
+              "x-section": "EDITS §1",
+              "x-rule": "face.shapes keys a reader does not recognise are ignored and reported"
+            }
+          ]
+        },
+        "headShape": {
+          "enum": [
+            "egg",
+            "round",
+            "oval",
+            "heart",
+            "square"
+          ],
+          "x-severity": "info",
+          "x-section": "EDITS §3.5",
+          "x-rule": "a head shape is egg, round, oval, heart or square (absent: Spec's own); others are ignored"
+        }
+      },
+      "allOf": [
+        {
+          "propertyNames": {
+            "enum": [
+              "morphs",
+              "colors",
+              "bones",
+              "shapes",
+              "headShape"
+            ]
+          },
+          "x-severity": "info",
+          "x-section": "EDITS §1, §3",
+          "x-rule": "face has morphs, colors, bones, shapes and headShape; other keys are ignored and reported"
+        }
+      ]
+    },
+    "body": {
+      "type": "object",
+      "x-section": "EDITS §4",
+      "allOf": [
+        {
+          "properties": {
+            "height": {
+              "$ref": "#/$defs/signed"
+            },
+            "physique": {
+              "$ref": "#/$defs/signed"
+            },
+            "slender": {
+              "$ref": "#/$defs/signed"
+            },
+            "headSize": {
+              "$ref": "#/$defs/signed"
+            },
+            "headWidth": {
+              "$ref": "#/$defs/signed"
+            },
+            "neckLength": {
+              "$ref": "#/$defs/signed"
+            },
+            "neckWidth": {
+              "$ref": "#/$defs/signed"
+            },
+            "shoulderWidth": {
+              "$ref": "#/$defs/signed"
+            },
+            "armLength": {
+              "$ref": "#/$defs/signed"
+            },
+            "handSize": {
+              "$ref": "#/$defs/signed"
+            },
+            "bustSize": {
+              "$ref": "#/$defs/signed"
+            },
+            "bustY": {
+              "$ref": "#/$defs/signed"
+            },
+            "bustOpen": {
+              "$ref": "#/$defs/signed"
+            },
+            "waistLength": {
+              "$ref": "#/$defs/signed"
+            },
+            "waistSize": {
+              "$ref": "#/$defs/signed"
+            },
+            "legLength": {
+              "$ref": "#/$defs/signed"
+            },
+            "footSize": {
+              "$ref": "#/$defs/signed"
+            }
+          },
+          "x-severity": "warning",
+          "x-section": "EDITS §4",
+          "x-rule": "body holds the Body page's 17 sliders, each −1 to 1 (clamped)"
+        },
+        {
+          "propertyNames": {
+            "enum": [
+              "height",
+              "physique",
+              "slender",
+              "headSize",
+              "headWidth",
+              "neckLength",
+              "neckWidth",
+              "shoulderWidth",
+              "armLength",
+              "handSize",
+              "bustSize",
+              "bustY",
+              "bustOpen",
+              "waistLength",
+              "waistSize",
+              "legLength",
+              "footSize"
+            ]
+          },
+          "x-severity": "info",
+          "x-section": "EDITS §1",
+          "x-rule": "body keys a reader does not recognise are ignored and reported"
+        }
+      ]
+    },
+    "items": {
+      "type": "object",
+      "x-severity": "warning",
+      "x-section": "EDITS §5; VRMXA §7.1",
+      "x-rule": "a version 5 bundle keeps each item's fit in closet.json; a reader moves an old items block there",
+      "not": {}
+    },
+    "hairDesign": {
+      "type": "object",
+      "allOf": [
+        {
+          "properties": {
+            "groups": {
+              "type": "array",
+              "maxItems": 32,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "cross": {
+                    "enum": [
+                      "Diamond",
+                      "Triangle",
+                      "Bottomless Triangle",
+                      "Flat"
+                    ]
+                  },
+                  "color": {
+                    "$ref": "defs.schema.json#/$defs/colour"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "posX": {
+                        "type": "number",
+                        "minimum": -0.03,
+                        "maximum": 0.03
+                      },
+                      "posY": {
+                        "type": "number",
+                        "minimum": -0.03,
+                        "maximum": 0.03
+                      },
+                      "width": {
+                        "type": "number",
+                        "minimum": 0.004,
+                        "maximum": 0.06
+                      },
+                      "thickness": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.02
+                      },
+                      "tip": {
+                        "$ref": "#/$defs/unit"
+                      },
+                      "twist": {
+                        "$ref": "#/$defs/signed"
+                      },
+                      "twistAt": {
+                        "$ref": "#/$defs/unit"
+                      },
+                      "smooth": {
+                        "type": "number",
+                        "minimum": 4,
+                        "maximum": 40
+                      },
+                      "lift": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.02
+                      },
+                      "bounce": {
+                        "$ref": "#/$defs/unit"
+                      },
+                      "gravity": {
+                        "$ref": "#/$defs/unit"
+                      },
+                      "texWidth": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 8
+                      },
+                      "highlight": {
+                        "$ref": "#/$defs/unit"
+                      },
+                      "offset": {
+                        "$ref": "#/$defs/unit"
+                      }
+                    }
+                  },
+                  "strands": {
+                    "type": "array",
+                    "maxItems": 300,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "points"
+                      ],
+                      "properties": {
+                        "points": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 96,
+                          "items": {
+                            "$ref": "defs.schema.json#/$defs/vec3"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "x-severity": "warning",
+          "x-section": "EDITS §6",
+          "x-rule": "drawn hair: at most 32 groups of 300 strands of 2 to 96 points, with the settings in their ranges (clamped)"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "signed": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1
+    },
+    "unit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "allOf": [
+    {
+      "propertyNames": {
+        "enum": [
+          "format",
+          "version",
+          "editor",
+          "madeOn",
+          "face",
+          "body",
+          "items",
+          "hairDesign"
+        ]
+      },
+      "x-severity": "info",
+      "x-section": "EDITS §1",
+      "x-rule": "keys a reader does not recognise are ignored and reported"
+    }
+  ]
+}

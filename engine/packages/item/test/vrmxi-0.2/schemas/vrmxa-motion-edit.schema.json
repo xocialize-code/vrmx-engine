@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xocialize-code/vrmxa-spec/raw/main/schemas/vrmxa-motion-edit.schema.json",
+  "title": "A corrected clip's edit document (animations/edits/<sha12>.json), format vrmxa-motion-edit version 1",
+  "description": "VRMXA §8.1, §8.4, D34. The specification defines only its name and version: its contents are the writing app's until the format is specified (OPEN-ISSUES G18). Apps that only play ignore it; other writers keep it byte for byte (§2 rule 5). So this schema checks only that the document says what it is.",
+  "type": "object",
+  "required": [
+    "format",
+    "version"
+  ],
+  "properties": {
+    "format": {
+      "const": "vrmxa-motion-edit",
+      "x-section": "VRMXA §8.4",
+      "x-rule": "an edit document's format is vrmxa-motion-edit"
+    },
+    "version": {
+      "const": 1,
+      "x-section": "VRMXA §8.4",
+      "x-rule": "an edit document's version is 1"
+    }
+  }
+}
