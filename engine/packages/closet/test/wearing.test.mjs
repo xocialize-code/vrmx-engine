@@ -231,6 +231,23 @@ test('clothes with their own springs and constraints: the same run twice, restor
   assert.equal(compareRuns(recordRun(E.tree, 60), recordRun(G.tree, 60)), null, 'a save with the swinging skirt on loads');
 });
 
+test('the order clothes are worn in is part of the look: a save after one is taken off and put on again loads onto the same bones', { skip: SKIP }, async () => {
+  const bytes = await mira({ closet: [await garment('swinging'), await garment('tail')], wear: [ID.swinging, ID.tail] });
+  const bones = (w) => { const out = []; w.mira.vrm.scene.traverse((o) => { if (/_swing_/.test(o.name)) out.push(o.name); }); return out; };
+  const A = await world(bytes, { latency: 2 }), B = await world(bytes, { latency: 2 }), C = await world(bytes, { latency: 2 });
+  const first = captureWorld(A.tree), before = bones(A);
+  A.closet.unequip(A.mira, ID.swinging); A.closet.equip(A.mira, ID.swinging); await land(A);
+  A.dev.press('KeyW'); A.tree.run(40); A.dev.release('KeyW'); A.tree.run(1);
+  assert.notDeepEqual(bones(A), before, 'worn last now, so its bones come last');
+  const look = captureWorld(A.tree);
+  await B.closet.adoptLook(look.services.closet.data);
+  restoreWorld(B.tree, look);
+  assert.deepEqual(bones(B), bones(A));
+  assert.equal(compareRuns(recordRun(A.tree, 60), recordRun(B.tree, 60)), null);
+  assert.throws(() => restoreWorld(C.tree, look), /different look/, 'without the redraw, it is refused, not restored onto other bones');
+  assert.throws(() => restoreWorld(A.tree, first), /different look/);
+});
+
 test('a closet library without the wearing rules is refused when the service is installed', { skip: SKIP }, () => {
   const { itemsClash, ...older } = closetLib;
   assert.equal(typeof itemsClash, 'function');

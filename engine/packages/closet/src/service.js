@@ -89,6 +89,16 @@ export class ClosetService {
   /** What is worn now, and what each pending redraw will leave. */
   lists(char) { return [this.worn.get(char) ?? [], ...this.pending(char).map((j) => j.worn)]; }
 
+  /**
+   * The look a worn list is drawn as, for comparing two: what is on the body, in its states. Its order counts too:
+   * vrmx-core draws the clothes in it (and adds their own bones in it), so two orders are two bodies. Without Spec no
+   * body is ever redrawn, every body is the saved one, and the order says nothing.
+   */
+  look(worn) {
+    const body = worn.filter((w) => !w.pinned).map((w) => `${w.id}:${w.state}`);
+    return (this.spec ? body : body.sort()).join('|');
+  }
+
   wornBy(char) { return (this.worn.get(char) ?? []).map((w) => ({ ...w })); }
   closetOf(char) { return this.closet.closetOf(this.bundles.get(char)); }
 
@@ -175,10 +185,9 @@ export class ClosetService {
       }
       return list;
     };
-    const body = (list) => list.filter((w) => !w.pinned).map((w) => `${w.id}:${w.state}`).sort().join('|');
     const op = (b) => this.closet.applyOutfit(b, outfitId, { redraw: false });
     const label = `outfit ${o.name}`;
-    if (this.lists(actor.id).every((worn) => body(next(worn)) === body(worn))) { this.applyNow(actor, next, op, label); return { at: this.tree.clock.step }; }
+    if (this.lists(actor.id).every((worn) => this.look(next(worn)) === this.look(worn))) { this.applyNow(actor, next, op, label); return { at: this.tree.clock.step }; }
     return { at: this.schedule(actor, next, op, label).at };
   }
 
@@ -418,15 +427,14 @@ export class ClosetService {
    * @param {{ worn: Record<string, any[]> }} s the closet service's state in the snapshot
    */
   async adoptLook(s) {
-    const body = (list) => list.filter((w) => !w.pinned).map((w) => `${w.id}:${w.state}`).sort().join('|');
     const lib = this.tree.services.get('characters');
     for (const [char, worn] of Object.entries(s.worn ?? {})) {
       const actor = this.tree.find(char);
-      if (!actor || body(this.worn.get(char) ?? []) === body(worn)) continue;
+      if (!actor || this.look(this.worn.get(char) ?? []) === this.look(worn)) continue;
       if (!this.spec) throw new Error(`${char}'s save wears a different look: redrawing avatar.vrm needs spec.vrm (pass spec to installCloset)`);
       const b = this.bundle(actor), items = this.tree.services.get('items');
       const c = this.closet.closetOf(b);
-      for (const id of c.worn.items) if (!worn.some((w) => w.id === id)) await this.closet.takeOff(b, id, { redraw: false });
+      for (const id of c.worn.items) await this.closet.takeOff(b, id, { redraw: false }); // all of them: put on again in the saved order
       for (const w of worn) {
         if (!this.closet.closetOf(b).items.some((x) => x.id === w.id)) {
           const bytes = w.from ? items?.get(w.from)?.wearable : null;
@@ -454,9 +462,7 @@ export class ClosetService {
     if (s.shown !== undefined) this.shown = s.shown;
     if (s.jobs.length) throw new Error(`a snapshot taken while a closet redraw was pending (${s.jobs.map((j) => j.label).join(', ')}) can't be restored: snapshot before it, or after it lands`);
     for (const [char, worn] of Object.entries(s.worn)) {
-      const body = (this.worn.get(char) ?? []).filter((w) => !w.pinned).map((w) => `${w.id}:${w.state}`).sort().join('|');
-      const want = worn.filter((w) => !w.pinned).map((w) => `${w.id}:${w.state}`).sort().join('|');
-      if (body !== want) throw new Error(`${char}'s snapshot wears a different look than this tree's body (a redraw happened): restoring across a look change isn't supported in M1`);
+      if (this.look(this.worn.get(char) ?? []) !== this.look(worn)) throw new Error(`${char}'s snapshot wears a different look than this tree's body (a redraw happened): restoring across a look change isn't supported in M1`);
       this.worn.set(char, worn.map((w) => ({ ...w, tags: [...w.tags] })));
       const actor = this.tree.find(char);
       if (actor) this.enqueue(char, () => this.syncBundle(actor), 'restore');

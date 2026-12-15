@@ -30,7 +30,8 @@ refuses a closet module without these rules: use vrmx-core at the commit `vrmxa-
 
 Changes may overlap. One asked for while a redraw is pending starts from what that redraw will leave, and a pinned
 item's change shows at once and stays after it. So `wornBy()` is always what the closet says is worn, in its order,
-once everything asked for has landed.
+once everything asked for has landed. That order is part of the look: vrmx-core draws the clothes, and adds the bones of
+those that swing, in it.
 
 Every look change redraws the whole body from Spec and the bundle, not from the saved `avatar.vrm`'s pictures. So skin that
 `avatar.vrm` hides under a garment (VRMX-A §5.2, `extras.vrmxaHidden`) is back when the garment comes off. The redraw
