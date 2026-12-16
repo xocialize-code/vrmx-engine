@@ -105,6 +105,7 @@ export class CharacterLayers {
   constructor(character) {
     this.ch = character;
     /** layer name → what plays on it (plain data, the snapshot's) */ this.state = new Map();
+    /** what the last apply played, for the grips over it: [{ bones, groups }] (derived, not state) @type {any[]} */ this.plan = [];
     /** layer names a track asked for that she doesn't have, already warned about (presentation only) @type {Set<string>} */ this.unknownTrack = new Set();
     this.bind();
   }
@@ -269,9 +270,10 @@ export class CharacterLayers {
   apply(trackLayers = null) {
     this.sync();
     const ch = this.ch;
+    this.plan = [];
     if (!this.state.size && !hasTrackLayer(trackLayers)) return;
     // what each layer plays: [{ bones, blend, groups: [{ w, sources: [{ sha, time, weight }] }] }]
-    const plan = [];
+    const plan = this.plan;
     for (const d of this.defs) {
       const groups = [], s = this.state.get(d.name), tl = trackLayers?.[d.name];
       if (s && s.w * d.weight > 0) {

@@ -20,7 +20,7 @@ The closet's operations are asynchronous and the simulation steps synchronously,
 
 | Change | On the step | Afterwards (not simulation) |
 |---|---|---|
-| A pinned item (VRMXW `pin`: a sword held or stowed) put on, moved between states or taken off; an outfit that only changes pinned items | The item's tags and its state's join or leave the character's equipped tags; its animation slots follow at once (the Short sword held: the sword idle) | The bundle is updated, one operation at a time per character; the item's model hangs on its state's bone as presentation (`userData.presentation`: no snapshot, no hash, no interpolation) |
+| A pinned item (VRMXW `pin`: a sword held or stowed) put on, moved between states or taken off; an outfit that only changes pinned items | The item's tags and its state's join or leave the character's equipped tags; its animation slots follow at once (the Short sword held: the sword idle), and so do the fingers that close on it (`attach.fingers`, `CharacterNode.setWornItems`) | The bundle is updated, one operation at a time per character; the item's model hangs on its state's bone as presentation (`userData.presentation`: no snapshot, no hash, no interpolation) |
 | An item that changes the look (worn on the body), or an outfit that changes one | Exactly `latency` steps later (30), the redrawn body is swapped in (`CharacterNode.swapVRM`) with the new tags. If the redraw isn't ready, that step is held: `tree.step()` returns false, live play hitches, scripts `await tree.settle()` | The bundle is updated, avatar.vrm redrawn (`redrawAvatar`) and parsed |
 
 What can be worn together is vrmx-core's rule, not a copy of it (its closet's `itemsClash`, VRMX-A §7.2): by slot, by

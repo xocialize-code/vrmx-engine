@@ -6,7 +6,8 @@
 //   3. animation graph on VRMXA slots → each action's time and weight → mixer.update(0), then the character's
 //      layers over it (M5 W7, layers.js: masked overwrite and additive layers, in order),
 //   4. travel root motion stripped from the hips,
-//   5. vrm.update(dt): humanoid, look-at, expressions, node constraints, spring bones at the fixed step.
+//   5. the fingers closed on what is held (VRMX-W §8.2, grips.js), over any animation,
+//   6. vrm.update(dt): humanoid, look-at, expressions, node constraints, spring bones at the fixed step.
 // Knocked down (M3 W7), the body is a ragdoll (ragdoll.js): steps 1 to 4 give way to the bones taking the ragdoll's
 // pose; once it lies still the character gets up, the animation coming back over the lying pose.
 // Its whole state (every node's local transform, springs, look-at, expressions, graph, controller) is
@@ -18,6 +19,7 @@ import { maskClip, maskedEntries } from './masks.js';
 import { twoBoneIK } from './ik.js';
 import { LocomotionGraph } from './graph.js';
 import { CharacterLayers } from './layers.js';
+import { gripsOf, clipsByItem, poseGrips } from './grips.js';
 import { humanoidRagdoll, poseFromRagdoll, RAGDOLL_BONES } from './ragdoll.js';
 
 const GRAVITY = -9.81;
@@ -65,6 +67,8 @@ export class CharacterNode extends Node {
     this.trackLayers = null;
     /** Tags of what is worn; animation slots follow them (VRMXA §8.3). (Node `tags` are the node's own.) */
     this.equipped = new Set();
+    /** The fingers what is worn poses (VRMX-W §8.2): bone → { q, item }. Set by setWornItems, from what is worn. */ this.grips = new Map();
+    /** The clips each worn item brought itself: item id → Set of sha256. */ this.itemClips = new Map();
     /** @type {any} */ this.physics = null;
     /** @type {any} */ this.kcc = null;
     this.body = undefined;
@@ -88,6 +92,8 @@ export class CharacterNode extends Node {
     this.lib = lib;
     this.animations = prep.animations;
     this.equipped = new Set(prep.tags);
+    this.itemClips = clipsByItem(prep.animations);
+    this.setWornItems(prep.worn ?? []);
     // Facing starts from the node's own rotation about Y.
     const q = this.object3d.quaternion;
     this.ctrl.yaw = 2 * Math.atan2(q.y, q.w);
@@ -103,7 +109,8 @@ export class CharacterNode extends Node {
       this.collider = physics.addCollider(this, this, this.body, { shape: 'capsule', height: h, radius: r, p: [0, h / 2, 0], layer: this.props.layer });
       this.kcc = physics.world.createCharacterController({});
     }
-    this.vrm.update(0); // rest pose, springs settled at rest
+    poseGrips(this, { mixed: false });
+    this.vrm.update(0); // rest pose (the hand closed on what it holds), springs settled at rest
   }
 
   /** Put a parsed VRM on this node: its look-at proxy, a mixer with the prepared clips bound to it. */
@@ -160,6 +167,7 @@ export class CharacterNode extends Node {
     this.tree?.detach?.(this.vrm.scene); // the old body: disposed with the world (AB-T-0626)
     this.useVRM(prep);
     for (const c of hung) this.vrm.humanoid?.getRawBoneNode(c.userData.bone)?.add(c);
+    poseGrips(this, { mixed: false });
     this.vrm.update(0);
     this.object3d.updateWorldMatrix(true, true);
   }
@@ -189,9 +197,16 @@ export class CharacterNode extends Node {
     this.graph.setSlots(this.lib.resolveSlots(this.animations, this.equipped));
   }
 
+  /**
+   * The items worn, in order, with their manifests: the hand closes on those that say how (VRMX-W §8.2). The closet
+   * service calls this with every change of what is worn; it is a function of that list, so it isn't in the snapshot.
+   * @param {{ id: string, state: string | null, manifest: any }[]} worn
+   */
+  setWornItems(worn) { this.grips = gripsOf(worn); }
+
   physicsProcess(dt) {
     const c = this.ctrl;
-    if (this.ragdoll && this.ragdoll.phase !== 'rising') { this.ragdollStep(); this.lookAndUpdate(dt); return; }
+    if (this.ragdoll && this.ragdoll.phase !== 'rising') { this.ragdollStep(); poseGrips(this, { mixed: false }); this.lookAndUpdate(dt); return; }
     // 0. an emote's moment is over (state, not a timer: a snapshot taken mid-emote restores)
     if (c.emote && this.tree.clock.step >= c.emote.until) { this.vrm.expressionManager?.setValue(c.emote.name, 0); delete c.emote; }
     // 1. intent (none while an action plays or the character sits)
@@ -294,11 +309,14 @@ export class CharacterNode extends Node {
     // 4b. IK (M2 W8): feet on uneven ground, a hand reaching for a grip
     this.solveIK(dt);
 
+    // 5. the hand closes on what it holds
+    poseGrips(this);
+
     this.lookAndUpdate(dt);
   }
 
   /**
-   * 5. look-at target (a character's head, not its feet; plus the voice service's small glances), within limits:
+   * 6. look-at target (a character's head, not its feet; plus the voice service's small glances), within limits:
    *    behind the character (more than ~100° from its facing) the eyes go back to the front. Then the VRM's own update.
    */
   lookAndUpdate(dt) {
@@ -592,7 +610,12 @@ export class CharacterNode extends Node {
     if (this.ragdoll?.bodies) { this.physics.world.applyImpulse(this.ragdoll.bodies[at], impulse); this.ragdoll.still = 0; return; } // down already: shoved again
     if (this.ctrl.seat) this.standUp();
     this.object3d.updateWorldMatrix(true, true);
-    const pre = this.humanPose(); // what getting up comes back to for bones no clip moves
+    // what getting up comes back to for bones no clip moves: without the grip, which may be let go while lying there
+    const rest = (this.ctrl.grip ?? []).map((b) => this.vrm.humanoid.getNormalizedBoneNode(b));
+    const closed = rest.map((n) => n.quaternion.clone());
+    for (const n of rest) n.quaternion.identity();
+    const pre = this.humanPose();
+    rest.forEach((n, i) => n.quaternion.copy(closed[i]));
     const parts = humanoidRagdoll(this.vrm, { mass: this.props.mass ?? 60 });
     // the parts move as the character did: its speed along its facing, and its fall
     const s = this.graph.speed ?? 0, yaw = this.ctrl.yaw;
