@@ -10,7 +10,7 @@ import { m0Registry } from '@vrmxg/registry/m0';
 import { SceneTree } from '@vrmxg/core';
 import { installCharacters } from '@vrmxg/character';
 import { installAudio } from '@vrmxg/audio';
-import { worldHashes } from '@vrmxg/snapshot';
+import { worldHashes, captureWorld, restoreWorld } from '@vrmxg/snapshot';
 import { installVoice, bakePlan, applyBake, httpTTS } from '../src/index.js';
 import { available, read, vrmxaCore, testAnimations } from '../../character/test/fixtures.mjs';
 
@@ -19,13 +19,13 @@ const OK = available('spec', 'core', 'coreAnim');
 const SKIP = OK ? false : 'needs spec.vrm and vrmxa-core beside this repository';
 const SAMPLE = path.join(import.meta.dirname, '../../../../content/sample');
 const file = (ref) => new Uint8Array(fs.readFileSync(path.join(SAMPLE, ref)));
-const anims = OK ? await testAnimations(await vrmxaCore()) : null;
+const CORE = OK ? await vrmxaCore() : null, anims = OK ? await testAnimations(CORE) : null;
 const TEXT = 'Two lattes and a croissant, please.';
 
 async function world(provider) {
   const tree = new SceneTree({ registry: m0Registry(), seed: 5 });
   const audio = installAudio(tree, { resolve: file });
-  const chars = installCharacters(tree, { resolve: () => read('spec'), stubTextures: true });
+  const chars = installCharacters(tree, { resolve: () => read('spec'), vrmxaCore: CORE, stubTextures: true });
   chars.setAnimations('spec.vrm', anims);
   const voice = installVoice(tree, { resolve: file });
   if (provider) voice.useLive(provider, { voices: { kai: 'am_adam' } });
@@ -105,4 +105,22 @@ test('bakePlan lists the text-only dialogue (stable ids, voices by speaker); app
   assert.equal(baked.connections[0].args.clip, 'voice/morning-say-kai-1.wav');
   assert.equal(doc.sequence.tracks[1].clips[0].clip, undefined, 'the input is left alone');
   assert.deepEqual(bakePlan(baked), [], 'nothing left to bake');
+});
+
+test('a line said while an expression state shows gives the provider its style, and a snapshot mid-line keeps it (AB-A-0386)', { skip: SKIP }, async () => {
+  const p = fakeProvider(), w = await world(p), kai = w.tree.find('kai');
+  await run(w, 5);
+  kai.showState('disgusted', { hold: true });
+  kai.say({ text: 'Not that again.' });
+  const style = p.calls.at(-1).style;
+  assert.equal(style.label, 'disgusted');
+  await run(w, 10);
+  const snap = captureWorld(w.tree), on = await run(w, 60);
+  const w2 = await world(null);
+  restoreWorld(w2.tree, snap);
+  assert.deepEqual(w2.voice.lines.get('kai').style, style);
+  assert.deepEqual(await run(w2, 60), on, 'the same world from there on');
+  kai.showState();
+  kai.say({ text: 'Fine.' });
+  assert.ok(!('style' in p.calls.at(-1)));
 });

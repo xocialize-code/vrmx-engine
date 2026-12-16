@@ -176,6 +176,29 @@ test('a plain VRM, without the custom expressions, shows the faces of §6.4\'s t
   assert.deepEqual(at('confused', 1), { Fcl_ALL_Neutral: 1, Fcl_BRW_Sorrow: 0.5, Fcl_MTH_Small: 0.3 });
 });
 
+test('a sequence keys a state the VRM has no expression for: the table\'s face, kept by a snapshot', { skip }, async () => {
+  const w = await world({ bytes: read('spec') }), { who } = w;
+  who.setExpression('love', 0.5); steps(w, 1);
+  assert.deepEqual(shapes(who), { Fcl_ALL_Joy: 0.3 });
+  const s = structuredClone(who.getState()), w2 = await world({ bytes: read('spec') });
+  w2.who.setState(s); steps(w2, 1);
+  assert.deepEqual(shapes(w2.who), { Fcl_ALL_Joy: 0.3 });
+  who.setExpression('love', 0); steps(w, 1);
+  assert.deepEqual(shapes(who), {});
+  who.setExpression('nonsense', 1); steps(w, 1);
+  assert.deepEqual(shapes(who), {});
+});
+
+test('a line said while a state shows carries the state\'s voice', { skip }, async () => {
+  const w = await world(), { who } = w, said = [], get = w.tree.services.get.bind(w.tree.services);
+  w.tree.services.get = (k) => (k === 'voice' ? { say: (_, l) => said.push(l), speaking: () => false } : get(k));
+  who.say({ text: 'One.' });
+  who.showState('disgusted'); who.say({ text: 'Two.' });
+  who.showState(); who.say({ text: 'Three.' });
+  assert.ok(!('style' in said[0]) && !('style' in said[2]));
+  assert.equal(said[1].style.label, 'disgusted');
+});
+
 test('an older avatar.vrm, its blush painted into the skin: a state still raises it', { skip }, async () => {
   const b = await core.readBundle(read('full'));
   await core.states.setState(b, 'love', { state: 'love', blush: 0.8 });

@@ -9,7 +9,7 @@
 //     retimed line moves everything after it;
 //   - dual dialogue (^) starts with the line before it;
 //   - transitions take no time: DISSOLVE blends into the next shot's camera, the others cut.
-import { PAREN_WORDS, TIMING } from './vocab.js';
+import { PAREN_WORDS, TIMING, feelingsIn } from './vocab.js';
 
 /**
  * @param {{ beats: any[] }} parsed
@@ -69,9 +69,9 @@ export function layout(parsed, { fps, cast, markOf, err, lengths = new Map(), ti
       for (const p of b.parts) {
         if (p.kind === 'paren') {
           t += F(pauseOf(p.text)); // before the first words, these add up to the lead
+          if (id) for (const x of feelingsIn(p.text)) ev({ type: 'expression', char: id, ...x, start: Math.max(t, sayStart), end: null, beat: b.id });
           for (const w of p.text.toLowerCase().split(/[^a-z']+/).filter(Boolean)) {
-            const x = PAREN_WORDS.expression[w], g = PAREN_WORDS.gesture[w];
-            if (id && x) ev({ type: 'expression', char: id, name: x, start: Math.max(t, sayStart), end: null, beat: b.id });
+            const g = PAREN_WORDS.gesture[w];
             if (id && g && seen) ev({ type: 'gesture', char: id, name: g, start: Math.max(t, sayStart), beat: b.id });
           }
           const to = /^to\s+(.+)$/i.exec(p.text.trim());

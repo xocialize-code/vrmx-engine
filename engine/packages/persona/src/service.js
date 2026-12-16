@@ -7,7 +7,7 @@
 //
 // All of it is project data, like a scene or an asset: not in the snapshot. Changing a profile changes what a run
 // does, as editing a scene does; a recorded run replays with the data it was recorded with.
-import { corePersona, layer } from './core.js';
+import { corePersona, layer, statesOf } from './core.js';
 import { clampProfile } from './profile.js';
 
 /** The project's personas document: { format: "vrmxg-personas", version: 1, characters: { <vrmxa id>: AppPersona } }. */
@@ -76,7 +76,7 @@ export class PersonaService {
     const { allowed_expressions, ...text } = p;
     return {
       ...text,
-      ...(allowed_expressions?.length ? { allowedExpressions: allowed_expressions.filter((e) => e !== 'neutral') } : {}),
+      ...(allowed_expressions?.length ? { allowedExpressions: statesOf(allowed_expressions).filter((e) => e !== 'default') } : {}),
       ...(a?.goals ? { goals: structuredClone(a.goals) } : {}),
       ...(a?.gestures ? { gestures: [...a.gestures] } : {}),
       ...(a?.framing ? { framing: a.framing } : {}),

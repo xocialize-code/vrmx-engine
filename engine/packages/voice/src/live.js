@@ -6,7 +6,9 @@
 // head, from the step it arrived on (nothing is cut off), on the voice bus. While the audio service records (an
 // export) live clips are left out: a shot is exported with baked lines (bake.js, tools/bake-lines.mjs).
 //
-// A provider is { name, speak({ text, voice }) → Promise<{ wav: Uint8Array, words?: [{ text, start, duration }] }> }.
+// `style` is the voice of the expression state the speaker shows (VRMX-A §6.4: { label?, intensity?, style? }), when it
+// shows one. Kokoro has no styles, so neither provider below sends it.
+// A provider is { name, speak({ text, voice, style? }) → Promise<{ wav: Uint8Array, words?: [{ text, start, duration }] }> }.
 //   shellTTS(native)   the Mac shell's bridge: native.call('tts.speak', { text, voice }) (Kokoro with word timings through
 //                      MLXEngine, in the shell's voice product apps/shell/Voice; AB-A-0308)
 //   httpTTS(url)       a loopback TTS server (content/sample/tools/tts-server.py: Kokoro through mlx-audio), POST JSON
@@ -48,7 +50,7 @@ export function httpTTS(url, { fetch: f = globalThis.fetch, offsetApplied = 0.03
 export class LiveLines {
   /**
    * @param {any} voice the voice service
-   * @param {{ name?: string, speak: (line: { text: string, voice: string }) => Promise<{ wav: Uint8Array, words?: any[] }> }} provider
+   * @param {{ name?: string, speak: (line: { text: string, voice: string, style?: any }) => Promise<{ wav: Uint8Array, words?: any[] }> }} provider
    * @param {{ voices?: Record<string, string>, voice?: string, onError?: (e: Error) => void, now?: () => number,
    *   onHeard?: (h: { id: string, text: string, step: number, ms: number, at: number }) => void }} [opts] voices:
    *   character id → voice name; now: a clock for the latency stats (the caller's: nothing here reads one by itself);
@@ -67,14 +69,14 @@ export class LiveLines {
   /** A text-only line started (the voice service calls this): ask for its clip, unless it's cached or on its way. */
   started(id, line) {
     if (line.clip || !line.text || this.failures >= 3) return;
-    const v = this.voiceOf(id), key = `${v}|${line.text}`;
+    const v = this.voiceOf(id), key = `${v}|${line.text}${line.style ? `|${JSON.stringify(line.style)}` : ''}`;
     this.playing.set(id, { line, key, heardFrom: null });
     if (this.clips.has(key)) return;
     const entry = { state: 'pending' };
     this.clips.set(key, entry);
     this.stats.requested++;
     const t0 = this.now();
-    this.provider.speak({ text: line.text, voice: v }).then(async (r) => {
+    this.provider.speak({ text: line.text, voice: v, ...(line.style ? { style: line.style } : {}) }).then(async (r) => {
       const ref = `live:${this.stats.requested}:${key}`;
       const audio = this.voice.tree.services.get('audio');
       const clip = audio ? audio.library.put(ref, r.wav) : null;

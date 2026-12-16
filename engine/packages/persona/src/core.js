@@ -49,3 +49,22 @@ export function layer(core, app) {
   if (app?.story) p.story = app.story;
   return p;
 }
+
+/** The expression states of VRMX-A §6.4, and the names a persona written before them may hold (§10.1). */
+const STATES = ['default', 'happy', 'angry', 'sad', 'confused', 'love', 'scared'];
+const EARLIER = { neutral: 'default', relaxed: 'default', surprised: 'scared' };
+const OLD_DEFAULT = ['happy', 'angry', 'sad', 'relaxed', 'surprised'];
+
+/** A VRM or earlier persona expression name as the state it is read as; any other name stays. @param {string} name */
+export const stateOf = (name) => EARLIER[name] ?? name;
+
+/**
+ * A persona's expression names as expression states, in §6.4's order, `default` always among them, as vrmx-core's
+ * personaStates reads them: an earlier name is its state, and the database's old default list of five is every state.
+ * @param {string[]} list
+ */
+export function statesOf(list) {
+  if (list.length === OLD_DEFAULT.length && OLD_DEFAULT.every((x) => list.includes(x))) return [...STATES];
+  const set = new Set(['default', ...list.map(stateOf)]);
+  return STATES.filter((x) => set.has(x));
+}

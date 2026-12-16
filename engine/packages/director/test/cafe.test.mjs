@@ -40,7 +40,7 @@ const flush = () => new Promise((r) => setImmediate(r));
  */
 async function play(R, sample, opts, { steps, model, script = () => {}, replay = null, from = null, snapAt = null }) {
   const W = await buildWorld(R, sample, opts), tree = W.tree;
-  const director = installDirector(tree, { design: 'one', model, user: 'mira', userName: 'Mira', persona: (id) => (id === 'hana-1' ? { name: 'Hana', summary: 'Runs the cafe.', allowedExpressions: ['happy', 'relaxed'] } : null) });
+  const director = installDirector(tree, { design: 'one', model, user: 'mira', userName: 'Mira', persona: (id) => (id === 'hana-1' ? { name: 'Hana', summary: 'Runs the cafe.', allowedExpressions: ['happy', 'love'] } : null) });
   const said = [], waiting = [], hashes = {};
   for (const id of ['hana-1', 'mira']) tree.listen(tree.find(id), 'spoke', (a) => said.push([tree.clock.step, id, a.text]));
   if (from) restoreWorld(tree, from.snap);
@@ -72,11 +72,11 @@ test('a conversation: the wait is in the step, the line lands on its step, and t
   assert.ok(a.waiting[0] >= 500 && a.waiting[0] <= 502 && a.waiting.at(-1) <= line[0], `Hana is flagged waiting from ${a.waiting[0]} to ${a.waiting.at(-1)}`);
   const [req, dec] = a.log.filter((e) => e.kind);
   assert.equal(req.kind, 'request'); assert.equal(req.meta.heard.text, 'Hi Hana! Could I get a latte, please?');
-  assert.equal(dec.kind, 'decision'); assert.deepEqual(dec.actions.map((x) => x.do), ['think', 'emote', 'say', 'lookAt'], 'stop thinking, then the face, the line and the look');
+  assert.equal(dec.kind, 'decision'); assert.deepEqual(dec.actions.map((x) => x.do), ['think', 'showState', 'say', 'lookAt'], 'stop thinking, then the face, the line and the look');
   assert.equal(dec.meta.source.model, 'scripted'); assert.match(dec.meta.source.promptHash, /^[0-9a-f]{16}$/);
   assert.equal(dec.meta.source.promptHash, req.meta.hash, 'the decision names the prompt it answers');
   const tools = a.director.requests[0].request.tools.find((t) => t.name === 'say').parameters.properties;
-  assert.deepEqual(tools.emotion.enum, ['happy', 'relaxed'], "the persona's faces");
+  assert.deepEqual(tools.emotion.enum, ['happy', 'love'], "the persona's faces, though her VRM has no expression for one");
   assert.ok(tools.to.enum.includes('user'), 'the person is someone to talk to');
   assert.deepEqual(a.director.inspect('hana-1').history.map((h) => h.role), ['user', 'assistant']);
 

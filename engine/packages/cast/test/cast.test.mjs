@@ -43,7 +43,7 @@ test('a role is cast from a picked .vrmxa: the character, her persona\'s voice a
     cue: 'HANA', asset: 'cast-hana',
     character: { ref: 'characters/studio/hana.vrmxa', sha256: studioHana.sha256, vrmxaId: 'studio-hana', name: 'Hana' },
     voice: { engine: 'kokoro-82m', preset: 'af_heart', from: 'persona', id: 'v-hana', name: 'Hana (Kokoro)' },
-    expressions: ['happy', 'sad', 'relaxed', 'surprised', 'neutral'], rest: 'relaxed',
+    expressions: ['default', 'happy', 'sad', 'scared'], rest: 'default',
     wardrobe: { outfit: null, worn: ['top-h', 'shoes-h'] },
   });
   assert.deepEqual(r.doc.assets, [{ id: 'cast-hana', type: 'vrmxa', ref: 'characters/studio/hana.vrmxa', sha256: studioHana.sha256 }]);
@@ -221,7 +221,7 @@ test('the same inputs give the same sequence bytes', () => {
   // pinned: a change to the cast's output shows here (regenerate on purpose)
   assert.equal(sha(one), GOLDEN);
 });
-const GOLDEN = '1d9f2ec2ec14b05c45e558a801521c9f5ae742f0c8e7cf916f52441527393f16';
+const GOLDEN = 'e0d2e3d79d032820d2653fe15b3178339978237d9246f90ec1fa6971ede1e48f';
 
 test('re-scripting after a cast keeps the casting, and the re-bake isn\'t taken for a hand edit', () => {
   const a = castRole(sequence(), 'hana-1', studioMira, opts);
@@ -248,15 +248,17 @@ test('voices: the persona\'s Kokoro preset, else the map, else a preset no other
   d = castRole(d, 'mira', sampleHana, { set }).doc;
   assert.deepEqual(voicesFor(d), { 'hana-1': 'af_heart', mira: 'af_bella' });
   assert.deepEqual(allowedExpressions(sampleHana), null);
-  assert.deepEqual(allowedExpressions(studioMira), ['happy', 'angry', 'relaxed', 'surprised', 'neutral']);
+  assert.deepEqual(allowedExpressions(studioMira), ['default', 'happy', 'angry', 'scared']);
 });
 
 test('allowed expressions come from the persona; a face the kept performance wears that she doesn\'t allow is reported, not changed', () => {
-  const shy = cardOf({ ...studioMira, ref: 'characters/shy.vrmxa', name: 'Shy', persona: { ...studioMira.persona, name: 'Shy', allowed_expressions: ['happy'] } });
-  const r = castRole(sequence(), 'mira', shy, opts);
-  assert.deepEqual(r.role.expressions, ['happy', 'neutral']);
-  assert.deepEqual(r.warnings, ['MIRA\'s performance wears "relaxed", which Shy\'s persona doesn\'t allow (happy, neutral); it is kept']);
-  assert.equal(performance(r.doc, 'mira'), performance(sequence(), 'mira'));
+  const shy = cardOf({ ...studioMira, ref: 'characters/shy.vrmxa', name: 'Shy', persona: { ...studioMira.persona, name: 'Shy', allowed_expressions: ['sad'] } });
+  // she wears "relaxed" (which reads as default, always allowed) in the sample; give her a "surprised" too (scared)
+  const film = () => { const d = sequence(); d.sequence.tracks.find((t) => t.type === 'expression' && t.target === 'mira').keys.surprised = [[0, 0], [8, 0.7]]; return d; };
+  const r = castRole(film(), 'mira', shy, opts);
+  assert.deepEqual(r.role.expressions, ['default', 'sad']);
+  assert.deepEqual(r.warnings, ['MIRA\'s performance wears "surprised", which Shy\'s persona doesn\'t allow (default, sad); it is kept']);
+  assert.equal(performance(r.doc, 'mira'), performance(film(), 'mira'));
 });
 
 test('wardrobe: her own closet, or one of her outfits by name; an outfit she lacks is an error; the closet puts it on at play', () => {

@@ -3,7 +3,7 @@
 // utility, and app memory as a provider. The engine writes none of it into a bundle.
 import { PersonaService } from './service.js';
 export { PersonaService, FORMAT } from './service.js';
-export { corePersona, layer } from './core.js';
+export { corePersona, layer, stateOf, statesOf } from './core.js';
 export { TRAITS, profileFromTraits, clampProfile, deriveProfile } from './profile.js';
 
 /**

@@ -6,6 +6,7 @@ import { merge, handLengths, beatOf } from './merge.js';
 import { readRow, writeRow } from './ids.js';
 import { fnv, fingerprint, canonical } from './hash.js';
 import { TIMING } from './vocab.js';
+import { STATE_WORDS } from './state-words.js';
 
 export const SCRIPT_RECORD_VERSION = 1;
 
@@ -103,9 +104,9 @@ export function buildSequence(text, o = {}) {
 
   const live = new Set(plan.beats.map((b) => b.id));
   // what a generated key can be, for telling a generated key changed in place from one a person added (merge, rule 4):
-  // expressions at this build's weight and the default one, moves to any mark the build, the set or the sequence knows
+  // expressions at this build's weight, the default one and those the alias table gives, moves to any mark the build, the set or the sequence knows
   const markShapes = [...markTf.values(), ...Object.values(markDefs), ...[...prevNodes, ...setNodes].filter((n) => n.type === 'Marker').map((n) => n.transform ?? { p: [0, 0, 0] })];
-  const shapes = { expression: [...faceShapes(plan.timing), ...faceShapes(TIMING)], transform: markShapes.flatMap(moveShapes) };
+  const shapes = { expression: [plan.timing.weight, TIMING.weight, ...new Set(Object.values(STATE_WORDS).map((x) => x[1]))].flatMap((weight) => faceShapes({ weight })), transform: markShapes.flatMap(moveShapes) };
   const m = merge(previous, G, { oldRows, beats: plan.beats, live, duration: plan.duration, release, lengths, shapes });
   warnings.push(...m.warnings);
 

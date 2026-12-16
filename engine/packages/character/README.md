@@ -86,7 +86,10 @@ word's own unless given. `showState` returns `{ state, intensity, voice }`, wher
   else only when standing still. An `emote` comes before a state, and ends a moment.
 - **What it needs:** `vrmxaCore.states` and `vrmxaCore.layers`, vrmx-core's modules under those names, and for older
   files `vrmxaCore.edit` (`blush.js` and `face.js`). Without them, `showState` says so.
-- **Not yet:** the director, the persona, the script and `say` don't use it.
+- **Who uses it:** the director shows every face this way (the `showState` action). A line said while a state shows gives
+  a live voice provider its `style`; Kokoro has none, so the sample's voices sound the same.
+- **In a sequence,** an expression track shows the face alone. `setExpression('love', w)` on a VRM without that expression
+  shows the table's face.
 
 ## Rules it follows
 

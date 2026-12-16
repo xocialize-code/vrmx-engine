@@ -59,7 +59,7 @@ test('the split turn: the line lands first, the verdict second; the order is mad
   assert.deepEqual(lineDec.actions.map((x) => x.do), ['think', 'say', 'lookAt'], 'first: her line');
   assert.equal(verdictDec.meta.part, 'verdict');
   assert.ok(verdictDec.step >= lineDec.step + 15, `then the verdict (${lineDec.step} → ${verdictDec.step})`);
-  assert.deepEqual(verdictDec.actions.map((x) => x.do), ['think', 'emote', 'gesture'], 'its face and gesture');
+  assert.deepEqual(verdictDec.actions.map((x) => x.do), ['think', 'showState', 'gesture'], 'its face and gesture');
   assert.deepEqual(verdictDec.goal, { name: 'takeOrder', params: { customer: 'mira', order: 'Could I get a latte, please?' } }, '"Mira" is her id; the order, her words');
   const texts = a.said.map((s) => s[1]);
   assert.ok(!texts.includes('Hi! What can I get you?') && texts.includes('Here you go. Enjoy!'), `made and brought without asking (${texts.join(' / ')})`);

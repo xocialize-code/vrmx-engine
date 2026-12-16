@@ -22,8 +22,8 @@ const CAST = { 'hana-1': { behaviours: [{ use: 'brain', preset: 'host' }] } };
 const TALK = [
   [700, 'Good morning, Hana!', 'Morning, Mira! You are early today.', { emotion: 'happy', gesture: 'greet' }],
   [1300, 'I could not sleep. Could I get a latte, please?', 'Of course. One latte, coming right up.', { emotion: 'happy', goal: { name: 'takeOrder', params: { customer: 'Mira', order: 'latte' } } }],
-  [3300, 'Thank you. It smells wonderful.', 'Fresh beans this morning. Enjoy it.', { emotion: 'relaxed', gesture: 'nod' }],
-  [4200, 'How long have you had this place?', 'Five years this spring. Feels like longer some days.', { emotion: 'relaxed' }],
+  [3300, 'Thank you. It smells wonderful.', 'Fresh beans this morning. Enjoy it.', { gesture: 'nod' }],
+  [4200, 'How long have you had this place?', 'Five years this spring. Feels like longer some days.', {}],
   [5200, 'Do you ever get a day off?', 'Sundays, if the machine behaves.', { emotion: 'happy', gesture: 'cheer' }],
   [6300, 'I should get going. See you tomorrow!', 'See you tomorrow, Mira. Good luck today!', { emotion: 'happy', gesture: 'greet' }],
 ];

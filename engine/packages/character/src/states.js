@@ -238,6 +238,13 @@ export class StateShow {
     if (mouth && !speaking) { this.put(mouth); this.sculpt(mouth.offsets); this.patch(mouth.lips); }
   }
 
+  /** A state's face as an expression of this body, for a VRM without one: the table's (§6.4). */
+  addFace(name) {
+    const e = new VRMExpression(name), S = this.core.states;
+    for (const b of this.morphs(S.faceBinds(S.STATE_TABLE[name].face, this.json).binds)) e.addBind(b);
+    this.em.registerExpression(e);
+  }
+
   /** The face: avatar.vrm's expression for the state, unless a band gives another or the mouth is a mouth state's. */
   showFace(look, table, mouthFree) {
     const S = this.core.states, written = this.em.getExpression(look.vrm), f = this.face;

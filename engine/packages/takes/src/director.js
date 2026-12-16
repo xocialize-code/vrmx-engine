@@ -42,7 +42,7 @@ export function directorTracks(take) {
     const kept = [];
     for (const a of actions) {
       if (a.do === 'say') { if (a.args?.text) lines.push({ start: frame, end: frame + hold, text: a.args.text }); }
-      else if (a.do === 'emote') { if (a.args?.name) (faces.get(a.args.name) ?? faces.set(a.args.name, []).get(a.args.name)).push([frame, frame + hold]); }
+      else if (a.do === 'emote' || a.do === 'showState') { const x = a.args?.name ?? a.args?.state; if (x && x !== 'default') (faces.get(x) ?? faces.set(x, []).get(x)).push([frame, frame + hold]); } // emote: logs from before AB-A-0386
       else if (a.do === 'gesture') { if (a.args?.slot) gestures.push(gestureClip(a.args.slot, frame, fps, setup)); }
       else if (a.do === 'lookAt') looks.push({ frame, at: a.args?.target ?? null });
       else if (BRAIN_ACTIONS.has(a.do)) kept.push({ do: a.do, args: structuredClone(a.args ?? {}) });

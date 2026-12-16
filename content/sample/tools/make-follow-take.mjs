@@ -17,8 +17,8 @@ installPortableMath();
 const here = path.resolve(import.meta.dirname, '..'), STEPS = 4200, SCENE = 'cafe-follow.vrmxs';
 // step the person finishes speaking → what they said; her line and verdict for it
 const TALK = [
-  [520, 'Hana, wait by the door for me.', 'Sure, I will wait right here.', { emotion: 'relaxed', goal: { name: 'waitAt', params: { target: 'entrance-left' } } }],
-  [1500, 'Do you think it will rain today?', 'Who knows! I left my umbrella at home.', { emotion: 'relaxed', gesture: 'shrug' }],
+  [520, 'Hana, wait by the door for me.', 'Sure, I will wait right here.', { goal: { name: 'waitAt', params: { target: 'entrance-left' } } }],
+  [1500, 'Do you think it will rain today?', 'Who knows! I left my umbrella at home.', { gesture: 'shrug' }],
   [2400, 'Come on in, follow me.', 'Right behind you!', { emotion: 'happy', goal: { name: 'follow', params: { target: 'Mira' } } }],
   [3400, 'You should see your face right now.', 'Ha! You are one to talk.', { emotion: 'happy', gesture: 'laugh' }],
 ];

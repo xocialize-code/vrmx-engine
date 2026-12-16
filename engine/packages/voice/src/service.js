@@ -90,7 +90,7 @@ export class VoiceService {
    * Without it the length is as it always was.
    * @param {any} actor @param {{ text?: string, clip?: string, seconds?: number }} [line]
    */
-  say(actor, { text, clip, seconds } = {}) {
+  say(actor, /** @type {{ text?: string, clip?: string, seconds?: number, style?: any }} */ { text, clip, seconds, style = null } = {}) {
     let line;
     if (clip) {
       const t = this.timings.get(clip);
@@ -102,6 +102,7 @@ export class VoiceService {
       line = { clip: null, text: text ?? '', startStep: this.tree.clock.step, duration: last ? last.start + last.duration + 0.2 : 0, words };
     }
     if (typeof seconds === 'number' && Number.isFinite(seconds) && seconds >= 0) line.duration = seconds;
+    if (style) line.style = style; // how it sounds (an expression state's voice), for a live provider that can
     this.lines.set(actor.id, line);
     if (!line.clip) this.live?.started(actor.id, line);
     actor.emit('spoke', { text: line.text });

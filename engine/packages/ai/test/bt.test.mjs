@@ -114,7 +114,7 @@ test('tree state is plain data: a copy taken mid-run resumes identically', () =>
 
 test('every preset compiles; the vocabulary and node types describe themselves', () => {
   for (const [k, p] of Object.entries(PRESETS)) assert.ok(compile(p.tree).length > 3, k);
-  assert.deepEqual(Object.keys(ACTIONS).sort(), ['emote', 'face', 'follow', 'gesture', 'goTo', 'interact', 'lookAt', 'say', 'setGoal', 'think', 'wait']);
+  assert.deepEqual(Object.keys(ACTIONS).sort(), ['emote', 'face', 'follow', 'gesture', 'goTo', 'interact', 'lookAt', 'say', 'setGoal', 'showState', 'think', 'wait']);
   for (const [k, s] of Object.entries(actionSchemas())) assert.equal(s.args.type, 'object', k);
   assert.ok(NODE_TYPES.utility.description);
   assert.throws(() => compile({ type: 'action', do: 'fly' }), /unknown action "fly"/);
@@ -143,4 +143,12 @@ test('every preset the ai package has is one the scene schema accepts (M3 W10: h
   const presetSchema = (b.params ?? b.paramsSchema?.properties)?.preset?.schema ?? b.schema?.properties?.preset;
   const names = presetSchema.anyOf.find((x) => x.enum).enum;
   assert.deepEqual(Object.keys(PRESETS).filter((k) => !names.includes(k)), [], `missing from the registry: ${Object.keys(PRESETS).filter((k) => !names.includes(k))}`);
+});
+
+test('showState without vrmx-core\'s states is said and fails; it never throws in the step', () => {
+  const was = console.warn, said = []; console.warn = (m) => said.push(m);
+  try { assert.deepEqual(ACTIONS.showState.start({ node: { showState() { throw new Error('needs states'); } } }, { state: 'happy' }), { failed: true }); } finally { console.warn = was; }
+  assert.deepEqual(said, ['[ai] showState: needs states']);
+  assert.equal(ACTIONS.showState.update(null, null, { failed: true }), 'failure');
+  assert.deepEqual(ACTIONS.showState.start({ node: { showState: () => ({ state: 'happy' }) } }, { state: 'happy' }), { failed: false });
 });
