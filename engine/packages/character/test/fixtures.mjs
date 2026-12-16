@@ -17,7 +17,8 @@ export const available = (...keys) => keys.every((k) => fs.existsSync(PATHS[k]))
 export const read = (k) => new Uint8Array(fs.readFileSync(PATHS[k]));
 
 export async function vrmxaCore() {
-  return { ...(await import(PATHS.core)), ...(await import(PATHS.coreAnim)) };
+  const part = (name) => import(fileURLToPath(new URL(`vrmx-core/src/${name}/index.js`, DEV)));
+  return { ...(await import(PATHS.core)), ...(await import(PATHS.coreAnim)), states: await part('states'), layers: await part('layers'), edit: await part('edit') };
 }
 
 const REST = {

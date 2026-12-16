@@ -35,12 +35,16 @@ import { starterAnimationsCheck, starterItemsCheck } from './starter-check.js';
 import { withCrowd } from './budget.js';
 import * as core from '@vrmxa-core/index.js';
 import * as anim from '@vrmxa-core/anim/index.js';
+import * as states from '@vrmxa-core/states/index.js';
+import * as layers from '@vrmxa-core/layers/index.js';
+import * as blush from '@vrmxa-core/edit/blush.js';
+import { faceLandmarks } from '@vrmxa-core/edit/face.js';
 import * as closet from '@vrmxa-core/closet/index.js';
 import * as projectBehaviours from '@content/behaviours.js';
 import './sqljs.js';
 
 installPortableMath(); // before anything parses a VRM or steps a world
-const vrmxaCore = { ...core, ...anim };
+const vrmxaCore = { ...core, ...anim, states, layers, edit: { ...blush, faceLandmarks } };
 const behaviours = new Map(Object.entries(projectBehaviours).filter(([, v]) => typeof v === 'function'));
 /** ?camera's close shot of the character you talk to (Hana at her spot by the counter, facing the room). */
 const CAMERA_SHOT = { p: [-1.5, 1.5, -0.9], q: [-0.0238, 0, 0, 0.9997] };

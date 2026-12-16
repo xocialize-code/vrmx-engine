@@ -23,6 +23,8 @@ const MOVING = 0.1; // m/s
  * held until `stand`.
  */
 export const ACTIONS = new Set(['use', 'take', 'talk', 'sit', 'sitIdle', 'stand', 'getUp']); // getUp (M3 W12): rising from a fall
+/** An action state: one of those, or an emote's slot (VRMXA §8.2 `emote.*`: an expression state's moment, AB-A-0386). */
+const isAction = (s) => ACTIONS.has(s) || s.startsWith('emote.');
 /** States that own the whole body: the hold layer fades out in them. */
 const FULL_BODY = new Set(['use', 'take', 'sit', 'sitIdle', 'stand']);
 
@@ -97,7 +99,7 @@ export class LocomotionGraph {
     const hz = Math.round(1 / dt);
     this.speed = speed;
     const s = this.state;
-    if (ACTIONS.has(s)) {
+    if (isAction(s)) {
       const done = this.time >= this.durationOf(slotsOf(s, this)[0]);
       if (s === 'sit' && done) this._go('sitIdle', hz);
       else if (s !== 'sitIdle' && s !== 'sit' && done) this._go(speed > MOVING ? 'move' : 'idle', hz);
@@ -127,13 +129,13 @@ export class LocomotionGraph {
       this.layer = { slot: state, clip: e.clip, t: 0 };
       return;
     }
-    if (!ACTIONS.has(state)) throw new Error(`"${state}" isn't an action (${[...ACTIONS].join(', ')}) or a masked slot`);
+    if (!isAction(state)) throw new Error(`"${state}" isn't an action (${[...ACTIONS].join(', ')}, emote.*) or a masked slot`);
     this._go(state, hz);
   }
   /** True while a masked one-shot (a gesture) plays over the body. */
   get gesturing() { return !!this.layer; }
   /** True while an action plays or the character sits. */
-  get busy() { return ACTIONS.has(this.state); }
+  get busy() { return isAction(this.state); }
 
   durationOf(slot) { const e = this.picks[slot]; return e ? this.info.get(e.clip)?.duration ?? 1 : 0; }
 

@@ -8,6 +8,7 @@
 // whole project (`projectAnimations`, lowest priority after the character's own).
 import { flatten } from '@vrmxg/scene';
 import { parseVRM, parseVRMA } from './load.js';
+import { readLook } from './states.js';
 
 const sniffZip = (b) => b[0] === 0x50 && b[1] === 0x4b; // "PK"
 const decode = (b) => JSON.parse(new TextDecoder().decode(b));
@@ -17,7 +18,8 @@ export class CharacterLibrary {
    * @param {object} opts
    * @param {(ref: string) => Promise<Uint8Array> | Uint8Array} opts.resolve bytes of a project asset by ref
    * @param {any} [opts.vrmxaCore] the vrmxa-core module (its main and ./anim exports: readBundle,
-   *   equippedState, resolveSlots), needed for .vrmxa sources
+   *   equippedState, resolveSlots), needed for .vrmxa sources; with its `states`, `layers` and `edit` modules under those
+   *   names for the expression states (showState; without `edit`, an older avatar.vrm shows no state's blush)
    * @param {boolean} [opts.stubTextures] headless: skip image decoding
    * @param {Map<string, any>} [opts.prefabs] for characters inside prefab instances
    * @param {{ doc: any, clips: Map<string, Uint8Array> }} [opts.projectAnimations] sets every character falls back on
@@ -73,7 +75,7 @@ export class CharacterLibrary {
       if (!this.clipCache.has(c.sha256)) this.clipCache.set(c.sha256, await parseVRMA(bytes));
       clips.set(c.sha256, { anim: this.clipCache.get(c.sha256), meta: c });
     }
-    this.prepared.set(id, { vrm, ref, animations: doc, clips, tags: new Set(src.tags), worn: src.worn ?? [] });
+    this.prepared.set(id, { vrm, ref, animations: doc, clips, tags: new Set(src.tags), worn: src.worn ?? [], look: src.look ?? null });
     this.characters.set(id, { ref, vrmxaId: src.vrmxaId ?? null, persona: src.persona ?? null });
     return this.prepared.get(id);
   }
@@ -122,7 +124,8 @@ export class CharacterLibrary {
       // VRMXA §8.3: sets follow every worn item's tags plus its state's (vrmxa-core's equippedState).
       const tags = this.vrmxaCore.equippedState ? (await this.vrmxaCore.equippedState(bundle)).tags : [];
       // the character's id (VRMXA §4.1: what app data, its persona and memory, is keyed by) and its core persona (§10.1)
-      src = { vrmBytes: bundle.entries.get('avatar.vrm'), animations: { doc, clips }, tags, worn: this.wornPins(bundle), vrmxaId: bundle.manifest.id ?? null, persona: bundle.database ?? null };
+      const look = await readLook(this.vrmxaCore, bundle, { pictures: !this.stubTextures }); // the expression states (§6.4)
+      src = { look, vrmBytes: look?.avatar ?? bundle.entries.get('avatar.vrm'), animations: { doc, clips }, tags, worn: this.wornPins(bundle), vrmxaId: bundle.manifest.id ?? null, persona: bundle.database ?? null };
     } else {
       src = { vrmBytes: bytes, animations: { doc: { format: 'vrmxa-animations', version: 1, clips: [], sets: [] }, clips: new Map() }, tags: [], vrmxaId: null, persona: null };
     }

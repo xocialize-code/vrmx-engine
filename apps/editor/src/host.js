@@ -27,6 +27,10 @@ import { exportTake, shellSink, hashSink, hashFrame, readbackFor, captureStill, 
 import { inShell, call, on as onShell } from '../../shell/js/shell.js';
 import * as vrmxaMain from '@vrmxa-core/index.js';
 import * as vrmxaAnim from '@vrmxa-core/anim/index.js';
+import * as states from '@vrmxa-core/states/index.js';
+import * as layers from '@vrmxa-core/layers/index.js';
+import * as blush from '@vrmxa-core/edit/blush.js';
+import { faceLandmarks } from '@vrmxa-core/edit/face.js';
 import * as closet from '@vrmxa-core/closet/index.js';
 import { buildWorld } from '../../playground/src/world.js';
 import { disposeWorld, disposed } from './dispose.js';
@@ -44,7 +48,7 @@ import '../../playground/src/sqljs.js'; // vrmxa-core's sql.js for bundles with 
 
 installPortableMath(); // before anything parses a VRM or steps a world
 CameraControls.install({ THREE: { Vector2, Vector3, Vector4, Quaternion, Matrix4, Spherical, Box3, Sphere, Raycaster } });
-const vrmxaCore = { ...vrmxaMain, ...vrmxaAnim };
+const vrmxaCore = { ...vrmxaMain, ...vrmxaAnim, states, layers, edit: { ...blush, faceLandmarks } };
 const registry = m0Registry();
 const SNAP = { translate: 0.25, rotate: 15, scale: 0.1 };
 /** Node types the Add menu offers (no asset needed). */

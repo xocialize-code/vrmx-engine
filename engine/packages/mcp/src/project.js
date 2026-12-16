@@ -77,8 +77,9 @@ export class Project {
     if (!this.vrmxaCorePath) return null;
     const base = fs.statSync(this.vrmxaCorePath).isDirectory() ? this.vrmxaCorePath : path.dirname(this.vrmxaCorePath);
     const main = await import(pathToFileURL(path.join(base, 'src/index.js')).href);
-    const anim = fs.existsSync(path.join(base, 'src/anim/index.js')) ? await import(pathToFileURL(path.join(base, 'src/anim/index.js')).href) : {};
-    return { ...main, ...anim };
+    const part = async (name) => { const file = path.join(base, `src/${name}/index.js`); return fs.existsSync(file) ? import(pathToFileURL(file).href) : null; };
+    const anim = await part('anim') ?? {}, states = await part('states'), layers = await part('layers'), edit = await part('edit');
+    return { ...main, ...anim, ...(states && layers ? { states, layers, edit } : {}) };
   }
 
   /** vrmxa-core's ./closet module (the closet at run time), or null. */

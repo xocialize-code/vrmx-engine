@@ -7,7 +7,7 @@
 //      layers over it (M5 W7, layers.js: masked overwrite and additive layers, in order),
 //   4. travel root motion stripped from the hips,
 //   5. the fingers closed on what is held (VRMX-W §8.2, grips.js), over any animation,
-//   6. vrm.update(dt): humanoid, look-at, expressions, node constraints, spring bones at the fixed step.
+//   6. the expression state (VRMX-A §6.4, states.js), then vrm.update(dt): humanoid, look-at, expressions, node constraints, spring bones at the fixed step.
 // Knocked down (M3 W7), the body is a ragdoll (ragdoll.js): steps 1 to 4 give way to the bones taking the ragdoll's
 // pose; once it lies still the character gets up, the animation coming back over the lying pose.
 // Its whole state (every node's local transform, springs, look-at, expressions, graph, controller) is
@@ -20,6 +20,7 @@ import { twoBoneIK } from './ik.js';
 import { LocomotionGraph } from './graph.js';
 import { CharacterLayers } from './layers.js';
 import { gripsOf, clipsByItem, poseGrips } from './grips.js';
+import { StateShow, OWN } from './states.js';
 import { humanoidRagdoll, poseFromRagdoll, RAGDOLL_BONES } from './ragdoll.js';
 
 const GRAVITY = -9.81;
@@ -51,7 +52,7 @@ function writeEveryBinding(m) {
 }
 
 export class CharacterNode extends Node {
-  static actions = ['say', 'goTo', 'emote', 'lookAt', 'reach', 'knockDown', 'getUp', 'face', 'playLayer', 'stopLayer', 'layerWeight', 'releaseCarry'];
+  static actions = ['say', 'goTo', 'emote', 'showState', 'lookAt', 'reach', 'knockDown', 'getUp', 'face', 'playLayer', 'stopLayer', 'layerWeight', 'releaseCarry'];
 
   constructor(data, def) {
     super(data, def);
@@ -69,6 +70,9 @@ export class CharacterNode extends Node {
     this.equipped = new Set();
     /** The fingers what is worn poses (VRMX-W §8.2): bone → { q, item }. Set by setWornItems, from what is worn. */ this.grips = new Map();
     /** The clips each worn item brought itself: item id → Set of sha256. */ this.itemClips = new Map();
+    /** How the states look on this character (states.js readLook), and what shows one on its body. */
+    /** @type {any} */ this.look = null;
+    /** @type {StateShow | null} */ this.stateShow = null;
     /** @type {any} */ this.physics = null;
     /** @type {any} */ this.kcc = null;
     this.body = undefined;
@@ -94,6 +98,7 @@ export class CharacterNode extends Node {
     this.equipped = new Set(prep.tags);
     this.itemClips = clipsByItem(prep.animations);
     this.setWornItems(prep.worn ?? []);
+    this.look = prep.look ?? null;
     // Facing starts from the node's own rotation about Y.
     const q = this.object3d.quaternion;
     this.ctrl.yaw = 2 * Math.atan2(q.y, q.w);
@@ -116,6 +121,7 @@ export class CharacterNode extends Node {
   /** Put a parsed VRM on this node: its look-at proxy, a mixer with the prepared clips bound to it. */
   useVRM(prep) {
     this.vrm = prep.vrm;
+    this.stateShow = null; // made for a body when a state is first shown on it
     this.clips = prep.clips; // kept for a later swapVRM
     this.object3d.add(this.vrm.scene);
     if (this.vrm.lookAt) {
@@ -168,6 +174,7 @@ export class CharacterNode extends Node {
     this.useVRM(prep);
     for (const c of hung) this.vrm.humanoid?.getRawBoneNode(c.userData.bone)?.add(c);
     poseGrips(this, { mixed: false });
+    this.applyState();
     this.vrm.update(0);
     this.object3d.updateWorldMatrix(true, true);
   }
@@ -347,6 +354,8 @@ export class CharacterNode extends Node {
       this.vrm.lookAt.autoUpdate = ok;
       if (!ok && (this.vrm.lookAt.yaw || this.vrm.lookAt.pitch)) { this.vrm.lookAt.yaw = 0; this.vrm.lookAt.pitch = 0; }
     }
+    if (c.feel && this.tree.clock.step >= c.feel.until) delete c.feel; // the moment is over: back to the mood
+    this.applyState();
     this.vrm.update(dt);
   }
 
@@ -509,6 +518,55 @@ export class CharacterNode extends Node {
     if (this.ctrl.emote && this.ctrl.emote.name !== name) em.setValue(this.ctrl.emote.name, 0);
     em.setValue(name, 1);
     this.ctrl.emote = { name, until: this.tree.clock.step + 60 };
+    delete this.ctrl.feel; // one moment at a time
+  }
+
+  /**
+   * Show how the character feels (VRMX-A §6.4): one of the seven expression states, or any word of the shared alias table
+   * ("furious", "shy"), through its face, eyes, mouth and blush. For a moment (the default) it plays the state's slot,
+   * when the character has a clip there, and returns to the mood; held, it is the mood until another is. Without a word
+   * both are let go. While an emote plays, the state waits.
+   *   showState('angry', { intensity: 0.8 })     showState({ state: 'shy', hold: true })     showState()
+   * @param {string | { state?: string, intensity?: number, hold?: boolean, seconds?: number } | null} [state]
+   * @param {{ intensity?: number, hold?: boolean, seconds?: number }} [o] intensity: 0 … 1 (the word's own, else 0.6);
+   *   seconds: how long the moment lasts (the slot's clip, at least a second)
+   * @returns {{ state: string, intensity: number, voice: any } | null} what is shown (voice: how a line said now sounds,
+   *   as the audio profile names it); null for a word nobody knows
+   */
+  showState(state, o = {}) {
+    if (state && typeof state === 'object') return this.showState(state.state, state);
+    const c = this.ctrl, S = this.lib.vrmxaCore?.states;
+    if (!state) { delete c.mood; delete c.feel; return null; }
+    if (!S) throw new Error(`Character "${this.id}": showState needs vrmx-core's states and layers modules (vrmxaCore.states, vrmxaCore.layers)`);
+    const r = S.resolveState(state);
+    if (!r) return null;
+    const { intensity = r.intensity, hold = false, seconds } = o;
+    const feeling = { state: r.state, intensity: Math.max(0, Math.min(1, Number(intensity) || 0)), ...(r.eyes ? { eyes: r.eyes } : {}), ...(r.voice ? { voice: r.voice } : {}) };
+    const look = this.stateShower().lookOf(feeling);
+    if (hold) { c.mood = feeling; delete c.feel; }
+    else {
+      if (c.emote) { this.vrm.expressionManager?.setValue(c.emote.name, 0); delete c.emote; }
+      const clip = this.playMoment(look.slot);
+      c.feel = { ...feeling, until: this.tree.clock.step + Math.max(1, Math.round((seconds ?? Math.max(1, clip)) * 60)) };
+    }
+    return { state: look.state, intensity: look.intensity, voice: look.voice };
+  }
+
+  /** A state's slot for its moment: over the body when masked, else only standing still. → its clip's seconds, or 0. */
+  playMoment(slot) {
+    const g = this.graph, c = this.ctrl;
+    if (!slot || !g.has(slot)) return 0;
+    const free = !g.busy && !c.seat && !this.ragdoll && !c.goTo && c.grounded && g.speed <= 0.1;
+    if (!free && !g.slots[slot].clips.every((e) => e.mask && e.mask !== 'fullBody')) return 0;
+    g.act(slot);
+    return g.durationOf(slot);
+  }
+
+  stateShower() { return (this.stateShow ??= new StateShow(this.lib.vrmxaCore, this, this.look)); }
+  /** The body shows what the character feels now: its moment, else its mood; nothing of either while an emote plays. */
+  applyState() {
+    const c = this.ctrl, f = c.emote ? null : c.feel ?? c.mood ?? null;
+    if (f) this.stateShower().show(f); else this.stateShow?.show(null);
   }
   /**
    * Reach a hand to a point, a node, or an item's part (a knob), for `seconds`, fading in and out over `blend`:
@@ -726,7 +784,7 @@ export class CharacterNode extends Node {
       pose: Float64Array.from(nodes),
       springs: this.vrm.springBoneManager?.getState() ?? new Float64Array(0),
       lookAt: this.vrm.lookAt ? [this.vrm.lookAt.yaw, this.vrm.lookAt.pitch] : null,
-      expressions: em ? Object.fromEntries(em.expressions.map((e) => [e.expressionName, em.getValue(e.expressionName)])) : {},
+      expressions: em ? Object.fromEntries(em.expressions.filter((e) => !e.expressionName.startsWith(OWN)).map((e) => [e.expressionName, em.getValue(e.expressionName)])) : {},
       graph: this.graph.getState(),
       ctrl: { ...this.ctrl, move: [...this.input.move] },
       equipped: [...this.equipped],

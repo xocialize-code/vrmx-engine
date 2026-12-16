@@ -17,6 +17,10 @@ import * as engineCore from '@vrmxg/core';
 import { openBuild, fetchReader, moduleImports } from '@vrmxg/bundle';
 import * as core from '@vrmxa-core/index.js';
 import * as anim from '@vrmxa-core/anim/index.js';
+import * as states from '@vrmxa-core/states/index.js';
+import * as layers from '@vrmxa-core/layers/index.js';
+import * as blush from '@vrmxa-core/edit/blush.js';
+import { faceLandmarks } from '@vrmxa-core/edit/face.js';
 import * as closet from '@vrmxa-core/closet/index.js';
 import '../../playground/src/sqljs.js'; // vrmxa-core's sql.js, for character bundles with a database (Mira's)
 
@@ -26,7 +30,7 @@ addEventListener('unhandledrejection', (e) => window.__errors.push(`unhandled: $
 
 installPortableMath(); // before anything parses a VRM or steps a world
 globalThis.VRMXG_CORE = engineCore; // what the import map's @vrmxg/core hands the project's behaviours
-const characters = { vrmxaCore: { ...core, ...anim }, closet };
+const characters = { vrmxaCore: { ...core, ...anim, states, layers, edit: { ...blush, faceLandmarks } }, closet };
 const q = new URLSearchParams(location.search);
 
 async function check(build) {

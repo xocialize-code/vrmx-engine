@@ -62,6 +62,32 @@ moves its own fingers, by the share it has of the pose. The character reads what
 held isn't in the snapshot: it follows from what is worn, and only a character that holds something has `ctrl.grip`, so
 every other character hashes as before. `acceptance/stage/held.mjs` draws it on both backends.
 
+## Expression states (VRMX-A §6.4, AB-A-0386)
+
+```js
+who.showState('angry', { intensity: 0.8 });       // for a moment: its slot plays, then back to the mood
+who.showState({ state: 'shy', hold: true });      // the mood, until another (the form a scene's connection calls)
+who.showState();                                  // let go of both
+```
+
+One word shows on the face, the eyes, the mouth and the blush together. The word is one of the seven states (`default`,
+`happy`, `angry`, `sad`, `confused`, `love`, `scared`) or any of the specification's alias table; its intensity is the
+word's own unless given. `showState` returns `{ state, intensity, voice }`, where `voice` is how a line said now sounds.
+- **Where it is kept:** `ctrl.mood` and `ctrl.feel` (with the step the moment ends on), so both are in the snapshot. A
+  character that never shows a state has the state it had. `states.js` derives the rest from them on each step.
+- **The face** is `avatar.vrm`'s expression for the state at the intensity. A band's own face, and a face whose mouth a
+  mouth state takes, are the same shapes put together here. A VRM without `confused`, `love` or `scared` shows §6.4's table.
+- **Eyes and mouth** switch above 0.5, or within a band that names them: finished textures put on their materials, a
+  sculpted mouth added to the face mesh's positions, a lips patch put in the skin texture's region for it. While the character speaks, the
+  mouth is its own.
+- **The blush** is the opacity of the material `avatar.vrm` marks (D45). An older file, with its blush painted into the
+  skin, gets that material when it is read; a state can then raise the blush, not lower it.
+- **The slot** (`emote.<state>`) plays for a moment when the character has one: over the body when its entry is masked,
+  else only when standing still. An `emote` comes before a state, and ends a moment.
+- **What it needs:** `vrmxaCore.states` and `vrmxaCore.layers`, vrmx-core's modules under those names, and for older
+  files `vrmxaCore.edit` (`blush.js` and `face.js`). Without them, `showState` says so.
+- **Not yet:** the director, the persona, the script and `say` don't use it.
+
 ## Rules it follows
 
 - **One VRM per node, never cloned.** `library.prepare(doc)` before `instantiate`; `prepareNode` before a runtime add.
