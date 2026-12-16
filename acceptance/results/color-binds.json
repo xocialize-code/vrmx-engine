@@ -1,0 +1,288 @@
+{
+ "check": "VRM colour binds on WebGPU and WebGL: pixels changed at weight 0.5 and 1 (mean change per channel), and none at 0 again",
+ "pass": true,
+ "results": {
+  "webgpu": {
+   "love": {
+    "love": {
+     "half": {
+      "pixels": 8126,
+      "mean": [
+       1.2,
+       -4.9,
+       -1.6
+      ]
+     },
+     "full": {
+      "pixels": 11111,
+      "mean": [
+       2,
+       -8.2,
+       -2.7
+      ]
+     },
+     "back": 0
+    }
+   },
+   "kinds": {
+    "bind-color": {
+     "half": {
+      "pixels": 162078,
+      "mean": [
+       -37.1,
+       -18.5,
+       0
+      ]
+     },
+     "full": {
+      "pixels": 162111,
+      "mean": [
+       -89.1,
+       -40,
+       0
+      ]
+     },
+     "back": 0
+    },
+    "bind-emissionColor": {
+     "half": {
+      "pixels": 162087,
+      "mean": [
+       0,
+       28,
+       0
+      ]
+     },
+     "full": {
+      "pixels": 162118,
+      "mean": [
+       -7.9,
+       42.8,
+       -6
+      ]
+     },
+     "back": 0
+    },
+    "bind-shadeColor": {
+     "half": {
+      "pixels": 24716,
+      "mean": [
+       -11,
+       -7.1,
+       2.9
+      ]
+     },
+     "full": {
+      "pixels": 29334,
+      "mean": [
+       -20.3,
+       -12.9,
+       4.9
+      ]
+     },
+     "back": 0
+    },
+    "bind-rimColor": {
+     "half": {
+      "pixels": 161952,
+      "mean": [
+       14,
+       -5.7,
+       -5.4
+      ]
+     },
+     "full": {
+      "pixels": 162066,
+      "mean": [
+       19.7,
+       -13.5,
+       -12.3
+      ]
+     },
+     "back": 0
+    },
+    "bind-matcapColor": {
+     "half": {
+      "pixels": 162104,
+      "mean": [
+       -2.3,
+       36.6,
+       -1.8
+      ]
+     },
+     "full": {
+      "pixels": 162139,
+      "mean": [
+       -17.5,
+       48.1,
+       -12.8
+      ]
+     },
+     "back": 0
+    },
+    "bind-outlineColor": {
+     "half": {
+      "pixels": 0,
+      "mean": [
+       0,
+       0,
+       0
+      ]
+     },
+     "full": {
+      "pixels": 0,
+      "mean": [
+       0,
+       0,
+       0
+      ]
+     },
+     "back": 0
+    }
+   },
+   "errors": [],
+   "warnings": []
+  },
+  "webgl": {
+   "love": {
+    "love": {
+     "half": {
+      "pixels": 8974,
+      "mean": [
+       1,
+       -5.1,
+       -1.6
+      ]
+     },
+     "full": {
+      "pixels": 11767,
+      "mean": [
+       1.7,
+       -8.6,
+       -2.8
+      ]
+     },
+     "back": 0
+    }
+   },
+   "kinds": {
+    "bind-color": {
+     "half": {
+      "pixels": 161997,
+      "mean": [
+       -37,
+       -18.2,
+       0
+      ]
+     },
+     "full": {
+      "pixels": 162067,
+      "mean": [
+       -89.1,
+       -39.5,
+       0
+      ]
+     },
+     "back": 0
+    },
+    "bind-emissionColor": {
+     "half": {
+      "pixels": 161989,
+      "mean": [
+       -0.1,
+       27.6,
+       0
+      ]
+     },
+     "full": {
+      "pixels": 162032,
+      "mean": [
+       -8.5,
+       41.3,
+       -6.5
+      ]
+     },
+     "back": 0
+    },
+    "bind-shadeColor": {
+     "half": {
+      "pixels": 24536,
+      "mean": [
+       -10.9,
+       -7,
+       2.9
+      ]
+     },
+     "full": {
+      "pixels": 29166,
+      "mean": [
+       -20.1,
+       -12.7,
+       4.9
+      ]
+     },
+     "back": 0
+    },
+    "bind-rimColor": {
+     "half": {
+      "pixels": 161365,
+      "mean": [
+       13.7,
+       -5.8,
+       -5.5
+      ]
+     },
+     "full": {
+      "pixels": 161903,
+      "mean": [
+       19,
+       -13.7,
+       -12.4
+      ]
+     },
+     "back": 0
+    },
+    "bind-matcapColor": {
+     "half": {
+      "pixels": 162022,
+      "mean": [
+       -2.5,
+       35.7,
+       -1.9
+      ]
+     },
+     "full": {
+      "pixels": 162039,
+      "mean": [
+       -18.4,
+       45.7,
+       -13.4
+      ]
+     },
+     "back": 0
+    },
+    "bind-outlineColor": {
+     "half": {
+      "pixels": 0,
+      "mean": [
+       0,
+       0,
+       0
+      ]
+     },
+     "full": {
+      "pixels": 0,
+      "mean": [
+       0,
+       0,
+       0
+      ]
+     },
+     "back": 0
+    }
+   },
+   "errors": [],
+   "warnings": []
+  }
+ }
+}

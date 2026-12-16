@@ -14,11 +14,15 @@ import { RenderHost, backendFromQuery } from '@vrmxg/render';
 import { captureStill, encodePNG, toBase64 } from '@vrmxg/export';
 import * as core from '@vrmxa-core/index.js';
 import * as anim from '@vrmxa-core/anim/index.js';
+import * as states from '@vrmxa-core/states/index.js';
+import * as layers from '@vrmxa-core/layers/index.js';
+import * as blush from '@vrmxa-core/edit/blush.js';
+import { faceLandmarks } from '@vrmxa-core/edit/face.js';
 import * as closetLib from '@vrmxa-core/closet/index.js';
 import '../../apps/playground/src/sqljs.js';
 
 installPortableMath();
-const w = /** @type {any} */ (window), vrmxaCore = { ...core, ...anim };
+const w = /** @type {any} */ (window), vrmxaCore = { ...core, ...anim, states, layers, edit: { ...blush, faceLandmarks } };
 w.__errors = [];
 const bytes = async (ref) => { const r = await fetch(`files/${ref}`); if (!r.ok) throw new Error(`${ref}: ${r.status}`); return new Uint8Array(await r.arrayBuffer()); };
 const DOC = {

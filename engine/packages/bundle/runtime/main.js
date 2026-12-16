@@ -11,6 +11,10 @@ import { loadRapier } from '@vrmxg/physics';
 import { worldHashes, hashValue } from '@vrmxg/snapshot';
 import * as core from '@vrmxa-core/index.js';
 import * as anim from '@vrmxa-core/anim/index.js';
+import * as states from '@vrmxa-core/states/index.js';
+import * as layers from '@vrmxa-core/layers/index.js';
+import * as blush from '@vrmxa-core/edit/blush.js';
+import { faceLandmarks } from '@vrmxa-core/edit/face.js';
 import * as closet from '@vrmxa-core/closet/index.js';
 import '../../../../apps/playground/src/sqljs.js'; // vrmxa-core's sql.js for bundles with a database (Mira's), as the apps load it
 import { openBuild, fetchReader, moduleImports } from '../src/index.js';
@@ -31,7 +35,7 @@ async function main() {
   say(`${game.title}: loading ${game.entry}…`);
   globalThis.VRMXG_CORE = engineCore; // what the import map's @vrmxg/core hands the project's behaviours
   const behaviours = await build.behaviours((path) => import(/* @vite-ignore */ new URL(path, location.href).href));
-  const o = { R: await loadRapier(), bytes: build.bytes, scene: q.get('scene') ?? game.entry, behaviours, actions: await build.actions(), vrmxaCore: { ...core, ...anim }, closet };
+  const o = { R: await loadRapier(), bytes: build.bytes, scene: q.get('scene') ?? game.entry, behaviours, actions: await build.actions(), vrmxaCore: { ...core, ...anim, states, layers, edit: { ...blush, faceLandmarks } }, closet };
   const about = { game: game.id, entry: o.scene, runtime: `${manifest.runtime.name} ${manifest.runtime.version}`, digest: manifest.digest, files: manifest.files.length };
   if (q.has('check')) {
     const r = await playScene({ ...o, take: q.get('check') || null, steps: +(q.get('steps') ?? 600) });

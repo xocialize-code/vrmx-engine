@@ -568,6 +568,16 @@ _VRMExpressionMaterialColorBind._propertyNameMapMap = {
     matcapColor: ["matcapFactor", null],
     rimColor: ["parametricRimColorFactor", null],
     shadeColor: ["shadeColorFactor", null]
+  },
+  // VRMXG patch (3.5.5-vrmxg.2): WebGPU's MToonNodeMaterial, the same properties under the same names. Without an entry
+  // every materialColorBind on it was dropped at load, with a warning (AB-A-0386)
+  isMToonNodeMaterial: {
+    color: ["color", "opacity"],
+    emissionColor: ["emissive", null],
+    outlineColor: ["outlineColorFactor", null],
+    matcapColor: ["matcapFactor", null],
+    rimColor: ["parametricRimColorFactor", null],
+    shadeColor: ["shadeColorFactor", null]
   }
 };
 var VRMExpressionMaterialColorBind = _VRMExpressionMaterialColorBind;

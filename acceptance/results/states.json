@@ -1,0 +1,232 @@
+{
+ "check": "expression states drawn on WebGPU and WebGL: pixels changed from the character at rest",
+ "pass": true,
+ "checks": {
+  "webgpu": {
+   "own textures put on again draw the same": true,
+   "eyes change the eyes": true,
+   "a scaled state too": true,
+   "a lips patch shows on the skin": true,
+   "one made over another skin is left out": true,
+   "blush at 0.5": true,
+   "an older file raises its blush": true,
+   "a mouth state shows": true,
+   "a sculpted one shows, by the mouth only": true,
+   "every state shows": true,
+   "the host can dispose its textures": true,
+   "and lets go exactly": true,
+   "no errors": true
+  },
+  "webgl": {
+   "own textures put on again draw the same": true,
+   "eyes change the eyes": true,
+   "a scaled state too": true,
+   "a lips patch shows on the skin": true,
+   "one made over another skin is left out": true,
+   "blush at 0.5": true,
+   "an older file raises its blush": true,
+   "a mouth state shows": true,
+   "a sculpted one shows, by the mouth only": true,
+   "every state shows": true,
+   "the host can dispose its textures": true,
+   "and lets go exactly": true,
+   "no errors": true
+  }
+ },
+ "results": {
+  "webgpu": {
+   "swap": {
+    "pixels": 0
+   },
+   "eyes": {
+    "pixels": 16883,
+    "box": [
+     319,
+     318,
+     639,
+     489
+    ]
+   },
+   "squint": {
+    "pixels": 5897,
+    "box": [
+     321,
+     318,
+     638,
+     389
+    ]
+   },
+   "lips": {
+    "pixels": 13012,
+    "box": [
+     379,
+     466,
+     580,
+     542
+    ]
+   },
+   "stale": {
+    "pixels": 0
+   },
+   "blush": {
+    "pixels": 8219,
+    "box": [
+     321,
+     410,
+     638,
+     487
+    ]
+   },
+   "mouth": {
+    "pixels": 557,
+    "box": [
+     376,
+     494,
+     582,
+     555
+    ]
+   },
+   "sculpted": {
+    "pixels": 392,
+    "box": [
+     444,
+     508,
+     514,
+     516
+    ]
+   },
+   "disposable": true,
+   "states": {
+    "default 1": 368,
+    "happy 1": 37470,
+    "angry 0.6": 6944,
+    "angry 1": 24204,
+    "sad 1": 24326,
+    "confused 1": 4860,
+    "love 0.6": 29806,
+    "love 1": 37000,
+    "scared 1": 11203
+   },
+   "back": {
+    "default 1": 0,
+    "happy 1": 0,
+    "angry 0.6": 0,
+    "angry 1": 0,
+    "sad 1": 0,
+    "confused 1": 0,
+    "love 0.6": 0,
+    "love 1": 0,
+    "scared 1": 0
+   },
+   "old": {
+    "pixels": 15385,
+    "box": [
+     310,
+     405,
+     648,
+     510
+    ]
+   },
+   "errors": [],
+   "warnings": [
+    "THREE.TempNode: This module has been deprecated. Extend Node instead."
+   ]
+  },
+  "webgl": {
+   "swap": {
+    "pixels": 0
+   },
+   "eyes": {
+    "pixels": 17755,
+    "box": [
+     318,
+     318,
+     641,
+     490
+    ]
+   },
+   "squint": {
+    "pixels": 5929,
+    "box": [
+     321,
+     318,
+     638,
+     389
+    ]
+   },
+   "lips": {
+    "pixels": 13011,
+    "box": [
+     379,
+     466,
+     580,
+     542
+    ]
+   },
+   "stale": {
+    "pixels": 0
+   },
+   "blush": {
+    "pixels": 9134,
+    "box": [
+     319,
+     409,
+     639,
+     489
+    ]
+   },
+   "mouth": {
+    "pixels": 627,
+    "box": [
+     372,
+     485,
+     586,
+     553
+    ]
+   },
+   "sculpted": {
+    "pixels": 394,
+    "box": [
+     444,
+     508,
+     514,
+     516
+    ]
+   },
+   "disposable": true,
+   "states": {
+    "default 1": 367,
+    "happy 1": 38043,
+    "angry 0.6": 7055,
+    "angry 1": 24666,
+    "sad 1": 24349,
+    "confused 1": 4859,
+    "love 0.6": 30662,
+    "love 1": 37572,
+    "scared 1": 11202
+   },
+   "back": {
+    "default 1": 0,
+    "happy 1": 0,
+    "angry 0.6": 0,
+    "angry 1": 0,
+    "sad 1": 0,
+    "confused 1": 0,
+    "love 0.6": 0,
+    "love 1": 0,
+    "scared 1": 0
+   },
+   "old": {
+    "pixels": 15666,
+    "box": [
+     310,
+     404,
+     648,
+     510
+    ]
+   },
+   "errors": [],
+   "warnings": []
+  }
+ }
+}
