@@ -37,7 +37,7 @@ This is the index for agents. Every link is the Markdown source of a page; fetch
 - [delivery.json](reference/delivery-json.md): What a delivery folder holds, the render queue's presets, and the manifest that names every file with its hash.
 - [game.json](reference/game-json.md): The game document: the scene a game starts in, the scenes it can reach, its behaviours, input map and the files no document names.
 - [vrmxg-build.json](reference/build-json.md): A game build's manifest: the game, the runtime it was made with, and every file with its SHA-256 and licence.
-- [Packages](reference/packages.md): The 39 engine packages, one line each, and which side of the determinism boundary each is on.
+- [Packages](reference/packages.md): The 40 engine packages, one line each, and which side of the determinism boundary each is on.
 
 ## Node types
 
@@ -174,6 +174,7 @@ This is the index for agents. Every link is the Markdown source of a page; fetch
 - [@vrmxg/particles](reference/packages.md): Particles: [three.quarks](https://github.com/Alchemist0823/three.quarks) 0.18.0 (MIT) behind the deterministic adapter `spike-particles/` proved.
 - [@vrmxg/persona](reference/packages.md): Who each character is, for the director and the brains, from VRMXA §10–§11.
 - [@vrmxg/physics](reference/packages.md): Physics for the engine: an engine-neutral adapter implemented on Rapier's deterministic build (`@dimforge/rapier3d-deterministic-compat` 0.21.0), the RigidBody, Collider and Area nodes, the hinge behaviour …
+- [@vrmxg/pictures](reference/packages.md): Textures with their picture's own colours, in every browser.
 - [@vrmxg/post](reference/packages.md): The post stack and the anime look, as scene data: an `Environment` node's `post` is a preset name or a list of effects, and the render host draws through it.
 - [@vrmxg/registry](reference/packages.md): The VRMXG node registry: node types with typed props, signals and actions, and behaviours. Schemas, validation, the inspector and MCP tools are generated from it.
 - [@vrmxg/render](reference/packages.md): The render host: a three.js WebGL renderer (and now a WebGPU one: see "WebGPU" below) set up for MToon, presentation interpolated at the clock's α without touching simulated state …

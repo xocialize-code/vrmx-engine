@@ -23,7 +23,7 @@ when one is out of date. If a page here disagrees with the engine, the build is 
 | [delivery.json](./delivery-json) | What a delivery folder holds, the render queue's presets, and the manifest that names every file with its hash. | `@vrmxg/editor-core` (presets), `@vrmxg/export` (`deliveryFiles`) and `apps/creator/src/delivery.js` |
 | [game.json](./game-json) | The game document: the scene a game starts in, the scenes it can reach, its behaviours, input map and the files no document names. | `@vrmxg/bundle` (`checkGame`, its README) and the sample project |
 | [vrmxg-build.json](./build-json) | A game build's manifest: the game, the runtime it was made with, and every file with its SHA-256 and licence. | `@vrmxg/bundle` (`makeManifest`, its README) |
-| [Packages](./packages) | The 39 engine packages, one line each, and which side of the determinism boundary each is on. | every `engine/packages/*`: its `package.json` and the opening of its README |
+| [Packages](./packages) | The 40 engine packages, one line each, and which side of the determinism boundary each is on. | every `engine/packages/*`: its `package.json` and the opening of its README |
 
 For agents, [`llms.txt`](/llms.txt) indexes the whole site, and every page is also served as Markdown: add `.md` to
 its address.

@@ -1,0 +1,184 @@
+{
+ "check": "a texture sampled against its file, solid and blended over white: the worst pixel of each alpha, in levels of 255 (at most 1 through the engine's loader)",
+ "pass": true,
+ "results": {
+  "webgpu": {
+   "plain, the engine's loader": {
+    "image": "ImageBitmap",
+    "opaque": {
+     "alpha 255": 0.39,
+     "alpha 254": 0.39,
+     "alpha 128": 0.39,
+     "alpha 64": 0.39,
+     "alpha 16": 0.39,
+     "alpha 1": 0.39,
+     "alpha 0": 0.39
+    },
+    "blended": {
+     "alpha 255": 0.39,
+     "alpha 254": 0.32,
+     "alpha 128": 0.08,
+     "alpha 64": 0.06,
+     "alpha 16": 0.06,
+     "alpha 1": 0.05,
+     "alpha 0": 0
+    }
+   },
+   "losesColour": false,
+   "plain, three's loader": {
+    "image": "ImageBitmap",
+    "opaque": {
+     "alpha 255": 0.39,
+     "alpha 254": 0.39,
+     "alpha 128": 0.39,
+     "alpha 64": 0.39,
+     "alpha 16": 0.39,
+     "alpha 1": 0.39,
+     "alpha 0": 0.39
+    },
+    "blended": {
+     "alpha 255": 0.39,
+     "alpha 254": 0.32,
+     "alpha 128": 0.08,
+     "alpha 64": 0.06,
+     "alpha 16": 0.06,
+     "alpha 1": 0.05,
+     "alpha 0": 0
+    }
+   },
+   "profile, the engine's loader": {
+    "image": "ImageBitmap",
+    "opaque": {
+     "alpha 255": 0.39,
+     "alpha 254": 0.39,
+     "alpha 128": 0.39,
+     "alpha 64": 0.39,
+     "alpha 16": 0.39,
+     "alpha 1": 0.39,
+     "alpha 0": 0.39
+    },
+    "blended": {
+     "alpha 255": 0.39,
+     "alpha 254": 0.32,
+     "alpha 128": 0.08,
+     "alpha 64": 0.06,
+     "alpha 16": 0.06,
+     "alpha 1": 0.05,
+     "alpha 0": 0
+    }
+   },
+   "profile, three's loader": {
+    "image": "ImageBitmap",
+    "opaque": {
+     "alpha 255": 0.39,
+     "alpha 254": 0.39,
+     "alpha 128": 0.39,
+     "alpha 64": 0.39,
+     "alpha 16": 0.39,
+     "alpha 1": 0.39,
+     "alpha 0": 0.39
+    },
+    "blended": {
+     "alpha 255": 0.39,
+     "alpha 254": 0.32,
+     "alpha 128": 0.08,
+     "alpha 64": 0.06,
+     "alpha 16": 0.06,
+     "alpha 1": 0.05,
+     "alpha 0": 0
+    }
+   },
+   "errors": [],
+   "warnings": []
+  },
+  "webgl": {
+   "plain, the engine's loader": {
+    "image": "ImageBitmap",
+    "opaque": {
+     "alpha 255": 0.39,
+     "alpha 254": 0.39,
+     "alpha 128": 0.39,
+     "alpha 64": 0.39,
+     "alpha 16": 0.39,
+     "alpha 1": 0.39,
+     "alpha 0": 0.39
+    },
+    "blended": {
+     "alpha 255": 0.39,
+     "alpha 254": 0.32,
+     "alpha 128": 0.08,
+     "alpha 64": 0.06,
+     "alpha 16": 0.06,
+     "alpha 1": 0.05,
+     "alpha 0": 0
+    }
+   },
+   "losesColour": false,
+   "plain, three's loader": {
+    "image": "ImageBitmap",
+    "opaque": {
+     "alpha 255": 0.39,
+     "alpha 254": 0.39,
+     "alpha 128": 0.39,
+     "alpha 64": 0.39,
+     "alpha 16": 0.39,
+     "alpha 1": 0.39,
+     "alpha 0": 0.39
+    },
+    "blended": {
+     "alpha 255": 0.39,
+     "alpha 254": 0.32,
+     "alpha 128": 0.08,
+     "alpha 64": 0.06,
+     "alpha 16": 0.06,
+     "alpha 1": 0.05,
+     "alpha 0": 0
+    }
+   },
+   "profile, the engine's loader": {
+    "image": "ImageBitmap",
+    "opaque": {
+     "alpha 255": 0.39,
+     "alpha 254": 0.39,
+     "alpha 128": 0.39,
+     "alpha 64": 0.39,
+     "alpha 16": 0.39,
+     "alpha 1": 0.39,
+     "alpha 0": 0.39
+    },
+    "blended": {
+     "alpha 255": 0.39,
+     "alpha 254": 0.32,
+     "alpha 128": 0.08,
+     "alpha 64": 0.06,
+     "alpha 16": 0.06,
+     "alpha 1": 0.05,
+     "alpha 0": 0
+    }
+   },
+   "profile, three's loader": {
+    "image": "ImageBitmap",
+    "opaque": {
+     "alpha 255": 0.39,
+     "alpha 254": 0.39,
+     "alpha 128": 0.39,
+     "alpha 64": 0.39,
+     "alpha 16": 0.39,
+     "alpha 1": 0.39,
+     "alpha 0": 0.39
+    },
+    "blended": {
+     "alpha 255": 0.39,
+     "alpha 254": 0.32,
+     "alpha 128": 0.08,
+     "alpha 64": 0.06,
+     "alpha 16": 0.06,
+     "alpha 1": 0.05,
+     "alpha 0": 0
+    }
+   },
+   "errors": [],
+   "warnings": []
+  }
+ }
+}

@@ -1,6 +1,6 @@
 ---
 title: "Packages"
-description: "The 39 engine packages, one line each, and which side of the determinism boundary each is on."
+description: "The 40 engine packages, one line each, and which side of the determinism boundary each is on."
 order: 90
 ---
 
@@ -8,7 +8,7 @@ order: 90
 
 > Generated from every `engine/packages/*`: its `package.json` and the opening of its README by `scripts/docs-reference.mjs`. Don't edit it: change the code and run `npm run docs:reference`.
 
-The engine is 39 packages under `engine/packages/`, each with its own tests. Until a package has pages of its own
+The engine is 40 packages under `engine/packages/`, each with its own tests. Until a package has pages of its own
 here, its README in the repository is its manual.
 
 **Boundary** says which side of the determinism boundary a package's code is on ([Determinism](../guide/determinism)):
@@ -42,6 +42,7 @@ rest are presentation or run outside the 60 Hz step.
 | `@vrmxg/particles` | 0.1.0 | simulation | Particles: [three.quarks](https://github.com/Alchemist0823/three.quarks) 0.18.0 (MIT) behind the deterministic adapter `spike-particles/` proved. | `engine/packages/particles/README.md` |
 | `@vrmxg/persona` | 0.1.0 |  | Who each character is, for the director and the brains, from VRMXA §10–§11. | `engine/packages/persona/README.md` |
 | `@vrmxg/physics` | 0.1.0 | simulation | Physics for the engine: an engine-neutral adapter implemented on Rapier's deterministic build (`@dimforge/rapier3d-deterministic-compat` 0.21.0), the RigidBody, Collider and Area nodes, the hinge behaviour … | `engine/packages/physics/README.md` |
+| `@vrmxg/pictures` | 0.1.0 |  | Textures with their picture's own colours, in every browser. | `engine/packages/pictures/README.md` |
 | `@vrmxg/post` | 0.1.0 |  | The post stack and the anime look, as scene data: an `Environment` node's `post` is a preset name or a list of effects, and the render host draws through it. | `engine/packages/post/README.md` |
 | `@vrmxg/registry` | 0.1.0 | tooling | The VRMXG node registry: node types with typed props, signals and actions, and behaviours. Schemas, validation, the inspector and MCP tools are generated from it. | none yet: read `src/` |
 | `@vrmxg/render` | 0.1.0 |  | The render host: a three.js WebGL renderer (and now a WebGPU one: see "WebGPU" below) set up for MToon, presentation interpolated at the clock's α without touching simulated state … | `engine/packages/render/README.md` |

@@ -4,13 +4,14 @@
 // "trimesh" and "convex" generated colliders arrive with the editor (M1) and are reported as skipped.
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Node } from '@vrmxg/core';
+import { exactPictures } from '@vrmxg/pictures';
 import { addAssetColliders } from '@vrmxg/physics';
 import { readGLBJson } from './glb.js';
 
 /** Parse a .glb from bytes; `stubTextures` skips image decoding (headless). */
 export async function parseGLB(bytes, { stubTextures = false } = {}) {
   const loader = new GLTFLoader();
-  if (stubTextures) loader.register((parser) => ({ name: 'vrmxg_stub_textures', loadTexture: () => Promise.resolve(null) }));
+  loader.register(stubTextures ? () => ({ name: 'vrmxg_stub_textures', loadTexture: () => Promise.resolve(null) }) : exactPictures);
   const ab = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   const gltf = await loader.parseAsync(ab, '');
   const json = readGLBJson(bytes);

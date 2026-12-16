@@ -11,6 +11,7 @@
 //           character's own while it speaks
 //   blush   the opacity of the material avatar.vrm marks for it (D45)
 import { CanvasTexture, DataTexture, MeshBasicMaterial, Object3D } from 'three';
+import { drawable } from '@vrmxg/pictures';
 import * as threeVrm from '@vrmxg/three-vrm';
 
 const { VRMExpression } = /** @type {any} */ (threeVrm); // the vendored build's types don't list it
@@ -311,7 +312,7 @@ export class StateShow {
       const part = new OffscreenCanvas(p.width, p.height);
       part.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.data), p.width, p.height), 0, 0);
       const [x, y, w, h] = lips.region.map((v, i) => (v * (i % 2 ? image.height : image.width)) / lips.size[i % 2]);
-      g.drawImage(image, 0, 0);
+      g.drawImage(drawable(image), 0, 0);
       g.clearRect(x, y, w, h);
       g.drawImage(part, x, y, w, h);
       return like(map, new CanvasTexture(/** @type {any} */ (c)));
