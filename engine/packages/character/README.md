@@ -65,7 +65,7 @@ every other character hashes as before. `acceptance/stage/held.mjs` draws it on 
 ## Rules it follows
 
 - **One VRM per node, never cloned.** `library.prepare(doc)` before `instantiate`; `prepareNode` before a runtime add.
-- **No private three-vrm fields in engine code.** Spring state goes through `@vrmxg/three-vrm` 3.5.5-vrmxg.1's
+- **No private three-vrm fields in engine code.** Spring state goes through `@vrmxg/three-vrm`'s
   `VRMSpringBoneManager.getState/setState`; look-at uses its public `yaw` / `pitch`.
 - **Slots follow what is worn.** `equippedState` gives the bundle's tags; `setEquippedTags` re-resolves the slots.
 - **Travel clips move the character** at their authored speed; their forward drift is removed from the hips.

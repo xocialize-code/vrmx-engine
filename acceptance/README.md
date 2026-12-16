@@ -451,6 +451,7 @@ taken off; the fingers' turns are compared with the item's on WebGPU and WebGL, 
 
 ```bash
 node acceptance/stage/held.mjs   # results/held-fingers.json, results/held-fingers-*.png; needs vrmx-core and vrmx-specification
+node acceptance/stage/color-binds.mjs   # results/color-binds.json: VRM colour binds change the picture on both backends
 ```
 
 ## M5 W7: character layers (`m5/layers*`, AB-T-0609)
