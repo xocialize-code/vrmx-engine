@@ -46,7 +46,7 @@ The casting goes in `sequence.roles`:
 "roles": { "hana-1": { "cue": "HANA", "asset": "cast-hana",
   "character": { "ref": "characters/studio/hana.vrmxa", "sha256": "dcd2…", "vrmxaId": "…", "name": "Hana" },
   "voice": { "engine": "kokoro-82m", "preset": "af_heart", "from": "persona", "id": "65de…", "name": "Hana (Kokoro)" },
-  "expressions": ["happy", "sad", "relaxed", "surprised", "neutral"], "rest": "relaxed",
+  "expressions": ["default", "happy", "sad", "scared"], "rest": "default",
   "wardrobe": { "outfit": null, "worn": ["dfe9…", "19a7…"] } } }
 ```
 
@@ -65,8 +65,8 @@ A recast removes an asset that the old casting added and nothing uses any more.
 | Field | From |
 |---|---|
 | `voice` | In order: a preset picked by hand (`voice`, from `"pick"`); the persona's voice (`voice_id`, else the voices document's default) when it names `engines["kokoro-82m"].preset` (AB-A-0323; from `"persona"`); the role → preset map (`presets`, the sample's, from `"map"`); the first of `KOKORO_PRESETS` no other role has (from `"default"`). A persona voice the shell can't speak yet (a designed or cloned voice with no Kokoro preset) falls through, with a warning. A role cast again from the same file keeps the default voice it was handed, even once another role has taken it. Whatever the source, a voice another role of the sequence already speaks in (its casting's, else the map's) is warned about: two roles may share a voice, but never silently |
-| `expressions` | The persona's `allowed_expressions` in VRMXA's order, with `neutral` always added; `null` without a persona (all allowed). The performance is kept as it is, so a face it wears that the persona doesn't allow is reported, not changed |
-| `rest` | The persona's `rest_expression` |
+| `expressions` | The persona's `allowed_expressions` as expression states (VRMX-A §6.4; earlier names read as states), with `default` always there; `null` without a persona (all allowed). The performance is kept as it is, so a face it wears that the persona doesn't allow is reported, not changed |
+| `rest` | The persona's `rest_expression`, as a state |
 | `wardrobe` | What her closet says she has on, or one of her outfits picked by id or name (`outfit`; one she lacks is an error). At play, `dressCast(tree, doc)` asks the closet service (`@vrmxg/closet` `applyOutfit`) to put it on. That service swaps the body on a fixed later step, so a replay lands the swap on the same step |
 
 ## Recasting keeps the performance and re-bakes the lines

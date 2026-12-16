@@ -30,7 +30,8 @@ From the package's own README (`engine/packages/script/README.md`):
 | Not in the subset | Lyrics (`~`), notes over several lines, an unclosed boneyard | Errors at their lines |
 
 **Tags** are notes that read as one. Typing `[[nod]]` gives a gesture (VRMXA slots: greet, nod, shrug, point, laugh,
-cheer, sip, use, sit, stand), and `[[happy]]` an expression (happy, angry, sad, relaxed, surprised, neutral). Three
+cheer, sip, use, sit, stand), and `[[happy]]` an expression (the states happy, angry, sad, confused,
+love and scared, and VRM's relaxed, surprised and neutral). Three
 tags take a value: `[[look: MIRA]]` (a cast name, `camera` or a mark), `[[at: counter]]` (a mark) and `[[hold: 3]]` (an
 action's seconds). In dialogue, a tag acts at its word, for the speaker. In action, it names who first
 (`[[HANA happy]]`) and acts from the start of the sentence it follows. An unknown one-word tag is an error, because it
@@ -38,12 +39,15 @@ is far more likely a typo than a note. `vocab` narrows the lists, as casting wil
 expressions.
 
 **Parentheticals** are read word by word:
-- *smiling*, *grins* and *warmly* raise an expression;
+- *smiling*, *grins* and *warmly* raise an expression. So does any other word of VRMX-A's shared alias table (§6.4), as
+  its state at its own weight: *furious*, *shy*, *in love* (`src/state-words.js`, generated from vrmx-core's table by
+  `scripts/state-words.mjs`). The words in `PAREN_WORDS` keep the faces they had before the table, so a script builds the
+  film it built. *down*, *cross*, *fear* and *surprise* count only when they stand alone;
 - *nods*, *shrugs*, *waves* and *laughs* play a gesture;
 - *beat* (0.5 s) and *pause* (1 s) add silence;
 - *to Mira* points the speaker's look.
 
-The full list is `PAREN_WORDS` in `src/vocab.js`. Its tables have no prototype, so a word such as `constructor` looks up nothing.
+The rest of the list is `PAREN_WORDS` in `src/vocab.js`. Its tables have no prototype, so a word such as `constructor` looks up nothing.
 
 ## Vocabulary
 
@@ -52,7 +56,7 @@ What tags and parentheticals may ask for. Casting narrows the expressions to wha
 | Kind | Written as | Values |
 |---|---|---|
 | Gesture tag | `[[nod]]` | `greet`, `nod`, `shrug`, `point`, `laugh`, `cheer`, `sip`, `use`, `sit`, `stand` |
-| Expression tag | `[[happy]]` | `happy`, `angry`, `sad`, `relaxed`, `surprised`, `neutral` |
+| Expression tag | `[[happy]]` | `happy`, `angry`, `sad`, `confused`, `love`, `scared`, `relaxed`, `surprised`, `neutral` |
 | Tag with a value | `[[look: MIRA]]` | `look`, `at`, `hold` |
 
 **Words in a parenthetical**, matched as whole words in lower case:

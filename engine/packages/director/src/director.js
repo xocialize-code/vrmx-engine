@@ -15,8 +15,8 @@ import { toolsFor, validate } from './schema.js';
 import { buildMessages, describeMoment, promptHash, FRAMING } from './prompt.js';
 import { lineRequest, verdictRequest, parseVerdict, cleanLine, verdictParts } from './split.js';
 
-/** Expressions a reply may carry when the persona names none: VRM 1.0's five emotion presets (VRMXA §10.1). */
-export const EMOTIONS = ['happy', 'angry', 'sad', 'relaxed', 'surprised'];
+/** Expression states a reply may carry when the persona names none: every one but `default` (VRMX-A §6.4, §10.1). */
+export const EMOTIONS = ['happy', 'angry', 'sad', 'confused', 'love', 'scared'];
 /** Animation slots that aren't gestures (locomotion and item actions). */
 const NOT_GESTURES = new Set(['idle', 'walk', 'run', 'jump', 'fall', 'land', 'hold', 'use', 'take', 'talk', 'sit', 'sitIdle', 'stand', 'crouch', 'turn', 'getUp']);
 
@@ -290,8 +290,8 @@ export class Director {
       if (d <= this.reach) items.push({ id: x.id, name: x.name ?? x.id, verbs: [...new Set((x.offered?.() ?? []).map((v) => v.verb))].sort(), d });
     }
     items.sort((a, b) => a.d - b.d || (a.id < b.id ? -1 : 1));
-    const has = n.vrm?.expressionManager ? new Set(n.vrm.expressionManager.expressions.map((e) => e.expressionName)) : null;
-    const expressions = (persona.allowedExpressions ?? EMOTIONS).filter((e) => !has || has.has(e));
+    // every body with a face can show every state (a VRM without one's expression shows §6.4's table)
+    const expressions = n.vrm && !n.vrm.expressionManager ? [] : [...(persona.allowedExpressions ?? EMOTIONS)];
     const gestures = persona.gestures ?? Object.keys(n.graph?.slots ?? {}).filter((s) => !NOT_GESTURES.has(s) && n.graph.has(s)).sort();
     // a goal means something only if the brain's tree pursues it: its preset's goals decide (the app persona may describe
     // them better); the app persona's whole list only for a brain that declares none (a custom brain document)
@@ -332,13 +332,13 @@ export function toInject(calls, user) {
   let goal = null;
   for (const { name, args } of calls) {
     if (name === 'say') {
-      if (args.emotion) actions.push({ do: 'emote', args: { name: args.emotion } });
+      if (args.emotion) actions.push({ do: 'showState', args: { state: args.emotion } });
       actions.push({ do: 'say', args: { text: args.text, topic: 'chat', ...(who(args.to) ? { to: who(args.to) } : {}) } });
       if (args.gesture) actions.push({ do: 'gesture', args: { slot: args.gesture } });
       if (who(args.to)) actions.push({ do: 'lookAt', args: { target: who(args.to) } });
     } else if (name === 'setGoal') goal = { name: args.goal, params: Object.fromEntries(Object.entries(args.params ?? {}).map(([k, v]) => [k, v === 'user' ? who(v) ?? v : v])) };
     else if (name === 'endConversation') bb.conversation = null;
-    else if (name === 'emote') actions.push({ do: 'emote', args: { name: args.name } });
+    else if (name === 'emote') actions.push({ do: 'showState', args: { state: args.name } });
     else if (name === 'gesture') actions.push({ do: 'gesture', args: { slot: args.slot } });
     else if (name === 'wait') actions.push({ do: 'wait', args: { seconds: args.seconds } });
     else if (name === 'interact') actions.push({ do: 'interact', args: { item: args.item, verb: args.verb } });

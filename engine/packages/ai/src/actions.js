@@ -39,6 +39,15 @@ export const ACTIONS = {
     start(ctx, a) { ctx.node.emote?.({ name: a.name }); return {}; },
     update() { return 'success'; },
   },
+  showState: {
+    description: 'Show a feeling for a moment, or as the mood: an expression state (happy, angry, sad, confused, love, scared, default) or a word for one, on the face, eyes, mouth and blush (VRMX-A §6.4).',
+    args: { type: 'object', properties: { state: str('The state, or a word for one (furious, shy).'), intensity: num('0 to 1 (the word\'s own, else 0.6).', { minimum: 0, maximum: 1 }), hold: { type: 'boolean', description: 'Keep it as the mood.' } }, required: ['state'], additionalProperties: false },
+    start(ctx, a) {
+      // an app without vrmx-core's states: said, and the reply goes on without its face (nothing throws in the step)
+      try { return { failed: !ctx.node.showState?.(a) }; } catch (e) { console.warn(`[ai] showState: ${e.message}`); return { failed: true }; }
+    },
+    update(ctx, a, d) { return d.failed ? 'failure' : 'success'; },
+  },
   gesture: {
     description: 'Play a one-shot animation slot (talk, use, greet …) when the character\'s set fills it: a masked slot (G10) plays over walking, a full-body one stops it.',
     args: { type: 'object', properties: { slot: str('The VRMXA animation slot.') }, required: ['slot'], additionalProperties: false },

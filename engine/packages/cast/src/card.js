@@ -1,6 +1,7 @@
 // A character to cast, read from a .vrmxa (VRMXA through vrmxa-core, injected as the character library does,
 // AB-D-0249): who she is, the persona's voice and allowed expressions, and what she wears (the closet, CLOSET.md).
 // A card is plain data, so casting itself (cast.js) is synchronous and runs without vrmxa-core.
+import { statesOf } from '@vrmxg/persona';
 
 /** The engine id that names Kokoro-82M under a voice's `engines` (AB-A-0323: the operator's "kokoro-82m is fine"). */
 export const KOKORO = 'kokoro-82m';
@@ -9,9 +10,6 @@ export const KOKORO = 'kokoro-82m';
  * two first (Hana af_heart, Mira af_bella), then others, so two unvoiced roles don't share one.
  */
 export const KOKORO_PRESETS = Object.freeze(['af_heart', 'af_bella', 'af_sky', 'af_nicole', 'am_adam', 'am_michael', 'bf_emma', 'bm_george']);
-/** VRMXA's expressions (§10.1, vrmxa-core's EMOTIONS) plus neutral, which every role may wear. */
-export const EXPRESSIONS = Object.freeze(['happy', 'angry', 'sad', 'relaxed', 'surprised', 'neutral']);
-
 /**
  * Read a .vrmxa into a card.
  * @param {Uint8Array} bytes the file
@@ -95,11 +93,10 @@ export function resolveVoice(card, roleId, { voice, presets = {}, taken = [] } =
   return { voice: { engine: KOKORO, preset: free, from: 'default' }, warnings };
 }
 
-/** The expressions the persona allows, in VRMXA's order, neutral always among them; null when she has no persona (all allowed). */
+/** The expression states the persona allows, in VRMX-A's order, default always among them; null when she has no persona (all allowed). */
 export function allowedExpressions(card) {
   if (!card.persona) return null;
-  const allowed = new Set([...card.persona.allowed_expressions, 'neutral']);
-  return EXPRESSIONS.filter((e) => allowed.has(e));
+  return statesOf(card.persona.allowed_expressions);
 }
 
 /**

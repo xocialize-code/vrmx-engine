@@ -36,7 +36,7 @@ test('personas in the cafe: ids, core and app personas, the director, the trait 
   assert.equal(P.coreOf('hana-1').name, 'Hana', "Hana's from the exchange file her app persona names");
   assert.match(P.personaOf('hana-1').story, /run the cafe/, 'with the app persona laid over');
   const d = P.forDirector('hana-1');
-  assert.deepEqual(d.allowedExpressions, ['happy', 'relaxed', 'surprised', 'sad']);
+  assert.deepEqual(d.allowedExpressions, ['happy', 'sad', 'scared']);
   assert.deepEqual(d.goals.map((g) => g.name), ['takeOrder']);
   assert.equal(W.ai.trait('hana-1', 'talkativeness'), 0.7, 'the trait input reads the profile');
   assert.equal(W.ai.trait('door-1', 'talkativeness'), 0.5, 'and 0.5 without one');

@@ -9,14 +9,14 @@ const M = {
   agent: 'hana-1', user: 'mira',
   characters: [{ id: 'cust-1', name: 'Sora' }],
   items: [{ id: 'stool-1', name: 'Stool', verbs: ['sit'] }, { id: 'door', name: 'Door', verbs: ['close', 'open'] }],
-  expressions: ['happy', 'relaxed'], gestures: ['cheer', 'nod'], goals: [{ name: 'serve', description: 'take and bring an order' }],
+  expressions: ['happy', 'love'], gestures: ['cheer', 'nod'], goals: [{ name: 'serve', description: 'take and bring an order' }],
 };
 const call = (name, args) => ({ name, arguments: args });
 
 test('tools are the action vocabulary narrowed to the moment', () => {
   const t = Object.fromEntries(toolsFor(M).map((x) => [x.name, x.parameters]));
   assert.deepEqual(Object.keys(t).sort(), ['emote', 'endConversation', 'follow', 'gesture', 'goTo', 'interact', 'lookAt', 'say', 'setGoal', 'wait']);
-  assert.deepEqual(t.say.properties.emotion.enum, ['happy', 'relaxed'], 'faces from the persona');
+  assert.deepEqual(t.say.properties.emotion.enum, ['happy', 'love'], 'faces from the persona');
   assert.deepEqual(t.say.properties.gesture.enum, ['cheer', 'nod'], 'gestures from the filled slots');
   assert.deepEqual(t.say.properties.to.enum, ['user', 'cust-1'], 'people perceived, and the person');
   assert.deepEqual(t.goTo.properties.target.enum, ['user', 'cust-1', 'stool-1', 'door']);
@@ -60,7 +60,7 @@ test('good replies: calls parsed and normalised; text alone is a line; say carri
   assert.ok(v.ok, !v.ok ? v.errors.join('; ') : '');
   const e = toInject(v.ok ? v.calls : [], 'mira');
   assert.deepEqual(e.actions, [
-    { do: 'emote', args: { name: 'happy' } },
+    { do: 'showState', args: { state: 'happy' } },
     { do: 'say', args: { text: 'Of course! One latte.', topic: 'chat', to: 'mira' } },
     { do: 'gesture', args: { slot: 'nod' } },
     { do: 'lookAt', args: { target: 'mira' } },

@@ -7,7 +7,7 @@ import { cleanLine, isGoodbye, parseVerdict, normalizeVerdict, salvage, validate
 const M = {
   agent: 'hana-1', user: 'mira', characters: [{ id: 'cust-1', name: 'Sora' }],
   items: [{ id: 'stool-1', name: 'Stool', verbs: ['sit'] }, { id: 'door-1', name: 'Staff door', verbs: ['close', 'open'] }, { id: 'light-switch', name: 'Counter lights', verbs: ['toggle'] }],
-  expressions: ['happy', 'relaxed'], gestures: ['nod', 'cheer'],
+  expressions: ['happy', 'love'], gestures: ['nod', 'cheer'],
   goals: [{ name: 'takeOrder', description: 'take an order' }, { name: 'waitAt', description: 'wait somewhere' }, { name: 'follow', description: 'follow someone' }],
 };
 
@@ -49,5 +49,5 @@ test('the two requests: the line call has no tools; the verdict lists only the m
   const l = lineRequest({ persona: { name: 'Hana' }, moment: 'A latte, please.' });
   assert.deepEqual(l.tools, []); assert.match(l.messages[0].content, /only what you say out loud/);
   const v = verdictRequest({ moment: M, name: 'Hana', userName: 'Mira', heard: 'A latte, please.', line: 'Coming up!' }).messages[0].content;
-  for (const s of ['"happy", "relaxed"', '"nod", "cheer"', '"stool-1"', '"takeOrder"', 'Mira said to Hana: "A latte, please."']) assert.ok(v.includes(s), s);
+  for (const s of ['"happy", "love"', '"nod", "cheer"', '"stool-1"', '"takeOrder"', 'Mira said to Hana: "A latte, please."']) assert.ok(v.includes(s), s);
 });

@@ -9,7 +9,7 @@ import path from 'node:path';
 import { installPortableMath } from '@vrmxg/dmath';
 import { RandomStream } from '@vrmxg/core';
 import { compile, tick } from '@vrmxg/ai';
-import { corePersona, layer, profileFromTraits, clampProfile, deriveProfile, TRAITS } from '@vrmxg/persona';
+import { corePersona, layer, profileFromTraits, clampProfile, deriveProfile, TRAITS, statesOf, stateOf } from '@vrmxg/persona';
 import { scriptedModel } from '@vrmxg/director';
 
 installPortableMath();
@@ -63,4 +63,12 @@ test('a trait weights utility: a talkative character chats, a reserved one gets 
   const neutral = compile(tree), st = {};
   tick(neutral, st, { node: { id: 'x', ctrl: {} }, tree: { find: () => null, services: new Map() }, ai: {}, brain: { memory: {}, recall: () => null }, bb: {}, step: 1, rng: new RandomStream(1, 't') });
   assert.deepEqual(st[0].scores, [0.5, 0.5], 'without a persona service every trait is 0.5');
+});
+
+const CORE = new URL('../../../../../vrmx-core/src/persona/index.js', import.meta.url);
+test('expression names read as states, as vrmx-core reads them (VRMX-A §10.1)', { skip: !fs.existsSync(CORE) && 'needs vrmx-core' }, async () => {
+  const { personaStates } = await import(CORE.href);
+  const old = ['happy', 'angry', 'sad', 'relaxed', 'surprised'];
+  for (const list of [old, [...old].reverse(), [], ['relaxed'], ['surprised', 'happy'], ['love', 'neutral', 'confused'], ['happy', 'nonsense']]) assert.deepEqual(statesOf(list), personaStates({ allowed_expressions: list }).allowed, list.join());
+  for (const rest of ['relaxed', 'neutral', 'surprised', 'sad']) assert.equal(stateOf(rest), personaStates({ rest_expression: rest }).rest);
 });

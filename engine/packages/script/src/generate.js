@@ -168,12 +168,14 @@ export function generate(plan, { numbers, initial, titled, markTf, markNodes, se
       const es = by(id, 'expression').filter((e) => e.name === name).sort((a, b) => a.start - b.start);
       const runs = [];
       for (const e of es) {
-        const last = runs.at(-1), end = Math.max(e.end, e.start + T.rise);
-        if (last && e.start <= last.end + T.fall + T.rise) last.end = Math.max(last.end, end);
-        else runs.push({ beat: e.beat, start: e.start, end });
+        const last = runs.at(-1), end = Math.max(e.end, e.start + T.rise), weight = e.weight ?? T.weight;
+        if (last && e.start <= last.end + T.fall + T.rise) Object.assign(last, { end: Math.max(last.end, end), weight: Math.max(last.weight, weight) });
+        else runs.push({ beat: e.beat, start: e.start, end, weight });
       }
-      const [rest, rise, hold, fall] = faceShapes(T);
-      for (const r of runs) face.items.push({ role: `${r.beat}#x:${name}`, channel: name, keys: [[r.start, ...rest], [r.start + T.rise, ...rise], ...(r.end > r.start + T.rise ? [[r.end, ...hold]] : []), [Math.max(r.end, r.start + T.rise) + T.fall, ...fall]] });
+      for (const r of runs) {
+        const [rest, rise, hold, fall] = faceShapes(r);
+        face.items.push({ role: `${r.beat}#x:${name}`, channel: name, keys: [[r.start, ...rest], [r.start + T.rise, ...rise], ...(r.end > r.start + T.rise ? [[r.end, ...hold]] : []), [Math.max(r.end, r.start + T.rise) + T.fall, ...fall]] });
+      }
     }
 
     const eyes = track(`${id}-eyes`, 'lookAt', { target: id });
@@ -198,7 +200,7 @@ export function generate(plan, { numbers, initial, titled, markTf, markNodes, se
  * What a generated key is after its frame. An expression's four keys: at rest, risen to the weight, held, fallen. A
  * move's two: the first mark's key, and a step key to a later mark. generate() builds its keys from these, and merge()
  * tries them at a key's frame to tell a generated key a person changed in place from a key they added (AB-T-0588).
- * @param {{ weight: number }} T the build's timing
+ * @param {{ weight: number }} T the expression's weight (the build's timing holds a tag's)
  */
 export function faceShapes(T) { return [[0], [T.weight, 'easeOut'], [T.weight], [0, 'easeIn']]; }
 /** @param {any} tf a mark's transform */

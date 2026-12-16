@@ -87,7 +87,7 @@ test('a puppet take: the eyes turn while a look key is held, are thinned, and ar
 test('a director take: her line, face, gesture and look are tracks; a goal is a decisions key and gives her the actor\'s brain', () => {
   const ai = [
     { step: 610, agent: 'hana-1', kind: 'request', bb: { director: { pending: 'hana-1#1' } }, meta: { heard: { from: 'user', text: 'Say hello to Mira.' } } },
-    { step: 630, agent: 'hana-1', kind: 'decision', actions: [{ do: 'think', args: { on: false } }, { do: 'emote', args: { name: 'happy' } }, { do: 'say', args: { text: 'Hello, Mira! Good to see you.', topic: 'chat' } }, { do: 'gesture', args: { slot: 'greet' } }, { do: 'lookAt', args: { target: 'mira' } }], bb: {} },
+    { step: 630, agent: 'hana-1', kind: 'decision', actions: [{ do: 'think', args: { on: false } }, { do: 'showState', args: { state: 'happy' } }, { do: 'say', args: { text: 'Hello, Mira! Good to see you.', topic: 'chat' } }, { do: 'gesture', args: { slot: 'greet' } }, { do: 'lookAt', args: { target: 'mira' } }], bb: {} },
     { step: 800, agent: 'hana-1', kind: 'decision', goal: { name: 'goTo', params: { target: 'mira' } }, actions: [{ do: 'lookAt', args: {} }], bb: {} },
     { step: 2000, agent: 'hana-1', kind: 'decision', actions: [{ do: 'say', args: { text: 'Too late.' } }], bb: {} },
   ];

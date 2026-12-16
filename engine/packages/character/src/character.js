@@ -453,7 +453,8 @@ export class CharacterNode extends Node {
    */
   say({ text, clip } = {}) {
     const voice = this.tree.services.get('voice');
-    if (voice) voice.say(this, { text, clip }); else this.emit('spoke', { text });
+    const feeling = this.ctrl.emote ? null : this.ctrl.feel ?? this.ctrl.mood; // how a line said now sounds (VRMX-A §6.4)
+    if (voice) voice.say(this, { text, clip, ...(feeling ? { style: this.stateShower().lookOf(feeling).voice } : {}) }); else this.emit('spoke', { text });
   }
   /** True while a line is being said. */
   get speaking() { return !!this.tree?.services.get('voice')?.speaking(this.id); }
@@ -769,7 +770,12 @@ export class CharacterNode extends Node {
   }
 
   /** Set an expression weight directly (0..1). */
-  setExpression(name, weight) { this.vrm.expressionManager?.setValue(name, weight); }
+  setExpression(name, weight) {
+    const em = this.vrm.expressionManager, S = this.lib.vrmxaCore?.states;
+    // a state the VRM has no expression for (an older one's `love`) shows the face of VRMX-A §6.4's table
+    if (S?.CUSTOM_STATES.includes(name) && em && !em.getExpression(name)) this.stateShower().addFace(name);
+    em?.setValue(name, weight);
+  }
 
   // ---------------------------------------------------------------- state
 
@@ -805,7 +811,7 @@ export class CharacterNode extends Node {
     });
     this.vrm.springBoneManager?.setState(s.springs);
     if (this.vrm.lookAt && s.lookAt) { this.vrm.lookAt.yaw = s.lookAt[0]; this.vrm.lookAt.pitch = s.lookAt[1]; }
-    for (const [k, v] of Object.entries(s.expressions)) this.vrm.expressionManager?.setValue(k, v);
+    for (const [k, v] of Object.entries(s.expressions)) this.setExpression(k, v);
     if (s.equipped.join('|') !== [...this.equipped].join('|')) {
       // slots for what the snapshot had on, without picking clips (that would draw from the random stream);
       // the graph's own state brings the picks back

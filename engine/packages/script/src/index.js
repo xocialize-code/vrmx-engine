@@ -9,5 +9,5 @@ export { generate, numberShots, defaultCoverage } from './generate.js';
 export { merge, handLengths, BAKE_FIELDS } from './merge.js';
 export { buildSequence, formatErrors, SCRIPT_RECORD_VERSION } from './build.js';
 export { applyScript } from './editor.js';
-export { GESTURES, EXPRESSIONS, PAREN_WORDS, TIMING } from './vocab.js';
+export { GESTURES, EXPRESSIONS, PAREN_WORDS, TIMING, feelingsIn } from './vocab.js';
 export { fnv, canonical, fingerprint } from './hash.js';

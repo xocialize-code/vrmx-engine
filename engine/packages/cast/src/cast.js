@@ -6,7 +6,7 @@
 //   { "hana-1": { "cue": "HANA", "asset": "cast-hana",
 //       "character": { "ref": "characters/hana.vrmxa", "sha256": "…", "vrmxaId": "…", "name": "Hana" },
 //       "voice": { "engine": "kokoro-82m", "preset": "af_heart", "from": "persona", "id": "<voice id>" },
-//       "expressions": ["happy", "relaxed", "surprised", "sad", "neutral"], "rest": "relaxed",
+//       "expressions": ["default", "happy", "sad", "scared"], "rest": "default",
 //       "wardrobe": { "outfit": null, "worn": ["…"] } } }
 // `asset` names a vrmxa asset of the sequence (or the set's own, when the set already uses that file); composing the
 // sequence (@vrmxg/sequence composeSequence) gives the role's node that asset, so the character is swapped and the
@@ -20,6 +20,7 @@
 // (clipFor), never bakePlan's `voice/<line>.wav`.
 import { BAKE_FIELDS } from '@vrmxg/script';
 import { rolesOf, roleOf } from './roles.js';
+import { stateOf } from '@vrmxg/persona';
 import { resolveVoice, allowedExpressions, pickWardrobe, basename } from './card.js';
 
 /**
@@ -85,7 +86,7 @@ export function castRole(doc, roleId, card, o = {}) {
     character: { ref: card.ref, ...(card.sha256 ? { sha256: card.sha256 } : {}), vrmxaId: card.vrmxaId, name: card.name },
     voice: v.voice,
     expressions,
-    ...(card.persona?.rest_expression ? { rest: card.persona.rest_expression } : {}),
+    ...(card.persona?.rest_expression ? { rest: stateOf(card.persona.rest_expression) } : {}),
     wardrobe,
   };
 
@@ -109,7 +110,7 @@ export function castRole(doc, roleId, card, o = {}) {
   }
 
   // allowed expressions: the performance is kept as it is, so a face the persona doesn't allow is only reported
-  if (expressions) for (const name of expressionsUsed(seq, role.id)) if (!expressions.includes(name)) warnings.push(`${role.cue}'s performance wears "${name}", which ${card.name}'s persona doesn't allow (${expressions.join(', ')}); it is kept`);
+  if (expressions) for (const name of expressionsUsed(seq, role.id)) if (!expressions.includes(stateOf(name))) warnings.push(`${role.cue}'s performance wears "${name}", which ${card.name}'s persona doesn't allow (${expressions.join(', ')}); it is kept`);
 
   const roles = { ...(next.roles ?? {}), [role.id]: entry };
   next.roles = Object.fromEntries(Object.keys(roles).sort().map((k) => [k, roles[k]]));
