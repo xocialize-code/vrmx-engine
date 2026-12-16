@@ -3,6 +3,7 @@
 // depends on pixels, and headless runs need no image decoding.
 import { Texture } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { exactPictures } from '@vrmxg/pictures';
 import { VRMLoaderPlugin, MToonMaterialLoaderPlugin, VRMUtils } from '@vrmxg/three-vrm';
 import { VRMAnimationLoaderPlugin } from '@pixiv/three-vrm-animation';
 
@@ -20,7 +21,7 @@ const toBuffer = (bytes) => (bytes instanceof ArrayBuffer ? bytes.slice(0) : byt
  */
 export async function parseVRM(bytes, { stubTextures = false, mtoonMaterial = null } = {}) {
   const loader = new GLTFLoader();
-  if (stubTextures) loader.register((p) => new StubTextures(p));
+  loader.register(stubTextures ? (p) => new StubTextures(p) : exactPictures);
   loader.register((p) => new VRMLoaderPlugin(p, mtoonMaterial ? { mtoonMaterialPlugin: new MToonMaterialLoaderPlugin(p, { materialType: mtoonMaterial }) } : undefined));
   const gltf = await loader.parseAsync(toBuffer(bytes), '');
   const vrm = gltf.userData.vrm;

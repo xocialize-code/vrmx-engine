@@ -1,7 +1,8 @@
 // A character on a plain stage, drawn by the engine's render host on either backend (?renderer=webgpu|webgl), for checks
 // that need to see one: the runner (held.mjs) serves the character and its clips, steps the world and takes the stills.
-// window.stage: { load(ref, { animations }), step(n), aim(shot), still(), tree, closet, character }.
-import { Matrix4, Vector3 } from 'three';
+// window.stage: { load(ref, { animations }), step(n), aim(shot), still(), picture(ref), tree, closet, character }.
+import { DataUtils, HalfFloatType, Matrix4, Mesh, MeshBasicMaterial, NearestFilter, NoToneMapping, OrthographicCamera, PlaneGeometry, RenderTarget, Scene, Vector3, WebGLRenderTarget } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { installPortableMath } from '@vrmxg/dmath';
 import { m0Registry } from '@vrmxg/registry/m0';
 import { SceneTree } from '@vrmxg/core';
@@ -9,6 +10,8 @@ import { installInput } from '@vrmxg/input';
 import { installCharacters } from '@vrmxg/character';
 import { installCameras } from '@vrmxg/camera';
 import { installCloset } from '@vrmxg/closet';
+import { parseGLB } from '@vrmxg/model';
+import { losesColour } from '@vrmxg/pictures';
 import { loadRapier, installPhysics } from '@vrmxg/physics';
 import { RenderHost, backendFromQuery } from '@vrmxg/render';
 import { captureStill, encodePNG, toBase64 } from '@vrmxg/export';
@@ -79,6 +82,33 @@ try {
       const s = await captureStill(host, { width: 960, height: 720 });
       w.stage.last = s;
       return toBase64(await encodePNG(s));
+    },
+    /**
+     * A .glb's one texture as the renderer samples it, pixel for pixel: { opaque, blended (over white), kind }, each
+     * linear RGBA rows from the picture's top. `plain` reads it with three's loader alone.
+     */
+    async picture(ref, { plain = false } = {}) {
+      const file = await bytes(ref), gltf = plain ? await new GLTFLoader().parseAsync(file.buffer, '') : await parseGLB(file);
+      let map = null; gltf.scene.traverse((o) => { map ??= o.material?.map ?? null; });
+      map.magFilter = map.minFilter = NearestFilter; map.needsUpdate = true;
+      const { width, height } = map.image, r = host.renderer, scene = new Scene(), camera = new OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0, 2);
+      const out = { kind: map.image.constructor.name, loses: await losesColour(), width, height };
+      camera.position.z = 1;
+      const was = { tone: r.toneMapping, clear: r.autoClear };
+      r.toneMapping = NoToneMapping; r.autoClear = true;
+      for (const name of ['opaque', 'blended']) {
+        const target = new (r.isWebGPURenderer ? RenderTarget : WebGLRenderTarget)(width, height, { type: HalfFloatType, depthBuffer: false, magFilter: NearestFilter, minFilter: NearestFilter });
+        const white = new Mesh(new PlaneGeometry(), new MeshBasicMaterial()), sheet = new Mesh(new PlaneGeometry(), new MeshBasicMaterial({ map, transparent: name === 'blended' }));
+        white.position.z = -0.5; white.visible = name === 'blended'; scene.clear(); scene.add(white, sheet);
+        r.setRenderTarget(target); r.render(scene, camera);
+        const px = new Uint16Array(width * height * 4), got = r.isWebGPURenderer ? await r.readRenderTargetPixelsAsync(target, 0, 0, width, height) : (r.readRenderTargetPixels(target, 0, 0, width, height, px), px);
+        r.setRenderTarget(null);
+        // glTF's first row lands at the plane's foot; WebGL reads rows from the foot, WebGPU from the top
+        const rows = []; for (let y = 0; y < height; y++) { const at = (r.isWebGPURenderer ? height - 1 - y : y) * width * 4; rows.push(Array.from(got.subarray(at, at + width * 4), (v) => DataUtils.fromHalfFloat(v))); }
+        out[name] = rows; target.dispose();
+      }
+      r.toneMapping = was.tone; r.autoClear = was.clear;
+      return out;
     },
   };
 } catch (e) { w.__errors.push(String(e?.stack ?? e)); document.getElementById('out').textContent = w.__errors.join('\n'); }

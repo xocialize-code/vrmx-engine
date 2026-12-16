@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@vrmxg/core": "0.1.0",
+    "@vrmxg/pictures": "0.1.0",
     "@vrmxg/physics": "0.1.0",
     "@vrmxg/scene": "0.1.0",
     "three": "0.187.0"
