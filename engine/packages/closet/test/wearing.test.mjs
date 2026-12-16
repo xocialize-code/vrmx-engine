@@ -109,13 +109,15 @@ test('legwear stays on under a skirt and a dress; trousers and legwear take each
   assert.deepEqual(await on(ID.dress), set(ID.dress, ID.tights), 'a dress takes off the top, not the tights');
 });
 
-test('two tops are worn together when their layers differ, one top per layer (VRMX-A D49)', { skip: SKIP }, async () => {
+test('two tops are worn together when their layers differ, one top per layer, over a dress too (VRMX-A D49, D50)', { skip: SKIP }, async () => {
   const w = await world(await mira({ closet: [await garment('over'), await garment('over2'), await garment('dress')] }), { latency: 2 });
   const on = async (id) => { w.closet.equip(w.mira, id); return worn(w); };
   assert.deepEqual(await on(ID.over), set(TOP, ID.over), 'a layer 1 top goes over the top');
   assert.deepEqual(await on(ID.over2), set(TOP, ID.over2), 'another of layer 1 takes the first one\'s place only');
   assert.deepEqual(await on(TOP), set(TOP, ID.over2), 'putting on one already worn changes nothing');
-  assert.deepEqual(await on(ID.dress), set(ID.dress), 'a onepiece takes off the tops of every layer');
+  assert.deepEqual(await on(ID.dress), set(ID.dress, ID.over2), 'a onepiece takes off the top of layer 0 only (D50)');
+  assert.deepEqual(await on(ID.over), set(ID.dress, ID.over), 'and a top of a higher layer goes on over it');
+  assert.deepEqual(await on(TOP), set(TOP, ID.over), 'a top of layer 0 takes the dress off');
 });
 
 test('an outfit changes the clothes; what is worn with the hair stays, in its state (VRMX-A D47)', { skip: SKIP }, async () => {
