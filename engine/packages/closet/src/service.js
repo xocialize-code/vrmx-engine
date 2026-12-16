@@ -44,6 +44,7 @@ export class ClosetService {
     /** character id → the character's bundle (its own copy; the closet's operations change it) */ this.bundles = new Map();
     /** character id → [{ id, slot, state, pinned, tags }]: what is worn, as the simulation sees it */ this.worn = new Map();
     /** character id → Map(pinned id → state) drawn into the character's current body */ this.drawn = new Map();
+    /** character id → Map(pinned item id → its vrmxw.json): what the step reads of an item (the hand's grip on it) */ this.manifests = new Map();
     /** character id → the tail of its bundle-operation queue */ this.queues = new Map();
     /** pending swaps: { char, at, ready, prep, worn, drawn, label, error, promise } */ this.jobs = [];
     /** presentation work in flight */ this.background = new Set();
@@ -64,6 +65,9 @@ export class ClosetService {
       this.bundles.set(n.id, bundle);
       const worn = this.wornIn(bundle);
       this.worn.set(n.id, worn);
+      const pins = new Map();
+      for (const e of this.closet.closetOf(bundle).items) if (e.kind === 'pin') pins.set(e.id, (await this.closet.itemOf(bundle, e.id)).manifest);
+      this.manifests.set(n.id, pins);
       this.drawn.set(n.id, new Map(worn.filter((w) => w.pinned).map((w) => [w.id, w.state])));
     }
     return this;
@@ -220,6 +224,7 @@ export class ClosetService {
     for (const j of this.pending(actor.id)) j.worn = change(j.worn);
     actor.setEquippedTags(this.tagsOf(actor, next));
     this.worn.set(actor.id, next);
+    this.hold(actor);
     actor.emit('dressed', { worn: next.map((w) => w.id) });
     this.enqueue(actor.id, async () => {
       const t0 = this.now(); // timing only, outside the simulation (an injected clock: the step clock is the only one here)
@@ -248,6 +253,7 @@ export class ClosetService {
       this.drawn.set(j.char, j.drawn);
       actor.setEquippedTags(this.tagsOf(actor, j.worn));
       this.worn.set(j.char, j.worn);
+      this.hold(actor);
       actor.emit('dressed', { worn: j.worn.map((w) => w.id) });
       this.later(() => this.present(j.char), 'swap');
     }
@@ -315,6 +321,26 @@ export class ClosetService {
     const old = new Set((this.worn.get(actor.id) ?? []).flatMap((w) => w.tags));
     const keep = [...actor.equipped].filter((t) => !old.has(t));
     return [...new Set([...keep, ...worn.flatMap((w) => w.tags)])];
+  }
+
+  /**
+   * Tell the character what it wears on its bones, so its hand closes on what it holds (VRMX-W §8.2): on the step the
+   * list changes, from manifests read before it (a taken one's from its Item), never from the bundle's queue.
+   */
+  hold(actor) {
+    const pins = this.manifests.get(actor.id) ?? new Map();
+    this.manifests.set(actor.id, pins);
+    const out = [];
+    for (const w of this.worn.get(actor.id) ?? []) {
+      if (!w.pinned) continue;
+      if (!pins.has(w.id)) {
+        const bytes = w.from ? this.tree.services.get('items')?.get(w.from)?.wearable : null;
+        if (!bytes) continue;
+        pins.set(w.id, this.wearableManifest(bytes));
+      }
+      out.push({ id: w.id, state: w.state, manifest: pins.get(w.id) });
+    }
+    actor.setWornItems?.(out);
   }
 
   wearableManifest(bytes) {
@@ -447,6 +473,7 @@ export class ClosetService {
       actor.swapVRM({ vrm: await lib.parseBody(r.bytes), clips: actor.clips });
       this.drawn.set(char, new Map(this.wornIn(b).filter((w) => w.pinned).map((w) => [w.id, w.state])));
       this.worn.set(char, worn.map((w) => ({ ...w, tags: [...w.tags] })));
+      this.hold(actor);
     }
   }
 
@@ -465,6 +492,7 @@ export class ClosetService {
       if (this.look(this.worn.get(char) ?? []) !== this.look(worn)) throw new Error(`${char}'s snapshot wears a different look than this tree's body (a redraw happened): restoring across a look change isn't supported in M1`);
       this.worn.set(char, worn.map((w) => ({ ...w, tags: [...w.tags] })));
       const actor = this.tree.find(char);
+      if (actor) this.hold(actor);
       if (actor) this.enqueue(char, () => this.syncBundle(actor), 'restore');
       this.later(() => this.present(char), 'restore');
     }

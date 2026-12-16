@@ -10,6 +10,7 @@ export { CharacterLibrary } from './library.js';
 export { LocomotionGraph } from './graph.js';
 export { CharacterLayers, DEFAULT_LAYERS, BLENDS, layerDefs, readLayers, maskBones, slerpInto, sampleTrack } from './layers.js';
 export { CharacterNode, BoneAttachmentNode } from './character.js';
+export { gripOf, gripsOf } from './grips.js';
 
 /**
  * Give a SceneTree characters: registers the Character and BoneAttachment classes and adds the

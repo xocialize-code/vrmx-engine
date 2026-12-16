@@ -1,0 +1,38 @@
+{
+ "check": "a hand closes on what it holds and opens when it is stowed or taken off (VRMX-W §8.2)",
+ "pass": true,
+ "results": {
+  "webgpu": {
+   "checks": {
+    "open": true,
+    "sword": true,
+    "sword off": true,
+    "staff": true,
+    "staff off": true,
+    "left": true,
+    "left off": true,
+    "fixture": true,
+    "fixture stowed": true
+   },
+   "errors": [],
+   "warnings": [
+    "THREE.TempNode: This module has been deprecated. Extend Node instead."
+   ]
+  },
+  "webgl": {
+   "checks": {
+    "open": true,
+    "sword": true,
+    "sword off": true,
+    "staff": true,
+    "staff off": true,
+    "left": true,
+    "left off": true,
+    "fixture": true,
+    "fixture stowed": true
+   },
+   "errors": [],
+   "warnings": []
+  }
+ }
+}

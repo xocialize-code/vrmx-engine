@@ -50,6 +50,18 @@ multiplies in its rotation from rest (the identity on normalized bones) scaled b
 steps; the slerps go through `dmath`. What plays is in `getState().layers`, only while a layer plays, so characters
 without one hash as before (`acceptance/compare.mjs` 20 of 20, the canonical simulation digests unchanged).
 
+## What a hand holds (VRMX-W §8.2)
+
+A worn item can say how the fingers close on it: `attach.fingers` (and a state's own `fingers`), one turn per VRM finger
+bone, for the normalized bones. `grips.js` poses them after the animation, the layers and IK, before `vrm.update`, so
+the hand closes over every clip: `gripOf(manifest, state)` is one item's grip (a state without `fingers` uses the
+attachment's while it stays on the attachment's bone, and has none on another) and `gripsOf(worn)` the hand's (the item
+later in `worn.items` wins a shared bone). A clip from a set the item itself brought (`from` in `animations.json`)
+moves its own fingers, by the share it has of the pose. The character reads what it wears when it is prepared;
+`setWornItems(worn)` changes it (the closet calls it on the step the change lands). `avatar.vrm` is never posed. What is
+held isn't in the snapshot: it follows from what is worn, and only a character that holds something has `ctrl.grip`, so
+every other character hashes as before. `acceptance/stage/held.mjs` draws it on both backends.
+
 ## Rules it follows
 
 - **One VRM per node, never cloned.** `library.prepare(doc)` before `instantiate`; `prepareNode` before a runtime add.

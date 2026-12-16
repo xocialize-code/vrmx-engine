@@ -442,6 +442,17 @@ runtime, and loaded into a new session each gives the unbroken run's hashes to s
 scene changes).
 
 
+## A character on a stage (`stage/`)
+
+`stage/run.mjs` builds one page with a character on a plain floor, drawn by the render host on each backend in headless
+Chromium under the GPU lock, for checks that need to look at one. `stage/held.mjs` (AB-A-0415): the hand closes on a
+sword, a staff, a rapier in the left hand and the specification's held-grip fixture, and opens when each is stowed or
+taken off; the fingers' turns are compared with the item's on WebGPU and WebGL, and WebGPU's stills are kept.
+
+```bash
+node acceptance/stage/held.mjs   # results/held-fingers.json, results/held-fingers-*.png; needs vrmx-core and vrmx-specification
+```
+
 ## M5 W7: character layers (`m5/layers*`, AB-T-0609)
 
 Masked, layered blending over a character's animation (`engine/packages/character/LAYERS.md`, AB-D-0289), ahead of the

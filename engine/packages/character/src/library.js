@@ -73,7 +73,7 @@ export class CharacterLibrary {
       if (!this.clipCache.has(c.sha256)) this.clipCache.set(c.sha256, await parseVRMA(bytes));
       clips.set(c.sha256, { anim: this.clipCache.get(c.sha256), meta: c });
     }
-    this.prepared.set(id, { vrm, ref, animations: doc, clips, tags: new Set(src.tags) });
+    this.prepared.set(id, { vrm, ref, animations: doc, clips, tags: new Set(src.tags), worn: src.worn ?? [] });
     this.characters.set(id, { ref, vrmxaId: src.vrmxaId ?? null, persona: src.persona ?? null });
     return this.prepared.get(id);
   }
@@ -95,6 +95,18 @@ export class CharacterLibrary {
     return resolveSlotsFallback(doc, tags);
   }
 
+  /** The pinned items a bundle's closet says are worn, in order, with their manifests (how the hand holds them: grips.js). */
+  wornPins(bundle) {
+    const c = bundle.docs?.closet, out = [];
+    for (const id of c?.worn?.items ?? []) {
+      const e = (c.items ?? []).find((x) => x.id === id);
+      const bytes = e?.kind === 'pin' ? bundle.entries.get(e.file) : null;
+      const m = bytes && this.vrmxaCore.readZip(bytes).find((x) => x.name === 'vrmxw.json');
+      if (m) out.push({ id, state: c.worn.states?.[id] ?? null, manifest: decode(m.data) });
+    }
+    return out;
+  }
+
   async source(ref) {
     if (this.sources.has(ref)) return this.sources.get(ref);
     const bytes = await this.resolve(ref);
@@ -110,7 +122,7 @@ export class CharacterLibrary {
       // VRMXA §8.3: sets follow every worn item's tags plus its state's (vrmxa-core's equippedState).
       const tags = this.vrmxaCore.equippedState ? (await this.vrmxaCore.equippedState(bundle)).tags : [];
       // the character's id (VRMXA §4.1: what app data, its persona and memory, is keyed by) and its core persona (§10.1)
-      src = { vrmBytes: bundle.entries.get('avatar.vrm'), animations: { doc, clips }, tags, vrmxaId: bundle.manifest.id ?? null, persona: bundle.database ?? null };
+      src = { vrmBytes: bundle.entries.get('avatar.vrm'), animations: { doc, clips }, tags, worn: this.wornPins(bundle), vrmxaId: bundle.manifest.id ?? null, persona: bundle.database ?? null };
     } else {
       src = { vrmBytes: bytes, animations: { doc: { format: 'vrmxa-animations', version: 1, clips: [], sets: [] }, clips: new Map() }, tags: [], vrmxaId: null, persona: null };
     }
