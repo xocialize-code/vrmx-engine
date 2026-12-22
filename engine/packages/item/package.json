@@ -18,7 +18,7 @@
     "@vrmxg/core": "0.1.0",
     "@vrmxg/model": "0.1.0",
     "@vrmxg/physics": "0.1.0",
-    "three": "0.187.0"
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@vrmxg/character": "0.1.0",

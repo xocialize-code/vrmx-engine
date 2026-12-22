@@ -25,7 +25,7 @@ VRMXG is a three.js game engine built around our VRMX formats: VRMXA characters,
 VRMXI game items. Its feature set is modelled on Godot 4. It delivers the interactive world (scene, physics,
 characters, cameras, input, audio, NPC AI, capture) and lives **outside** the apps that use it: a new editor app, a
 game UI app, an anime creator app, and later the avatar studio and the companion app.
-- **Stack:** three r187, `@pixiv/three-vrm` 3.7.0 (WebGPU's MToon and VRMA clips; characters load through the vendored 3.5.5), Vue 3, a thin sandboxed WKWebView wrapper in Swift.
+- **Stack:** three r188, `@pixiv/three-vrm` 3.7.0 (WebGPU's MToon and VRMA clips; characters load through the vendored 3.5.5), Vue 3, a thin sandboxed WKWebView wrapper in Swift.
 - **Constraint:** the wrapper's custom URL scheme gives no `SharedArrayBuffer` (AB-L-0346), so WASM runs
   single-threaded.
 - **Determinism is a product requirement:** shots must replay and export bit-identically in WKWebView, Chromium and

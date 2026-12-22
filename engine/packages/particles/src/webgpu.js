@@ -5,7 +5,7 @@
 // Why. three.quarks' WebGPU materials ("webgl-compatible" colours, its default) treat a particle's colour as a display
 // (sRGB) value, as its WebGL batch does: drawn straight to an sRGB output they decode it to linear, and drawn into a linear
 // target (a post stack's scene pass) they don't. quarks makes that choice while compiling (decodeDisplayColor reads
-// `builder.renderer.outputColorSpace`), but r187 keeps a compiled material under a key without the output colour space
+// `builder.renderer.outputColorSpace`), but three (r187 and r188) keeps a compiled material under a key without the output colour space
 // (RenderObject.initialCacheKey), and remembers customProgramCacheKey per material version. So the first draw to compile
 // a batch decides its colour for every later draw on that renderer. An export draws frame 0 without its look (the look
 // track applies from the first step), so every later frame drew the steam decoded inside the TSL scene pass; a scrub, or
@@ -13,12 +13,27 @@
 // tone mapping and bloom, depending on what the renderer drew before (the editor's Check Against Scrub, 24 of 26).
 //
 // The fix. Materials are built with quarks' "display" colours (no decode in the shader), and the colour is wrapped in a
-// decode chosen per render by a uniform: 1 while the renderer's output colour space is sRGB, 0 while it is linear (r187's
+// decode chosen per render by a uniform: 1 while the renderer's output colour space is sRGB, 0 while it is linear (three's
 // RenderPipeline renders its passes with outputColorSpace set to the linear working space). One shader serves both, so a
 // frame draws the same whatever was drawn before it, and each context still gets quarks' intended colour.
 import { BatchedRenderer as QuarksBatchedRenderer } from 'three.quarks/webgpu';
 import { uniform, float, vec4, max, sRGBTransferEOTF } from 'three/tsl';
 import { LinearSRGBColorSpace } from 'three';
+import { TextureNode } from 'three/webgpu';
+
+// three.quarks 0.18.0 on r188 (AB-T-0751). quarks samples its atlas at UVs it has already placed, so it turns the texture
+// matrix off by assigning `node.updateMatrix = false`. r188 made TextureNode.updateMatrix read-only (a getter: true for
+// the default UV), so the assignment throws and no particle material compiles. Until quarks stops assigning it, the
+// property takes a value again: a node that was given one keeps it, every other node reads three's own answer.
+const updateMatrix = Object.getOwnPropertyDescriptor(TextureNode.prototype, 'updateMatrix');
+if (updateMatrix?.get && !updateMatrix.set) {
+  const assigned = new WeakMap();
+  Object.defineProperty(TextureNode.prototype, 'updateMatrix', {
+    configurable: true,
+    get() { return assigned.has(this) ? assigned.get(this) : updateMatrix.get.call(this); },
+    set(v) { assigned.set(this, v); },
+  });
+}
 
 /** 1 while the renderer drawing outputs sRGB (decode the display colour to linear), 0 into a linear target. */
 export const displayDecode = uniform(1).onRenderUpdate(({ renderer }) => (renderer.outputColorSpace === LinearSRGBColorSpace ? 0 : 1));

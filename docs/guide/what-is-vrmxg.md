@@ -61,7 +61,7 @@ Guides for the creator and the editor are not written yet: both apps are still c
 
 | Part | What |
 |---|---|
-| Rendering | three.js r187. WebGPU where the page has it, WebGL as a tested fallback |
+| Rendering | three.js r188. WebGPU where the page has it, WebGL as a tested fallback |
 | Characters | `@pixiv/three-vrm` 3.5.5, vendored, with MToon materials on both renderers |
 | Physics | Rapier's deterministic build, behind the engine's adapter |
 | Navigation, particles | navcat and three.quarks, each behind a deterministic adapter |

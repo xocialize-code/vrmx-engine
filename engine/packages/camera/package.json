@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@vrmxg/core": "0.1.0",
-    "three": "0.187.0",
+    "three": "0.188.0",
     "three-mesh-bvh": "0.9.18"
   },
   "vrmxg": { "determinism": "simulation" }

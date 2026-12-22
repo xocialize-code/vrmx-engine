@@ -7,6 +7,8 @@
 // particle's display colour per draw (a frame no longer depends on which draw first compiled the batch).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { installPortableMath } from '@vrmxg/dmath';
 import { m0Registry } from '@vrmxg/registry/m0';
 import { SceneTree } from '@vrmxg/core';
@@ -16,6 +18,7 @@ import { BatchedRenderer as WebGLBatchedRenderer } from 'three.quarks';
 import { BatchedRenderer as WebGPUBatchedRenderer } from 'three.quarks/webgpu';
 import { BatchedRenderer as DecodeAtDrawRenderer, displayDecode } from '@vrmxg/particles/webgpu';
 import * as W from 'three/webgpu';
+import { texture, uv } from 'three/tsl';
 
 installPortableMath();
 
@@ -161,7 +164,7 @@ test('a particles service installed after a host attached the tree still draws w
 
 // ---------------------------------------------------------------- AB-T-0590: colours decoded per draw on WebGPU
 
-/** A WebGPU batch's fragment shader as r187's WGSL builder writes it for a renderer whose output is in `colorSpace`. */
+/** A WebGPU batch's fragment shader as three's WGSL builder writes it for a renderer whose output is in `colorSpace`. */
 function fragmentWGSL(batch, colorSpace) {
   const library = new W.BasicNodeLibrary();
   const renderer = {
@@ -184,8 +187,8 @@ const steamBatch = (R) => {
 };
 
 test('WebGPU: a batch compiles to one shader whatever the output colour space, so the first draw to compile it decides nothing', () => {
-  // the cause (three.quarks 0.18 on r187): quarks' own materials decode the colour only when compiled for an sRGB output,
-  // and r187 keeps the first compile for every later draw (its cache key has no colour space)
+  // the cause (three.quarks 0.18 on r188, as on r187): quarks' own materials decode the colour only when compiled for an sRGB output,
+  // and three keeps the first compile for every later draw (its cache key has no colour space)
   const raw = steamBatch(WebGPUBatchedRenderer).batch;
   assert.notEqual(fragmentWGSL(raw, W.SRGBColorSpace), fragmentWGSL(raw, W.LinearSRGBColorSpace), 'three.quarks\' own WebGPU materials compile differently per output colour space (if this fails, quarks changed: revisit @vrmxg/particles/webgpu)');
   const { batch, particles } = steamBatch(DecodeAtDrawRenderer);
@@ -194,6 +197,17 @@ test('WebGPU: a batch compiles to one shader whatever the output colour space, s
   assert.equal(fragmentWGSL(batch, W.LinearSRGBColorSpace), srgb, 'the same shader for an sRGB output and a linear target');
   assert.match(srgb, /vrmxgParticleColour/, 'the colour wrapped in the draw-time decode');
   assert.equal((srgb.match(/textureSample\(/g) ?? []).length, 1, 'one sample of the atlas, no branch');
+});
+
+test('WebGPU: quarks can still turn a texture node\'s matrix off on r188, and no other node changes (AB-T-0751)', () => {
+  const quarks = fs.readFileSync(fileURLToPath(import.meta.resolve('three.quarks/webgpu')), 'utf8');
+  assert.match(quarks, /this\.node\.updateMatrix = false;/, 'three.quarks no longer assigns updateMatrix: drop the accessor in @vrmxg/particles/webgpu');
+  const node = texture(new W.Texture());
+  assert.equal(node.updateMatrix, true, 'three\'s own answer: the matrix applies to the default UV');
+  assert.equal(texture(new W.Texture(), uv()).updateMatrix, false, 'and not to a UV of one\'s own');
+  node.updateMatrix = false;
+  assert.equal(node.updateMatrix, false);
+  assert.equal(texture(new W.Texture()).updateMatrix, true, 'per node');
 });
 
 test('WebGPU: the decode follows the renderer drawing (1 for an sRGB output, 0 inside a linear pass), and survives rebuilt materials and batches', () => {

@@ -41,7 +41,7 @@ test('the table lists every file of the output with its hash and licence, and is
     for (const f of b.table.files) assert.equal(f.sha256, sha256(new Uint8Array(b.read(f.path))), f.path);
     checkRuntime(b.table);
     const of = (p) => b.table.files.find((f) => f.path === p).licence;
-    assert.match(of('assets/app.js'), /^Ours; includes @vrmxg\/dmath 0\.1\.0 \(.*fdlibm.*\), three 0\.187\.0 \(MIT\): see THIRD-PARTY-LICENCES\.txt$/);
+    assert.match(of('assets/app.js'), /^Ours; includes @vrmxg\/dmath 0\.1\.0 \(.*fdlibm.*\), three 0\.188\.0 \(MIT\): see THIRD-PARTY-LICENCES\.txt$/);
     assert.equal(of('assets/own.js'), 'Ours', 'a chunk of our own code alone');
     assert.equal(of('assets/data.wasm'), 'Someone else (MIT)', 'a rule for a file no chunk names');
     assert.equal(of('index.html'), 'Ours');
@@ -51,7 +51,7 @@ test('the table lists every file of the output with its hash and licence, and is
 test('the notices hold each package\'s licence text and the notices our own modules carry', () => {
   const b = build(bundle, files);
   try {
-    assert.match(b.notices, /three 0\.187\.0 \(MIT\)/);
+    assert.match(b.notices, /three 0\.188\.0 \(MIT\)/);
     assert.match(b.notices, /Copyright © 2010-\d{4} three\.js authors/);
     assert.match(b.notices, /@vrmxg\/dmath\/src\/index\.js/);
     assert.match(b.notices, /Copyright \(C\) 1993 by Sun Microsystems, Inc\. All rights reserved\./, 'fdlibm\'s notice ships with the port');

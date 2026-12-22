@@ -8,12 +8,12 @@
 //                                    mapping ► vignette ► grain ► anime ► chromatic aberration ► (SMAA without MSAA) ► sRGB
 //
 // What three's node set gives for each effect and what is custom is MAPPING below (and the README).
-// Two r187 gotchas shape the build (spike-webgpu-render/README.md "Gotchas"):
-//   4. A newly built dof() draws one flat colour on its first frame: it sizes its targets from its input texture, which
-//      is still 1×1 until the pass under it first runs (mrdoob/three.js#35620). So every pass and texture is sized to the
+// Two gotchas of three r187, both fixed in r188, shape the build (spike-webgpu-render/README.md "Gotchas"):
+//   4. A newly built dof() drew one flat colour on its first frame: it sizes its targets from its input texture, which
+//      was still 1×1 until the pass under it first runs (mrdoob/three.js#35620). So every pass and texture is sized to the
 //      drawing buffer when the pipeline is built, and pipelines are cached per structure. (The DOF here is a port of
 //      pmndrs' rather than three's dof(), for the look: its own targets are sized the same way.)
-//   5. A material's `mrtNode` breaks every pass without an MRT (WGSL "struct OutputType {}"), so the character mask is a
+//   5. A material's `mrtNode` broke every pass without an MRT (WGSL "struct OutputType {}"), so the character mask is a
 //      ½-resolution layer pass with an override material (PassNode.setLayers + overrideMaterial), as PostStack does on WebGL.
 //
 // The effects' formulas and the DOF are ported from pmndrs postprocessing 6.39.6 into TSL: this is an altered
@@ -58,15 +58,15 @@ const PI = 3.141592653589793, TAU = 6.28318;
 /** pmndrs' bloom: an 8-level mipmap blur (MipmapBlurPass). */
 export const BLOOM_LEVELS = 8;
 
-/** Each effect → what it is under TSL in r187 (the README's table). */
+/** Each effect → what it is under TSL (the README's table). */
 export const MAPPING = {
-  edges: { tsl: 'custom', with: 'depth from the scene pass, normals from a full-res pass with an override material (pmndrs NormalPass), the character mask from a ½-res pass of layer 2 (PassNode.setLayers + overrideMaterial)', note: 'three has sobel() (luminance) and outline() (a selection outline); neither is depth + normal set edges with a mask. Not material.mrtNode: r187 #35373 (gotcha 5)' },
-  dof: { tsl: 'custom', with: 'pmndrs\' DepthOfFieldEffect: CoC from the distance to the camera, the near CoC Kawase-blurred at ½ res, the far field masked by its CoC, 64-tap average + 16-tap max per field (Vogel kernel), composited by CoC × bokeh scale', note: 'three\'s dof() is a port of the same bokeh but blurs the far field unmasked (in-focus edges bleed into the blur) and blends by min(CoC, ½) × 2; its first frame is flat when built (gotcha 4, #35620)' },
+  edges: { tsl: 'custom', with: 'depth from the scene pass, normals from a full-res pass with an override material (pmndrs NormalPass), the character mask from a ½-res pass of layer 2 (PassNode.setLayers + overrideMaterial)', note: 'three has sobel() (luminance) and outline() (a selection outline); neither is depth + normal set edges with a mask. Not material.mrtNode: broken until r188, #35373 (gotcha 5)' },
+  dof: { tsl: 'custom', with: 'pmndrs\' DepthOfFieldEffect: CoC from the distance to the camera, the near CoC Kawase-blurred at ½ res, the far field masked by its CoC, 64-tap average + 16-tap max per field (Vogel kernel), composited by CoC × bokeh scale', note: 'three\'s dof() is a port of the same bokeh but blurs the far field unmasked (in-focus edges bleed into the blur) and blends by min(CoC, ½) × 2; until r188 its first frame was flat when built (gotcha 4, #35620)' },
   bloom: { tsl: 'custom', with: 'pmndrs\' luminance threshold and its 8-level mipmap blur (13-tap downsample, 9-tap tent upsample, radius), SCREEN-blended', note: 'three\'s bloom() is a different blur (UnrealBloom\'s); the port keeps the WebGL look' },
   grade: { tsl: 'custom', note: 'pmndrs HueSaturationEffect (hue matrix, saturation on the average, min 1) and BrightnessContrastEffect (in sRGB, as pmndrs converts for it); three\'s hue()/saturation() use other formulas' },
   lut: { tsl: 'lut3D()', with: 'three/addons LUTCubeLoader → a HalfFloat 3D texture; looked up in sRGB as pmndrs\' LUT3DEffect does', note: 'same .cube files; intensity mixes in sRGB, as PostStack now does (NORMAL blend below 1)' },
   toneMapping: { tsl: 'toneMapping()', note: 'mid-chain as in pmndrs; the pipeline\'s own output transform does only sRGB (renderer.toneMapping = NoToneMapping)' },
-  vignette: { tsl: 'custom', note: 'no vignette node in r187; pmndrs\' default technique' },
+  vignette: { tsl: 'custom', note: 'no vignette node in three; pmndrs\' default technique' },
   grain: { tsl: 'custom', note: 'film() takes the renderer\'s global time; this is pmndrs\' NoiseEffect (three\'s rand, premultiplied, SCREEN) on the frame\'s presentation time' },
   anime: { tsl: 'custom', note: 'speed lines, focus lines, impact frame: a port of AnimeEffect' },
   chromaticAberration: { tsl: 'custom', note: 'three\'s chromaticAberration() is a stepped radial scale with no px unit; this is pmndrs\' (radial modulation, offset 0.3) in px at 1080p' },
@@ -77,7 +77,7 @@ export const MAPPING = {
  * A pass that draws without the scene's background, environment and fog, over a clear colour of its own: the character
  * mask (white characters on black) and the normals (pmndrs' NormalPass ignores the background and clears to 0x7777ff).
  */
-const PassNodeBase = /** @type {any} */ (PassNode); // three's types for PassNode's members are incomplete in r187
+const PassNodeBase = /** @type {any} */ (PassNode); // three's types for PassNode's members are incomplete
 class ClearPassNode extends PassNodeBase {
   constructor(scene, camera, options, clear) { super(PassNode.COLOR, scene, camera, options); this.clear = new Color(clear); }
   updateBefore(frame) {
@@ -277,7 +277,7 @@ export class TSLPostStack {
     const lutSpec = this.spec.find((e) => e.effect === 'lut'), lut = lutSpec && this.luts.get(lutSpec.file);
     if (lut) { toSRGB(); c = lut3D(c, texture3D(lut.texture3D), lut.size, u.lutIntensity); merged.push('lut3D(sRGB)'); }
     toLinear();
-    c = toneMapping(TONE[this.toneMapping] ?? NeutralToneMapping, u.exposure, c); merged.push('toneMapping()'); // a vec4 in, a vec4 out (r187 always returns vec4: gotcha 7)
+    c = toneMapping(TONE[this.toneMapping] ?? NeutralToneMapping, u.exposure, c); merged.push('toneMapping()'); // a vec4 in, a vec4 out (three always returns vec4: gotcha 7)
     if (has('vignette')) {
       const d = length(uv().sub(0.5)).mul(u.vigDark.add(u.vigOffset));
       c = vec4(c.rgb.mul(smoothstep(0.8, u.vigOffset.mul(0.799), d)), c.a); merged.push('vignette');

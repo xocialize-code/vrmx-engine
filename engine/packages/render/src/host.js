@@ -497,7 +497,8 @@ export class RenderHost {
   /**
    * WebGPU (AB-T-0554 gotcha 1): advance three's node frame. A RenderPipeline's passes and the shadow maps update once
    * per `nodeFrame.frameId`, and only the renderer's own requestAnimationFrame loop advances it, so an offline loop that
-   * never yields (an export) would draw every frame over the first one's pass textures. r187 has no public call for it.
+   * never yields (an export) would draw every frame over the first one's pass textures. r188 has a public call, updateFrame() (mrdoob/three.js#35621), which also
+   * resets renderer.info and resolves timestamps; r187 had none.
    * A no-op on WebGL; throws if a three upgrade moved the private field (so the workaround can't silently stop working).
    */
   advanceNodeFrame() {

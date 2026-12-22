@@ -17,7 +17,7 @@
     "@vrmxg/core": "0.1.0",
     "@vrmxg/particles": "0.1.0",
     "@vrmxg/post": "0.1.0",
-    "three": "0.187.0",
+    "three": "0.188.0",
     "three.quarks": "0.18.0"
   },
   "devDependencies": {

@@ -20,6 +20,11 @@
   "engines": {
     "node": ">=26"
   },
+  "overrides": {
+    "postprocessing": {
+      "three": "0.188.0"
+    }
+  },
   "devDependencies": {
     "@cfworker/json-schema": "4.1.1",
     "@types/node": "26.6.6",

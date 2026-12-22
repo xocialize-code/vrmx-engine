@@ -1,7 +1,7 @@
 // M4 W0 (AB-T-0572) in Node: the backend choice, the query switch, and one test per WebGPU gotcha W0 covers
 // (AB-T-0554's gotcha 1, the node frame per offline frame, and gotcha 6, the warm-up renderer), plus the room
 // environment's PMREM, the drawing-buffer size and three-vrm's MToonNodeMaterial. Node has no WebGPU, so the renderer is a
-// stand-in for three/webgpu's that keeps the parts the host touches; the canary tests read three r187 itself, so a
+// stand-in for three/webgpu's that keeps the parts the host touches; the canary tests read three r188 itself, so a
 // three upgrade that moves what the workarounds lean on fails here. Real WebGPU: the playground (apps/playground,
 // ?renderer=webgpu) in Chromium and WKWebView.
 import { test } from 'node:test';
@@ -168,7 +168,7 @@ test('AB-A-0335: warmUp compiles through a camera with every layer on, then draw
   calls.length = 0;
   await host.warmUp(undefined, { draw: false });
   assert.deepEqual(calls.map((c) => [c.kind, c.object === host.scene, c.targetScene]), [['compile', true, null]]);
-  assert.equal(calls[0].lens, compile.lens, 'one compile camera per host (r187 keys render objects by camera)');
+  assert.equal(calls[0].lens, compile.lens, 'one compile camera per host (three keys render objects by camera)');
   const standIn = new RenderHost({ renderer: { setPixelRatio() {}, shadowMap: {}, render() {}, dispose() {} } });
   assert.deepEqual(await standIn.warmUp(), { ms: 0, skipped: true });
   host.lost = { api: 'WebGPU', reason: null, message: 'gone' };
@@ -359,15 +359,18 @@ test('gotcha 1 on WebGL is a no-op, and a WebGPURenderer without the private nod
   assert.throws(() => host.advanceNodeFrame(), /nodeFrame\.update is gone/);
 });
 
-test('canary: three r187 still advances nodeFrame only in its own rAF loop, through the private renderer._nodes', async () => {
+test('canary: three r188 still advances nodeFrame by itself only in its own rAF loop, and the host can through renderer._nodes', async () => {
   const require = createRequire(import.meta.url);
   const threeDir = require.resolve('three').replace(/build\/three\.cjs$/, '');
   const pkg = JSON.parse(fs.readFileSync(`${threeDir}package.json`, 'utf8'));
-  assert.equal(pkg.version, '0.187.0', 'three moved: recheck AB-T-0554 gotchas 1 and 6 (and every gotcha test) before bumping');
+  assert.equal(pkg.version, '0.188.0', 'three moved: recheck AB-T-0554 gotchas 1 and 6 (and every gotcha test) before bumping');
   const src = (p) => fs.readFileSync(`${threeDir}${p}`, 'utf8');
   const renderer = src('src/renderers/common/Renderer.js'), animation = src('src/renderers/common/Animation.js');
   assert.match(renderer, /this\._nodes = new NodeManager\(/, 'the host reaches renderer._nodes.nodeFrame');
-  assert.match(animation, /requestAnimationFrame\( update \)[\s\S]*this\.nodes\.nodeFrame\.update\(\)/, 'only the rAF loop advances nodeFrame');
+  assert.match(animation, /requestAnimationFrame\( update \)[\s\S]*frameAutoUpdate === true \) \{\s*this\.updateFrame\(\)/, 'by itself, only the rAF loop advances nodeFrame');
+  // r188's public call for an offline frame (mrdoob/three.js#35621): advanceNodeFrame can move to it. It also resets
+  // renderer.info and resolves timestamps, which the host's own call doesn't
+  assert.match(renderer, /\n\tupdateFrame\( deltaTime \) \{/);
   const { NodeFrame } = await import('three/webgpu');
   const nf = new NodeFrame(); const id = nf.frameId; nf.update();
   assert.equal(nf.frameId, id + 1);
@@ -464,7 +467,7 @@ test('MToonNodeMaterial: a shadowed MToon fragment keeps the full light and take
   const { float, vec3, uniform } = await import('three/tsl');
   const base = uniform(vec3(1, 0.9, 0.8)), shadowNode = float(0.25), shadowed = base.mul(shadowNode);
   const calls = [];
-  // a light whose colour three (r187) has multiplied by the receiving object's shadow; setupDirect adds its attenuation
+  // a light whose colour three has multiplied by the receiving object's shadow; setupDirect adds its attenuation
   const lightNode = { shadowNode, baseColorNode: base, colorNode: shadowed, setupDirect() { const c = this.colorNode.mul(0.5); calls.push({ colorNode: this.colorNode, lightColor: c }); return { lightColor: c }; } };
   const r = await directWith(lightNode, shadowed.mul(0.5));
   assert.equal(calls.length, 1);

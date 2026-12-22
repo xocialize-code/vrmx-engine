@@ -62,7 +62,7 @@ const lib = installCharacters(tree, { ...opts, mtoonMaterial: host.mtoonMaterial
 | The constructor | Still takes a renderer. A `WebGPURenderer` must come initialised, on its WebGPU backend, with `webgpu` (three/webgpu, for the PMREM) and `mtoonMaterial`; anything less throws rather than half-work |
 | Room environment | `roomEnvironment()` makes the PMREM with three/webgpu's `PMREMGenerator` on WebGPU (it used to return null without WebGL) |
 | Drawing-buffer size | `drawingBufferSize()`: WebGL reads its context as before; WebGPU has none, so `getDrawingBufferSize()`. The post stack and the lens are sized from it |
-| Node frame (gotcha 1) | `frameAt` calls `advanceNodeFrame()` before it draws: r187 updates a RenderPipeline's passes and the shadow maps once per `nodeFrame.frameId`, and only the renderer's own rAF loop advances it, so an export that never yields would draw every frame over the first one's passes. It's the private `renderer._nodes.nodeFrame`; the host throws if a three upgrade moves it |
+| Node frame (gotcha 1) | `frameAt` calls `advanceNodeFrame()` before it draws: three updates a RenderPipeline's passes and the shadow maps once per `nodeFrame.frameId`, and only the renderer's own rAF loop advances it, so an export that never yields would draw every frame over the first one's passes. It's the private `renderer._nodes.nodeFrame`; the host throws if a three upgrade moves it. r188 has a public call, `renderer.updateFrame()` with `frameAutoUpdate = false` (mrdoob/three.js#35621), which the host could move to |
 | Particles (M4 W2) | `host.particleRenderer`: the three.quarks `BatchedRenderer` class for this renderer, three.quarks' own on WebGL, @vrmxg/particles/webgpu's (over `three.quarks/webgpu`'s) on WebGPU and on `webgl-fallback`. `attach(tree)` hands the host to every service with an `attachHost(host)`: the particles service takes its batch renderer from it. The tree keeps the host as `tree.renderHost` (cleared on detach), for a service installed later. A stand-in draws none (null). **Loaded on demand** (AB-A-0335): `particleRenderer` is `undefined` until `host.loadParticleRenderer(particleRenderers)` loads it, with @vrmxg/particles' `particleRenderers` (the host never imports three.quarks, so an app without particles neither loads nor ships it). The particles service does that on attach and holds the tree's steps until the batch is in (core's `holds` / `settle`); `frameAt`, `captureStill` and `RenderHost.replace` wait for it (`host.ready()`), so no offline frame is drawn with emitters and no batch. An app whose worlds have particles (everything built through the playground's `buildWorld`: the playground, the editor and creator, the game app) awaits `loadParticleRenderer` when it makes a host, before any world attaches, so attaching never holds a step and the first frame has its batch. `RenderHost.replace` carries a loaded class to a host of the same kind; `exportTake` and `exportTurntable` wait for `ready()` too |
 | Warm-up renderer (gotcha 6) | `warmUpWebGPU()`: one throwaway `WebGPURenderer`, initialised with a room PMREM, created once per page before any other. The page's first `WebGPURenderer` compiles some materials differently, so its frames differ from later renderers' by ±1 in a few pixels. It's kept, not disposed, as the spike measured it |
 | MToon on WebGPU | `@pixiv/three-vrm/nodes`' `MToonNodeMaterial`, unpatched since three-vrm 3.7.0. Until then the engine patched 3.5.5 on install (AB-D-0274): the r187 import, four fidelity fixes and the light's shadow in the toon shading (AB-T-0586). 3.7.0 carries all of them (pixiv/three-vrm#1904 to #1907, #1912), and `test/webgpu.test.mjs` fails if a release loses one |
@@ -104,12 +104,12 @@ first WebGPU frame through the post stack goes from 13.0 s to 137 ms (10.0 s of 
 
 ### Tone mapping and `toneMapped: false` on WebGPU
 
-r187's `WebGPURenderer` draws a frame with tone mapping (or an sRGB output) into its framebuffer target and tone-maps the
+r188's `WebGPURenderer` (as r187's) draws a frame with tone mapping (or an sRGB output) into its framebuffer target and tone-maps the
 whole target on its way to the canvas (`Renderer.needsFrameBufferTarget`), so a material's `toneMapped: false` does
 nothing there: anything drawn into the canvas after the frame, or in it, is tone-mapped with it. The host's debug draw
 lives in `host.scene` and is tone-mapped on WebGPU (its colours read a little darker than on WebGL; they are diagnostics).
 The editor's viewport aids are drawn through its composite pass on WebGPU (`apps/editor/src/viewport/composite.js`), so they
-keep their colours (`acceptance/m6/aids-tonemap.mjs`). r187's WebGPURenderer also doesn't draw `LineLoop` (use a closed
+keep their colours (`acceptance/m6/aids-tonemap.mjs`). It also doesn't draw `LineLoop` (use a closed
 `Line`) and ignores `material.clippingPlanes` (use a `ClippingGroup` or a `maskNode`): lint refuses both in engine and app
 sources.
 
@@ -120,7 +120,7 @@ WebGL-only for now.
 **Tests** (`test/webgpu.test.mjs`, Node, a stand-in three/webgpu): the query switch and backend choice; gotcha 6, the
 warm-up comes first and once, before the view's and every later renderer, and WebGL never touches WebGPU; gotcha 1,
 `frameAt` advances the node frame once per offline frame and live frames leave it to three's loop; a canary that reads
-three r187 itself (the version, `renderer._nodes`, the rAF-only advance) so a three bump fails here first; the PMREM;
+three r188 itself (the version, `renderer._nodes`, the rAF-only advance) so a three bump fails here first; the PMREM;
 the drawing-buffer size on both backends; three-vrm's MToonNodeMaterial loads and carries the five fixes the engine used to patch in, its shadows with a
 shadowed light, a non-receiving object and a custom shadow pass; and (W1) `create` with post options on both backends and `setPost`.
 
