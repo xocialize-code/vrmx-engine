@@ -70,14 +70,25 @@ export class GPUReadback {
   }
 
   /**
+   * Run `fn` with this target as the renderer's output, then put back both the output and the render target. three's
+   * render() leaves an output target set as the render target too (Renderer._renderScene, r187 and r188), so every later
+   * draw meant for the canvas would go into this target and the view would stop updating (AB-T-0751).
+   */
+  async _asOutput(fn) {
+    const r = this.renderer, output = r.getOutputRenderTarget?.() ?? null;
+    const target = r.getRenderTarget?.() ?? null, face = r.getActiveCubeFace?.() ?? 0, level = r.getActiveMipmapLevel?.() ?? 0;
+    r.setOutputRenderTarget(this.target);
+    try { return await fn(); } finally { r.setOutputRenderTarget(output); r.setRenderTarget?.(target, face, level); }
+  }
+
+  /**
    * Check that the target receives output draws: an empty scene with a white background drawn through the output path,
    * its middle pixel read back. Throws if it stayed empty. draw() does this once per new or resized target.
    */
   async verify() {
-    const r = this.renderer, prev = r.getOutputRenderTarget?.() ?? null;
+    const r = this.renderer;
     const scene = (this._probe ??= Object.assign(new Scene(), { name: 'readback-probe', background: new Color(1, 1, 1) }));
-    r.setOutputRenderTarget(this.target);
-    try { r.render(scene, (this._probeCamera ??= new PerspectiveCamera())); } finally { r.setOutputRenderTarget(prev); }
+    await this._asOutput(() => r.render(scene, (this._probeCamera ??= new PerspectiveCamera())));
     const tex = this.renderer.backend.get(this.target.texture)?.texture;
     const buf = this.device.createBuffer({ size: 256, usage: MAP_READ | COPY_DST });
     try {
@@ -95,9 +106,7 @@ export class GPUReadback {
   /** Draw `fn` (a render, or host.frameAt) into the output target as if to the canvas. */
   async draw(fn) {
     if (!this.verified) await this.verify();
-    const r = this.renderer, prev = r.getOutputRenderTarget?.() ?? null;
-    r.setOutputRenderTarget(this.target);
-    try { return await fn(); } finally { r.setOutputRenderTarget(prev); }
+    return this._asOutput(fn);
   }
 
   /** Start copying the target, as the last draw left it, into ring slot `slot` (after that draw was submitted). */
