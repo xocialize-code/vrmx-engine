@@ -19,7 +19,7 @@ This page gets the apps running on the sample project. It is not a guide to usin
   the shell's voice). They build with Swift Package Manager; there is no Xcode project.
 
 ```bash
-npm ci               # installs the workspace and applies the three-vrm patch
+npm ci               # installs the workspace
 npm run check        # lint, type check, every package's tests, and that the generated reference is current
 ```
 

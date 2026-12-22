@@ -48,11 +48,8 @@ jobs:
       - name: vrmx-core beside it, at the pinned commit
         run: node scripts/vrmxa-core.mjs
 
-      - name: Install the workspace (postinstall applies engine/patches)
+      - name: Install the workspace
         run: npm ci
-
-      - name: The three-vrm patch matches the installed three-vrm and the install applied it (AB-D-0274)
-        run: node scripts/patch-three-vrm.mjs --check --require-patched
 
       - name: Lint (incl. vrmxg/deterministic on simulation packages)
         run: npm run lint

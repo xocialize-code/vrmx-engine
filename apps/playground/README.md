@@ -32,7 +32,7 @@ with WebGPU where the page has it; `?renderer=webgl` forces WebGL. Every check m
 either backend (`acceptance/matrix.mjs` runs them all on both). The Renderer readout says which backend drew. The host is made asynchronously, so the controls
 that need the world stay disabled until it and the scene are there; a forced `?renderer=webgpu` where WebGPU fails shows
 the error and leaves them disabled (`backends-chromium.mjs` checks that too).
-- **On WebGPU** the cafe and its characters render (Mira and Hana with the patched `MToonNodeMaterial`), with shadows
+- **On WebGPU** the cafe and its characters render (Mira and Hana with three-vrm's `MToonNodeMaterial`), with shadows
   and the room environment. Since M4 W2, particles too (three.quarks/webgpu's batch renderer, from the host), and
   readback: `frameHash()` (now a promise on both backends), stills and exports.
 - **Post on WebGPU (M4 W1):** the host makes the backend's own post stack (`post: { loadCube }`): pmndrs on WebGL,

@@ -125,7 +125,7 @@ export class CharacterNode extends Node {
     this.clips = prep.clips; // kept for a later swapVRM
     this.object3d.add(this.vrm.scene);
     if (this.vrm.lookAt) {
-      const proxy = new VRMLookAtQuaternionProxy(this.vrm.lookAt);
+      const proxy = /** @type {any} */ (new VRMLookAtQuaternionProxy(this.vrm.lookAt)); // three itself is untyped here
       proxy.name = 'VRMLookAtQuaternionProxy';
       this.vrm.scene.add(proxy);
     }

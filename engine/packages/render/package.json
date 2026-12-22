@@ -13,7 +13,7 @@
     "test": "node --test test/"
   },
   "dependencies": {
-    "@pixiv/three-vrm": "3.5.5",
+    "@pixiv/three-vrm": "3.7.0",
     "@vrmxg/core": "0.1.0",
     "@vrmxg/particles": "0.1.0",
     "@vrmxg/post": "0.1.0",

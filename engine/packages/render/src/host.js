@@ -12,7 +12,7 @@
 // M4 W0 (AB-T-0572): the host also takes a WebGPURenderer. `await RenderHost.create({ backend })` picks the backend
 // (backend.js: 'webgl', 'webgpu' or 'auto'), warms the page's WebGPU up once, and initialises the renderer. On WebGPU
 // the room environment comes from three/webgpu's PMREM, sizes come from the drawing buffer, offline frames advance
-// three's node frame, and characters load with the patched MToonNodeMaterial (`host.mtoonMaterial`).
+// three's node frame, and characters load with three-vrm's MToonNodeMaterial (`host.mtoonMaterial`).
 //
 // M6 W6 (AB-T-0639): a lost GPU device. WebKit kills its GPU process when a Metal command buffer fails, and every
 // renderer in the page loses its device. The host notices (`GPUDevice.lost`, three's onDeviceLost, a lost WebGL context,
@@ -232,7 +232,7 @@ export class RenderHost {
    * A host on the backend `backend` asks for (M4 W0): 'webgl' (RenderHost's own default; apps default to 'auto' through backendFromQuery since M4 W3), 'webgpu' (throws without
    * WebGPU) or 'auto' (WebGPU where the page has it, else WebGL). `backendFromQuery(location.search)` reads the
    * `?renderer=` switch. For WebGPU it first warms the page up (warmUpWebGPU, AB-T-0554 gotcha 6), then creates and
-   * initialises the view's WebGPURenderer, and loads the patched MToonNodeMaterial for characters. The other options
+   * initialises the view's WebGPURenderer, and loads three-vrm's MToonNodeMaterial for characters. The other options
    * are the constructor's (preserveDrawingBuffer is WebGL's: a WebGPU canvas is read in the task that drew it).
    * three's WebGPURenderer falls back to its WebGL2 backend inside init() when WebGPU fails there (requestDevice after
    * requestAdapter succeeded, a lost device): then a forced 'webgpu' throws, and 'auto' makes a WebGL host.
@@ -286,7 +286,7 @@ export class RenderHost {
       renderer.dispose?.();
       return fellBack('the view\'s renderer');
     }
-    mtoonMaterial ??= (await import('@pixiv/three-vrm/nodes')).MToonNodeMaterial; // patched on install (scripts/patch-three-vrm.mjs)
+    mtoonMaterial ??= (await import('@pixiv/three-vrm/nodes')).MToonNodeMaterial;
     return new RenderHost({ ...opts, renderer, webgpu: W, mtoonMaterial }); // particles: three.quarks/webgpu's, on demand
   }
 

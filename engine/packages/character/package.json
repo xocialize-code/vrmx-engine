@@ -15,7 +15,7 @@
     "test": "node --test test/"
   },
   "dependencies": {
-    "@pixiv/three-vrm-animation": "3.5.5",
+    "@pixiv/three-vrm-animation": "3.7.0",
     "@vrmxg/core": "0.1.0",
     "@vrmxg/dmath": "0.1.0",
     "@vrmxg/pictures": "0.1.0",

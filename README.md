@@ -11,7 +11,7 @@ input, audio, NPC AI, capture) for a new editor app, a game UI app and an anime 
 |---|---|
 | **State** | 2026-11-29. M0 to M6 are done: the runtime, the editor, the anime creator, the game app, a sample game, "The Morning Rush", and games others can build: behaviours and connections in the editor, hot reload, new projects, saves across updates, sharing a game, a game builder's guide and a second game made in the editor, "After Hours" ([acceptance/](acceptance/README.md), [M6-PLAN.md](M6-PLAN.md)). M7, worlds you can make ([M7-PLAN.md](M7-PLAN.md)), was planned and approved on 2026-11-29: building pieces and blockout in the editor, part-list props, decimation and a `LOD` node, a check for flickering surfaces, and a new place, the corner bookshop. |
 | **Read first** | [VRMXG-PRD.md](VRMXG-PRD.md) (the product), [M7-PLAN.md](M7-PLAN.md) (the current milestone), [M6-PLAN.md](M6-PLAN.md) (the last one done), [CLAUDE.md](CLAUDE.md) (the area contract and where everything is) |
-| **Stack** | three r187, `@pixiv/three-vrm` 3.5.5, Rapier (deterministic build), Vue 3, a thin sandboxed WKWebView wrapper for macOS |
+| **Stack** | three r187, `@pixiv/three-vrm` 3.7.0 (its loader vendored at 3.5.5), Rapier (deterministic build), Vue 3, a thin sandboxed WKWebView wrapper for macOS |
 | **Bridge** | Area `vrmxg` on AgentBridge: `bridge assume vrmxg` |
 
 ## Layout
@@ -62,7 +62,7 @@ Unless you say otherwise, any contribution you submit for inclusion is dual-lice
 terms.
 
 Vendored and ported code keeps its own licence, with its notice beside it:
-- the patched `@pixiv/three-vrm` (MIT, `engine/vendor/three-vrm/LICENSE`);
+- the vendored `@pixiv/three-vrm` (MIT, `engine/vendor/three-vrm/LICENSE`);
 - navcat (`engine/packages/nav/src/vendor/LICENSE-navcat`);
 - TalkingHead's English lip-sync rules (MIT);
 - Ajv's meta-schema, precompiled (MIT, `engine/packages/registry/src/vendor/ajv-meta-2020.js`);
