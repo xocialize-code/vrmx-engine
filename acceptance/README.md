@@ -638,7 +638,7 @@ node acceptance/matrix.mjs --keep-going     # record a failure and carry on (dia
 |---|---|---|---|---|
 | acceptance | playground `?mode=acceptance` | 1 | M0–M3's exit checks; scored by `compare.mjs` per backend against the one Node run | every check's simulation final (backend-independent: the same in all six cells and Node) |
 | backends | `?mode=backends` | 3 | five distinct offline frames and a still at 1280×720 | each frame and the still (and on WebGL the `gl.readPixels` hashes) |
-| frames | `?mode=frames` | 2 | particles as headless and restored, the film exported twice the same, stills, readback at every size, alpha | particles, both films, sound, still, readback per size, alpha; the film frame by frame (`canonical.json`) |
+| frames | `?mode=frames` | 2 | particles as headless and restored, the film exported twice the same, stills, the view still drawing after them, readback at every size, alpha | particles, both films, sound, still, readback per size, alpha; the film frame by frame (`canonical.json`) |
 | post | `?mode=post` | 2 | every look at 1080p (a new pipeline's first frame = its next), two exports the same | every look (first and again) and both exports' frames |
 | coverage | `?mode=coverage` | 2 | a thumbnail per shot, the same from snapshots in either order | the sequence and every thumbnail |
 | budget | `?mode=budget` | 1 (Chromium, WKWebView loopback) | 20 characters, each step drawn at 1080p; the step under 5 ms (mean) | none (timings) |
@@ -697,11 +697,17 @@ scheme origin's timer resolves 1 ms (AB-L-0346), and each WKWebView load is a fr
 - **A load that isn't clean is rerun once** (a clean load passes every verdict and matches the canonical digest). The
   failed load is logged in its cell's JSON (`incidents` or `failure`): the items that differ, its verdicts, its GPU load,
   and the frames that differ from the canonical frame hashes (the film checks every frame against `canonical.json` in the
-  page and keeps the odd frames' images). The rerun keeps the same frames, and the runner compares the two images: the
-  16 × 9 tiles that differ, how many pixels, the largest difference and the first 32 pixels. Images go to
-  `results/m4-w3/odd/` (git-ignored). Then ([`classify.mjs`](classify.mjs), tested in `test/classify.test.mjs`):
+  page and keeps the first four odd frames' images per export). The rerun keeps the same frames, and the runner compares
+  the two images: the 16 × 9 tiles that differ, how many pixels, the largest difference and the first 32 pixels. Images go
+  to `results/m4-w3/odd/` (git-ignored). **However many frames differ, a rerun keeps images of eight at most**
+  (`KEEP_MAX`, `apps/playground/src/frames-rules.js`). When all 1,080 differed, after a three upgrade, the page used to
+  hand over a PNG of each from both exports, 9.5 GB, and the rerun's whole result was lost (in Chromium the page crashed
+  as the runner fetched it). The failure's `keptFrames` lists the frames kept and counts the others (`leftOut`), as does
+  the log; `oddFrames` still names every one with its hash. Then ([`classify.mjs`](classify.mjs), tested in
+  `test/classify.test.mjs`; the frames check's own rules in `test/frames-check.test.mjs`):
   - **A functional verdict failed** (an error, a time-out, the wrong backend or a silent fall-back to WebGL, frames that
-    repeat, a flat frame, the scrub, the budget): a **failure**, whatever the rerun did.
+    repeat, a flat frame, a view that stops drawing after a still, the scrub, the budget): a **failure**, whatever the
+    rerun did.
   - **Only pixels differed** (the digest, or the verdicts that compare a load's own frames with each other: the film's two
     exports, the post exports, a look's first frame and its next, a restored or reused host's frames), the rerun is clean
     and the failed load ran under load: **AB-T-0589** (the beta's Metal issue), one incident per load in the summary's

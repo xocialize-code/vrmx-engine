@@ -134,8 +134,12 @@ frame back through `@vrmxg/export`'s `readbackFor` and hashes it. `&parts=` pick
 - **film:** the morning film (`sequences/cafe-morning.vrmxs`, 1,080 frames at 1080p24, with its sound and the
   espresso's steam) is exported twice through `exportTake` to a hash sink, each time on a fresh host and world. The two
   exports must agree frame for frame.
-- **still:** `captureStill` is compared with the canvas's own pixels at 640×360 (`toDataURL` in the drawing task), and
-  the view must follow a resize afterwards.
+- **still:** `captureStill` is compared with the canvas's own pixels at 640×360 (`toDataURL` in the drawing task).
+  Afterwards the view must follow a resize (both are the verdict `stillMatchesCanvas`) and still draw
+  (`viewDrawsAfterStill`): it is drawn as it is and then with its scene hidden, and over half of the canvas's pixels must
+  change (`viewChanged`: 97 % on the cafe, 0 when the view is blank or frozen). Both draws and reads happen in one task
+  with `toDataURL`. `drawImage` won't do: it gives WebKit's last presented frame on WebGPU (AB-L-0372), and a WebGL canvas
+  is empty once presented.
 - **readback:** a 640×360 still, then the readback's cost per frame at 1080p, 4K and 1366×768 (rows padded in the copy)
   on the same host, each size checked for content. `exportLoop` reads frame n and takes n − 1, as `exportTake` does;
   `afterFrame` reads and takes a frame the GPU has finished.
@@ -224,7 +228,8 @@ apps/playground/scripts/frames-wkwebview.sh          # WKWebView, scheme and loo
     export could take a verified readback (each frame drawn twice and compared, a third time when they differ).
     `results/ab-t-0589/` has the runs.
 - **Stills match the canvas** pixel for pixel on both backends: 230,400 of 230,400 pixels at 640×360 (a flipped still
-  would differ in 160,114). The view kept drawing at its own size after the stills.
+  would differ in 160,114). The view kept its own size after the stills. Whether it still drew wasn't checked then, and on
+  WebGPU it didn't, until 445e273 (AB-L-0435): `viewDrawsAfterStill` checks it since.
 - **Every size reads back** on both backends after a 640×360 still on the same renderer: 1080p, 4K and 1366×768 all
   have content. The first version of the WebGPU readback made a second output target for the second size, and three
   leaves the first one set as the render target, so the second never received a draw: every 4K WebGPU read was zeros (PR #7

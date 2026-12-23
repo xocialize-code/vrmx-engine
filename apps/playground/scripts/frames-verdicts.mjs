@@ -14,6 +14,9 @@ export function verdicts(r) {
     restoredSame: !!p?.snapshot.worldMatches && p.snapshot.framesDiffer.length === 0,
     filmTwiceIdentical: !!f?.identical && f.worldSame && f.first.steamDrawn,
     stillMatchesCanvas: !!s && s.repeats && s.differ === 0 && s.opaque > s.pixels * 0.9 && s.upsideDownWouldDiffer > 0 && s.viewFollows,
+    // AB-L-0435: after a still the view must still draw to its canvas, not only keep its size: hiding its scene changes
+    // most of the picture (97 % of it on the cafe), and nothing when the view is blank or frozen
+    viewDrawsAfterStill: !!s && s.viewChanged > 0.5 && s.viewContent > 0.5,
     // PR #7 review: a second size on one WebGPU renderer read back empty; every size after a still must have content
     readbackHasContent: !!r.readback && Object.values(r.readback).every((x) => x.content > 0.5),
     exportAfterStillSame: !!r.reuse?.same && r.reuse.firstFrameContent > 0.5 && r.reuse.stillContent > 0.5,
