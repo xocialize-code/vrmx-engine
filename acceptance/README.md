@@ -716,6 +716,11 @@ scheme origin's timer resolves 1 ms (AB-L-0346), and each WKWebView load is a fr
     it and carries on) and exits 1. A quiet-GPU odd frame whose rerun matches is a failure, not AB-T-0589, by decision
     **AB-D-0279** (the operator, 2026-11-23), even though repro 5 shows the beta's issue on a quiet GPU too; the re-test
     on the macOS release build is AB-T-0591.
+- **A WKWebView result that is lost says why.** The harness's own error comes first in the load's `errors` and on its log
+  line: `runner: the result couldn't be read: …`, or `runner: the page failed: …` when the page didn't load or its process
+  ended ([`harness-row.mjs`](harness-row.mjs), tested in `test/harness-row.test.mjs`). The runner used to drop both, so a
+  lost result had no errors and even passed `noErrors`. For the first, WebKit's text is only "A JavaScript exception
+  occurred", whatever was thrown.
 
 ### The look between backends: SSIM ≥ 0.98 at 1080p, translucency aside
 

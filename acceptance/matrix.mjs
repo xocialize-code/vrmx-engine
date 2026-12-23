@@ -28,6 +28,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { acquireGpuLock } from './gpu-lock.mjs';
 import { classifyLoad, classifyRerun } from './classify.mjs';
+import { loadFromRow } from './harness-row.mjs';
 import { snapshot, summarise } from '../apps/playground/scripts/gpu-load.mjs';
 import { compareStills } from '../apps/playground/scripts/post-compare.mjs';
 import { verdicts as framesVerdicts } from '../apps/playground/scripts/frames-verdicts.mjs';
@@ -246,10 +247,7 @@ async function loadWKWebView(origin, query, timeoutS, appName) {
     ourHarness.add(p.pid);
     p.on('exit', resolve);
   });
-  const rows = readJSON(file, []);
-  const row = rows[0];
-  if (!row) return { result: null, errors: ['runner: the harness wrote no result'], warnings: [], timedOut: false, ua: null };
-  return { result: row.result ?? null, errors: row.errors ?? [], warnings: row.warnings ?? [], timedOut: !!row.timedOut, ua: row.ua, timerRes: row.timerRes };
+  return loadFromRow(readJSON(file, [])[0]);
 }
 
 const runLoad = (runtime, query, timeoutS, appName = 'playground') => (runtime === 'chromium' ? loadChromium(query, timeoutS, appName) : loadWKWebView(runtime.replace('wkwebview-', ''), query, timeoutS, appName));
