@@ -101,7 +101,7 @@ Content (W9's half) can start with W1's fixtures.
 
 1. **VRMXI's specification lives in `VRMXA_Specification`** beside VRMXW and shares its conventions (AB-D-0251). No
    bridge area owns that repository yet, so W1 drafts it there as a proposal for the spec owner's review.
-2. **A takeable item embeds its VRMXW** (AB-D-0252): an item the player may take into the closet carries the `.vrmxw`
+2. *(Superseded 2026-12-02, AB-D-0313: no item embeds another. What a character may take into a closet is itself a `.vrmxw` with a world form; the engine works this way since 2026-12-22.)* **A takeable item embeds its VRMXW** (AB-D-0252): an item the player may take into the closet carries the `.vrmxw`
    inside the `.vrmxi`; an item that can't be taken carries none. Taking it adds that wearable through the closet
    protocol.
 3. **The editor is `apps/editor` in this repository, and every VRMXG Mac app uses one shared shell** (AB-D-0253,

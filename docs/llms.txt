@@ -58,7 +58,7 @@ This is the index for agents. Every link is the Markdown source of a page; fetch
 - [PointLight](reference/nodes.md#pointlight): Omni light with range.
 - [SpotLight](reference/nodes.md#spotlight): Cone light along the node's -Z.
 - [Environment](reference/nodes.md#environment): How the world looks around everything: background, environment lighting, ambient, fog, tone mapping, exposure, an optional ground plane. One per scene (the first wins).
-- [Item](reference/nodes.md#item): A VRMXI game item: a door, container, pickup, switch, seat or spawn point, with its states and verbs.
+- [Item](reference/nodes.md#item): An item in the world: a prop, door, container, pickup, switch, seat or spawn point, with its states and verbs. A .vrmxi, or a .vrmxw that has a world form (taking it puts it in the character's closet).
 - [RigidBody](reference/nodes.md#rigidbody): A Rapier rigid body; its Collider children give it shape.
 - [Collider](reference/nodes.md#collider): A collision shape. Under a RigidBody it moves with it; otherwise it is fixed.
 - [Area](reference/nodes.md#area): A sensor volume: reports bodies entering and leaving (door triggers, pickups).
@@ -167,7 +167,7 @@ This is the index for agents. Every link is the Markdown source of a page; fetch
 - [@vrmxg/game-ui](reference/packages.md): The player-facing overlays over the canvas, as DOM with accessible names, so AppProbe and a screen reader read them.
 - [@vrmxg/input](reference/packages.md): Named actions bound to keys, mouse and gamepads, latched once per simulation step, recorded and replayed; and the player controller.
 - [@vrmxg/interact](reference/packages.md): Characters interacting with VRMXI items: focus, prompts, the verbs `use`, `take`, `talk`, `sit` and `stand`, and an inventory for items that can't go into a closet.
-- [@vrmxg/item](reference/packages.md): VRMXI game items in the engine, on the draft specification (`VRMXA_Specification/VRMXI-base-draft.md`): read and check `.vrmxi` files, Item nodes with their bodies …
+- [@vrmxg/item](reference/packages.md): Items in a world, on `vrmx-specification` (`vrmx-i/VRMX-I.md` draft 0.3 and VRMX-W's world form, §5.6): read and check `.vrmxi` files and `.vrmxw` files that have a world form, Item nodes with their bodies, colliders …
 - [@vrmxg/mcp](reference/packages.md): The VRMXG MCP server: describe node types from the registry, edit a `.vrmxs` scene with undo, and inspect and drive it, either in a headless engine running in Node or in the open VRMXG editor.
 - [@vrmxg/model](reference/packages.md): Model nodes: glTF sets and props, parsed once per file before the scene is instantiated and cloned into every node that uses them (geometry and materials shared) …
 - [@vrmxg/nav](reference/packages.md): Navigation. It uses [navcat](https://github.com/isaac-mason/navcat) 0.4.1 (MIT), a pure-JS Recast/Detour, behind the engine's adapter, as `spike-navigation/` chose; recast-navigation-js stays the fallback.

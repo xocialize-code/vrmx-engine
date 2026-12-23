@@ -41,7 +41,7 @@ task that changes it. This is the documentation session's reading of the open ta
 | `export` | S C | `engine/packages/export/README.md` | Moving a little: frame 0 (AB-T-0595), first WebGPU frame (AB-T-0596), the redraw check's default (AB-D-0280, AB-T-0591) | line; `delivery.json` generated |
 | `input` | G | `engine/packages/input/README.md` | Stable | line |
 | `interact` | G | `engine/packages/interact/README.md` | Stable | line |
-| `item` | G | `engine/packages/item/README.md`; the VRMXI draft in `VRMXA_Specification` | Moving: VRMXI is draft 0.1, under review (AB-T-0513) | line; its node generated |
+| `item` | G | `engine/packages/item/README.md`; `vrmx-specification/vrmx-i/VRMX-I.md` | Moving: VRMX-I is draft 0.3 | line; its node generated |
 | `mcp` | A | `engine/packages/mcp/README.md`; the tool lists in `src/tools.js` and `src/shorts.js` | Stable. The creator's commands grow with W9 | generated; page (agents and MCP) |
 | `model` | G | `engine/packages/model/README.md` | Stable | line |
 | `nav` | G | `engine/packages/nav/README.md` | Stable | line |
@@ -92,7 +92,7 @@ Also in the workspace:
 | `shorts.json` (`vrmxg-shorts`) | S A | `apps/creator/src/shorts.js` | Stable (version 1) | generated |
 | `delivery.json` (`vrmxg-delivery`) | S A | `apps/creator/src/delivery.js`, `@vrmxg/export`'s `deliveryFiles`, `@vrmxg/editor-core`'s presets | Stable (version 1). It has no schema: the page quotes the code that writes it | generated |
 | `.vrmxa`, `.vrmxw` | S G | `VRMXA_Specification` (owned by another area) | Draft specs, owned elsewhere | page (the format family), linking out; never copied here |
-| `.vrmxi` | G | `VRMXI-base-draft.md` in `VRMXA_Specification`; `@vrmxg/item` | Moving: draft 0.1 under review (AB-T-0513) | page (the format family) names it; its reference and editor are phase 2 |
+| `.vrmxi` | G | `vrmx-specification/vrmx-i/VRMX-I.md`; `@vrmxg/item` | Moving: draft 0.3 | page (the format family) names it; its reference and editor are phase 2 |
 | Marks (`scripts/*-marks.json`) | S | `@vrmxg/script`'s build, `content/sample/scripts/cafe-marks.json` | Stable | later (with the script-to-film tutorial) |
 | Takes (`vrmxg-take`), input recordings | G S | `@vrmxg/director`, `@vrmxg/input` READMEs | Stable | later |
 | Performance take logs (`vrmxg-performance`, in `performances/`) | S A | `engine/packages/takes/README.md` | Stable (version 1); the face take's settings may be tuned (AB-T-0557) | later (with the creator's guide) |

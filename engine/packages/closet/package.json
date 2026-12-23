@@ -2,7 +2,7 @@
   "name": "@vrmxg/closet",
   "version": "0.1.0",
   "private": true,
-  "description": "VRMXG's closet at run time (CLOSET.md through vrmxa-core's closet): take a takeable item's wearable into a character's closet, put on, take off, change state; pinned items on bones at once, look-changing items by a redraw and a VRM swap on a fixed later step.",
+  "description": "VRMXG's closet at run time (CLOSET.md through vrmxa-core's closet): take a wearable found in the world into a character's closet, put on, take off, change state; pinned items on bones at once, look-changing items by a redraw and a VRM swap on a fixed later step.",
   "type": "module",
   "exports": {
     ".": "./src/index.js"

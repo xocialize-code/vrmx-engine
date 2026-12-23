@@ -71,17 +71,14 @@ its front towards +Z.
 | `lever.vrmxi` | `switch` | A wall lever thrown by animation, a lamp shown by state: Pull / Push back |
 | `button.vrmxi` | `switch` | A push button on a post, its cap up or down by state: Press |
 | `chair.vrmxi`, `bench.vrmxi` | `seat` | One seat point, and two on the bench, each with an exit: Sit |
-| `coin.vrmxi`, `key.vrmxi`, `mug.vrmxi` | `pickup` | Taken into the game's inventory (not takeable into a closet, so no VRMXW): Pick up / Take |
+| `coin.vrmxi`, `key.vrmxi`, `mug.vrmxi` | `pickup` | Taken into the game's inventory (a `.vrmxi` never goes into a closet): Pick up / Take |
 | `sword.vrmxi`, `axe.vrmxi`, `hammer.vrmxi` | `pickup` | KayKit's CC0 weapons by Kay Lousberg, as mesh2motion ships them (with their texture), lying flat: Pick up |
-| `shelf.vrmxi`, `table.vrmxi` | `x-vrmxg.prop` | Static furniture with colliders, no verbs |
-| `crate.vrmxi`, `barrel.vrmxi` | `x-vrmxg.prop` | Dynamic bodies a character can push. The barrel has a flat footing inside its cylinder, because a cylinder alone rocks on its rim when it lands |
+| `shelf.vrmxi`, `table.vrmxi` | `prop` | Static furniture with colliders, no verbs |
+| `crate.vrmxi`, `barrel.vrmxi` | `prop` | Dynamic bodies a character can push. The barrel has a flat footing inside its cylinder, because a cylinder alone rocks on its rim when it lands |
 | `spawn.vrmxi` | `spawnPoint` | Where the player starts (`spawn:player`) |
 
-`x-vrmxg.prop` is a vendor type (VRMXI §2) for plain furniture and props. VRMXI's M1 types don't include them yet.
-
-**The items follow the VRMXI 0.1 draft** (`VRMXI-base-draft.md`, under review in xocialize-code/vrmxa-spec#1 and not
-merged). If the draft changes, remake them with `tools/make-items.mjs`, which checks each one with the draft's own
-checker.
+**The items follow VRMX-I draft 0.3** (`vrmx-specification/vrmx-i/VRMX-I.md`). If the draft changes, remake them with
+`tools/make-items.mjs`, which checks each one with the specification's own checker.
 
 Two lessons from building these. A hinge motor lifting a part against gravity in Rapier needs careful tuning: with a
 stiffness of 60 a 3 kg lid doesn't move at all, and at 600 it flips open even at its closed target. So the chest and the
@@ -137,7 +134,7 @@ Merging the rows automatically when a project takes in starter content is AB-T-0
   (`acceptance/results/m6-starter-set.png`) and every item's model (`m6-starter-items.png`). They are for looking at;
   nothing compares their pixels.
 - `test/tools.test.mjs` checks that the tools remake every committed file byte for byte. It needs mesh2motion,
-  vrmxa-core and VRMXA_Specification with the VRMXI draft, so it also **skips in CI** and runs locally.
+  vrmx-core and vrmx-specification, so it also **skips in CI** and runs locally.
 
 ## Remaking it
 

@@ -45,6 +45,9 @@ jobs:
           cache: npm
           cache-dependency-path: "vrmx-engine/**/package-lock.json"
 
+      - name: The specification's checker (the item tests hold the engine to it)
+        run: npm ci --prefix ../vrmx-specification/tools/check
+
       - name: vrmx-core beside it, at the pinned commit
         run: node scripts/vrmxa-core.mjs
 

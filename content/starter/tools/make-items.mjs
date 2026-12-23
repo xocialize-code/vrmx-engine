@@ -65,7 +65,7 @@ for (const item of ITEMS) {
     format: 'vrmxi', version: 1, id: item.id, revision: 1, name: item.name, generator: GEN, type: item.type, tags: item.tags, model: { file: 'model.glb' },
     ...(item.joints ? { joints: item.joints } : {}), ...(item.states ? { states: item.states } : {}), ...(item.verbs ? { verbs: item.verbs } : {}),
     ...(item.seat ? { seat: item.seat } : {}), ...(item.spawn ? { spawn: item.spawn } : {}),
-    takeable: false, extensions: {},
+    extensions: {},
     meta: META(from ? ['Kay Lousberg (KayKit)', 'mesh2motion', 'Xocialize LLC'] : ['Xocialize LLC']),
     listing: null,
     origin: from ? { made: 'imported', source: `${from.author} (CC0 1.0), as mesh2motion ${from.file} at ${PIN.repo}@${PIN.commit.slice(0, 7)}; made into an item by content/starter/tools/make-items.mjs`, sha256: from.sha256 } : { made: 'generated', source: 'content/starter/tools/make-items.mjs' },
@@ -92,5 +92,5 @@ for (const [rel, data] of out) {
 }
 const dir = path.join(root, 'items');
 for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.vrmxi') && !out.has(`items/${x}`)) : []) { if (!check) fs.rmSync(path.join(dir, f)); differ.push(`items/${f} (stale)`); }
-console.log(`${ITEMS.length} items${checker ? ', each valid by the VRMXI checker' : ' (vrmx-specification with the VRMXI draft not found: not checked)'}; ${differ.length ? `${check ? 'differ' : 'wrote'}: ${differ.join(', ')}` : 'up to date'}`);
+console.log(`${ITEMS.length} items${checker ? ', each valid by the VRMXI checker' : ' (vrmx-specification not found: not checked)'}; ${differ.length ? `${check ? 'differ' : 'wrote'}: ${differ.join(', ')}` : 'up to date'}`);
 process.exit(check && differ.length ? 1 : 0);

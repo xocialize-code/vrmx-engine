@@ -1,4 +1,4 @@
-// A VRMXI vehicle (M3 W8, AB-T-0547; the `vehicle` section proposed for VRMXI §8.4 on the review): a dynamic chassis
+// A vehicle item (M3 W8, AB-T-0547; the `vehicle` section proposed for VRMX-I §8.4 on the review): a dynamic chassis
 // on raycast wheels (@vrmxg/physics createVehicle), driven by whoever sits in its driver's seat.
 //
 //   "type": "vehicle",
@@ -28,7 +28,7 @@ export class Vehicle {
     const v = item.manifest.vehicle ?? {};
     this.item = item; this.def = v;
     const part = item.parts.get(v.body);
-    if (!part || part.kinematic) throw new Error(`Item "${item.id}": the vehicle's body ${v.body} needs a dynamic body (VRMXI §8.4)`);
+    if (!part || part.kinematic) throw new Error(`Item "${item.id}": the vehicle's body ${v.body} needs a dynamic body (VRMX-I §8.4)`);
     this.chassis = part.proxy;
     const chassisObj = item.part(v.body);
     item.object3d.updateWorldMatrix(true, true);

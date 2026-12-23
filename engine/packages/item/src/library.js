@@ -1,4 +1,4 @@
-// Items (the "items" service): .vrmxi files read, checked and their models parsed once per file before the scene is
+// Items (the "items" service): item files read, checked and their models parsed once per file before the scene is
 // instantiated (or before a runtime add), shared by every Item node that uses them.
 import { parseGLB } from '@vrmxg/model';
 import { readItem } from './read.js';
@@ -8,8 +8,8 @@ export class ItemLibrary {
   /**
    * @param {object} opts
    * @param {(ref: string) => Promise<Uint8Array> | Uint8Array} opts.resolve bytes of a project file by ref
-   * @param {any} opts.vrmxaCore vrmxa-core (its readZip), injected (AB-D-0249)
-   * @param {(bytes: Uint8Array) => any[]} [opts.check] the specification's VRMXI checker (VRMXI §13); without it only what can't load is refused
+   * @param {any} opts.vrmxaCore vrmx-core (its readZip), injected (AB-D-0249)
+   * @param {(bytes: Uint8Array) => any[]} [opts.check] the specification's checker (VRMX-I §13, VRMX-W §13); without it only what can't load is refused
    * @param {Map<string, any>} [opts.prefabs]
    * @param {boolean} [opts.stubTextures] headless: skip image decoding
    */

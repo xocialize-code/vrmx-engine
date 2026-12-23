@@ -13,8 +13,8 @@ export function assetType(ref) {
 
 /**
  * The node type a drop of this asset type makes: the concrete registry type whose `asset.types` includes it (Model for
- * glb, Character for vrmxa, Item for vrmxi, Instance for vrmxs); null when none does (a wearable is put on through a
- * character's closet, not placed).
+ * glb, Character for vrmxa, Item for vrmxi and for vrmxw, Instance for vrmxs); null when none does. Whether a wearable has
+ * the world form an Item needs (VRMX-W §5.6) is in the file: the app looks before it places one.
  * @param {any} reg @param {string} type
  */
 export function nodeTypeFor(reg, type) {

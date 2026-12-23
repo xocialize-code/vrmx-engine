@@ -5,8 +5,8 @@
 // Five parts, each hashed on its own so a refusal can name it:
 //   scenes      every scene document and prefab of the build (its .vrmxs files), each as canonical JSON (the same
 //               document written with other spacing is the same document)
-//   assets      the files whose structure a restore reads: every item (.vrmxi: its states, clips, parts and joints) and
-//               character (.vrmxa: its node list, which a pose is restored onto in order, and its spring bones), whole,
+//   assets      the files whose structure a restore reads: every item (.vrmxi, .vrmxw: its states, clips, parts and joints)
+//               and character (.vrmxa: its node list, which a pose is restored onto in order, and its spring bones), whole,
 //               since both are ZIP containers this package doesn't open; and every glTF model (.glb, .gltf, .vrm) by its
 //               structure: its JSON without images, materials, textures, samplers, buffers and buffer views (and an
 //               accessor's place in its buffer), so a re-encoded texture or a new colour loads and a node, a mesh, a
@@ -99,7 +99,7 @@ export function gltfStructure(bytes) {
 }
 
 /** @type {Array<[RegExp, string]>} */
-const ASSET_KINDS = [[/\.vrmxi$/i, 'item'], [/\.vrmxa$/i, 'character'], [/\.(glb|gltf|vrm)$/i, 'model'], [/\.json$/i, 'document']];
+const ASSET_KINDS = [[/\.vrmx[iw]$/i, 'item'], [/\.vrmxa$/i, 'character'], [/\.(glb|gltf|vrm)$/i, 'model'], [/\.json$/i, 'document']];
 /** What a project file is to the fingerprint's `assets` part ('item', 'character', 'model', 'document'), or null. @param {string} ref */
 export const assetKind = (ref) => ASSET_KINDS.find(([re]) => re.test(ref))?.[1] ?? null;
 

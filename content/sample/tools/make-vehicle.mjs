@@ -2,7 +2,7 @@
 // §8.4): a 250 kg chassis on four raycast wheels (front ones steer, back ones drive), a driver's seat on its left and a
 // passenger's on its right with exits beside them, a Reach sensor around it that moves with it, and a "Get in" verb.
 // Boxes with flat colours, as the sample's other generated items; W12 brings a proper model.
-// Checked by the specification's VRMXI checker when vrmx-specification (with the VRMXI draft) is beside the repo.
+// Checked by the specification's VRMXI checker when vrmx-specification is beside the repo.
 //   node content/sample/tools/make-vehicle.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -60,7 +60,7 @@ const manifest = {
   },
   seat: { points: [{ node: 'Driver', exit: 'Driver exit' }, { node: 'Passenger', exit: 'Passenger exit' }] },
   verbs: [{ verb: 'sit', prompt: 'Get in', reach: 'Reach' }],
-  takeable: false, extensions: {},
+  extensions: {},
   meta: { version: '1.0', authors: ['Xocialize LLC'], licenseUrl: 'https://vrm.dev/licenses/1.0/', commercialUsage: 'corporation', creditNotation: 'unnecessary', allowRedistribution: true, modification: 'allowModificationRedistribution' },
   listing: null, origin: { made: 'authored', source: 'content/sample/tools/make-vehicle.mjs' }, madeWith: null, thumbnail: null, files: [],
 };

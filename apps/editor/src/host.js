@@ -9,6 +9,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { installPortableMath } from '@vrmxg/dmath';
 import { loadRapier } from '@vrmxg/physics';
 import { KeyboardDevice, MouseDevice, GamepadDevice } from '@vrmxg/input';
+import { readItem } from '@vrmxg/item';
 import { RenderHost, backendFromQuery } from '@vrmxg/render';
 import { particleRenderers } from '@vrmxg/particles';
 import { renderViews, gridLayout } from '@vrmxg/post';
@@ -619,8 +620,17 @@ export class EditorHost {
     const empty = this.session.doc.nodes.every((n) => n.parent === undefined);
     const at = clientX !== undefined ? this.dropPoint(clientX, clientY) : empty ? [0, 0, 0] : this.lookPoint();
     const snapped = this.snap ? at.map((v) => Math.round(v / SNAP.translate) * SNAP.translate) : at;
-    await this.loadPrefab(ref);
+    await this.canPlace(ref);
     return this.session.addFromAsset(ref, { at: snapped });
+  }
+
+  /**
+   * Before a file is placed: a prefab is loaded, and a wearable has to have a world form (VRMX-W §5.6), or the edit view
+   * couldn't build it. A refusal says so, and the scene stays as it was.
+   */
+  async canPlace(ref) {
+    await this.loadPrefab(ref);
+    if (/\.vrmxw$/i.test(ref) && this.project?.has(ref)) readItem(await this.project.bytes(ref), { vrmxaCore, where: ref });
   }
 
   /**
@@ -806,7 +816,7 @@ export class EditorHost {
   }
 
   /** A file from the assets panel into the primary node's asset slot: one undo step (refused for the wrong kind). */
-  async setNodeAsset(id, ref) { await this.loadPrefab(ref); return this.session.setNodeAsset(id, ref); }
+  async setNodeAsset(id, ref) { await this.canPlace(ref); return this.session.setNodeAsset(id, ref); }
 
   /** A node of the document, or an inner node of an instance as the instance has it. */
   nodeOf(id) { return this.session.node(id) ?? this.session.innerNode(id)?.node ?? null; }

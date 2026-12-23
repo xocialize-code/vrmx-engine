@@ -1,8 +1,8 @@
 # @vrmxg/closet
 
 M1 W4 (AB-T-0516). The closet at run time: what a character wears changes during play, through vrmxa-core's closet
-protocol (CLOSET.md §5) on the character's own `.vrmxa` bundle. Taking a takeable game item (VRMXI §9) copies its
-embedded wearable into the closet byte for byte and puts it on.
+protocol (CLOSET.md §5) on the character's own `.vrmxa` bundle. Taking a `.vrmxw` that lies in the world
+(VRMX-I §9, its world form) puts the file into the closet byte for byte, and on her.
 
 ```js
 import { installCloset } from '@vrmxg/closet';
@@ -10,7 +10,7 @@ import * as closet from '@xocialize/vrmxa-core/closet';
 const wardrobe = installCloset(tree, { vrmxaCore, closet, spec });   // spec: spec.vrm's bytes, needed for redraws
 await chars.prepare(doc); await wardrobe.prepare(doc);              // after the character library, before instantiate
 tree.instantiate(doc); await wardrobe.showWorn();
-wardrobe.take(mira, swordPickup);        // what interact's `take` calls for a takeable item
+wardrobe.take(mira, sword, { to: 'held' }); // what interact's `take` calls for a wearable: `to` is the verb's
 wardrobe.setItemState(mira, swordId, 'stowed');
 wardrobe.unequip(mira, topId);           // a look change: the body swaps 30 steps later
 wardrobe.applyOutfit(mira, outfitId);    // CLOSET.md §5.5; on the step if only pinned items change
@@ -45,11 +45,16 @@ the new bone (without the character's fine-tuning until the next redraw).
 The swap keeps everything that isn't the body: controller, locomotion graph, facing, look target, equipped tags. The
 new body's springs start at rest and its expressions at zero, the same in every run.
 
-Snapshots hold what is worn. A restore brings the bundle back in line (a taken wearable is read again from the Item it
-came from) and re-hangs the models. Two limits in M1: a snapshot taken while a redraw is pending can't be restored, and
+The closet holds one copy of an item (CLOSET.md §5.11). Taking one she already has puts hers on, unless the one found
+is a newer revision, which updates hers. One fitted to another base is refused, since moving it is the closet app's work
+(`takes(actor, item)` says so beforehand). A game that can't redraw (no `spec`) keeps found clothes as a spare: in the
+closet, not worn.
+
+Snapshots hold what is worn and what was taken. A restore brings the bundle back in line (what was taken is read again
+from the Item it lay in the world as, worn or not) and re-hangs the models. Two limits in M1: a snapshot taken while a redraw is pending can't be restored, and
 a snapshot can't restore onto a body with a different look (that needs an asynchronous restore).
 
-Tests (`node --test test/`): Mira (vrmxa-core's full fixture) takes the specification's sword pickup and holds it on
+Tests (`node --test test/`): Mira (vrmx-core's full fixture) takes the specification's short sword and holds it on
 that step, with her idle changed; her own sword moves between its bones; taking off her top swaps the body on exactly
 the scheduled step, the step held until the redraw is ready (152 ms headless on an M5 Max); a run with a take is
 identical twice and restores from a snapshot after the take; a look change lands on the same step in two runs whose

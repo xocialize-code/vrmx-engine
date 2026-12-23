@@ -7,7 +7,7 @@
 //            plays the verb's animation slot, and the item does it; `sit` seats it on the nearest free seat point
 //            (moving or interacting again stands it up; in a vehicle's seat moving drives, and interact gets out once it
 //            has nearly stopped); `take` removes the item from the world, into the closet
-//            service when the item is takeable and one is installed (M1 W4), else into the inventory
+//            service when the item is a wearable and she has one (M1 W4), else into the inventory
 //   carry    (M5 W7) a `take` verb with `carry` (an animation slot or a clip name) puts the item in the inventory and
 //            plays that looped on the actor's `carryLayer` (upperBody), so she walks carrying it; release(actor, item)
 //            (the item's own id, as the inventory keeps it; the Character's releaseCarry action for a scene connection)
@@ -137,19 +137,20 @@ export class InteractService {
       actor.sitOn(item, pick);
     } else if (v.verb === 'take') {
       // a carry that can't play (no such layer, clip or slot) refuses the take before anything changes
-      const closet = this.tree.services.get('closet'), toCloset = !!(item.manifest.takeable && closet);
+      const closet = this.tree.services.get('closet'), toCloset = !!(item.file?.wearable && closet?.bundles.has(actor.id));
+      if (toCloset && !closet.takes(actor, item)) return null; // fitted to another base than hers: refused (VRMX-I §9)
       const carry = v.carry && actor.playLayer && !toCloset ? { layer: v.carryLayer ?? 'upperBody', ...carried(actor, v.carry), loop: true, fade: v.carryFade ?? 0.3 } : null;
       if (carry) actor.layers.check(carry.layer, carry);
       result = item.perform({ verb: 'take', by: actor.id });
       if (slot) actor.startAction(slot === 'take' ? 'take' : slot);
       let into;
-      if (toCloset) { closet.take(actor, item); into = 'closet'; }
+      if (toCloset) { closet.take(actor, item, { to: v.to }); into = 'closet'; }
       else {
         const entry = this.tree.services.get('inventory')?.add(actor.id, item);
         into = 'inventory';
         if (carry && entry) { actor.playLayer(carry); entry.carry = carry.layer; entry.carryPose = v.carry; }
       }
-      this.tree.remove(item.id); // the item leaves the world (VRMXI §9 rule 4)
+      this.tree.remove(item.id); // the item leaves the world (VRMX-I §9 rule 3)
       result = { ...result, into };
     } else {
       result = item.perform({ verb: v.verb, by: actor.id });

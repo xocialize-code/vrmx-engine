@@ -96,7 +96,7 @@ const trayManifest = (t) => ({
   ],
   // carry: the tray pose on the upper body while she walks (M5 W7, @vrmxg/interact); an engine-side field on the take verb
   verbs: [{ verb: 'take', prompt: `Take table ${t.n}'s order`, states: ['ready'], reach: 'Reach', carry: 'carry' }],
-  takeable: false, extensions: {}, meta: META,
+  extensions: {}, meta: META,
   listing: null, origin: { made: 'authored', source: 'content/sample/tools/make-game.mjs' }, madeWith: null, thumbnail: null, files: [],
 });
 export const TILL_ID = '7a2b3c4d-5e6f-4a1b-9c2d-3e4f5a6b7c80';
@@ -117,7 +117,7 @@ const tillManifest = {
     { name: 'closed', tags: ['till:closed'], show: ['Lamp closed'] },
   ],
   verbs: [{ verb: 'use', prompt: 'Close the till', states: ['open'], to: 'closed', reach: 'Reach' }],
-  takeable: false, extensions: {}, meta: META,
+  extensions: {}, meta: META,
   listing: null, origin: { made: 'authored', source: 'content/sample/tools/make-game.mjs' }, madeWith: null, thumbnail: null, files: [],
 };
 for (const t of TRAYS) write(`game/items/order-${t.n}.vrmxi`, await packItem({ manifest: trayManifest(t), model: trayModel(t), vrmxaCore: core }));

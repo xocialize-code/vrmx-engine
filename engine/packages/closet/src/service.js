@@ -11,8 +11,9 @@
 //       new body is swapped in, with the new tags, exactly `latency` steps later (30: half a second). If the redraw
 //       isn't done by then, that step is held until it is (tree.step() returns false; live play hitches, a script
 //       awaits tree.settle()), so the swap lands on the same step in every run.
-// Taking a takeable item (VRMXI §9) copies its embedded VRMXW out byte for byte, adds it (§5.1) and puts it on in the
-// item's `wearable.state` (§5.2); a wearable already in the closet is put on (or moved to that state) instead.
+// Taking a .vrmxw that lies in the world (VRMX-I §9) adds its file byte for byte (§5.1) and puts it on (§5.2) in the state
+// its `take` verb's `to` names. The closet holds one copy of an item (§5.11): a newer revision of one it has updates it,
+// and with the same or an older one the closet's own copy is put on (or moved to that state).
 //
 // A pinned item worn when a body was drawn is part of that body (vrmxa-core draws it under its bone, nodes marked
 // `extras.vrmxaFit.item`). While it stays in the state it was drawn in, that drawn copy is shown; once it changes
@@ -43,12 +44,14 @@ export class ClosetService {
     this.core = vrmxaCore; this.closet = closet; this.spec = spec; this.latency = latency; this.stubTextures = stubTextures;
     /** character id → the character's bundle (its own copy; the closet's operations change it) */ this.bundles = new Map();
     /** character id → [{ id, slot, state, pinned, tags }]: what is worn, as the simulation sees it */ this.worn = new Map();
-    /** character id → Map(pinned id → state) drawn into the character's current body */ this.drawn = new Map();
+    /** character id → [{ id, from, revision? }]: what she took from the world, worn or not: the Item node it lay there as, and its revision when it updated one she had */ this.got = new Map();
+    /** character id → Map(pinned id → its state and revision) drawn into the character's current body */ this.drawn = new Map();
     /** character id → Map(pinned item id → its vrmxw.json): what the step reads of an item (the hand's grip on it) */ this.manifests = new Map();
     /** character id → the tail of its bundle-operation queue */ this.queues = new Map();
     /** pending swaps: { char, at, ready, prep, worn, drawn, label, error, promise } */ this.jobs = [];
     /** presentation work in flight */ this.background = new Set();
     /** what each operation cost off the step, for receipts: [{ op, ms }] */ this.timings = [];
+    /** an item file's bytes → its vrmxw.json */ this.read = new WeakMap();
     this.shown = false;
   }
 
@@ -68,7 +71,7 @@ export class ClosetService {
       const pins = new Map();
       for (const e of this.closet.closetOf(bundle).items) if (e.kind === 'pin') pins.set(e.id, (await this.closet.itemOf(bundle, e.id)).manifest);
       this.manifests.set(n.id, pins);
-      this.drawn.set(n.id, new Map(worn.filter((w) => w.pinned).map((w) => [w.id, w.state])));
+      this.drawn.set(n.id, this.drawnIn(bundle));
     }
     return this;
   }
@@ -86,6 +89,12 @@ export class ClosetService {
     return out;
   }
 
+  /** The pinned items a body drawn from the bundle now has in it: id → what `drawnAs` says. */
+  drawnIn(bundle) { return new Map(this.wornIn(bundle).filter((w) => w.pinned).map((w) => [w.id, this.drawnAs(bundle, w.id, w.state)])); }
+
+  /** A pinned item as it looks in a state: another state or another revision of it is another drawing. */
+  drawnAs(bundle, id, state) { const e = this.closet.closetOf(bundle).items.find((x) => x.id === id); return `${state}@${e ? this.revisionOf(bundle, e) : 0}`; }
+
   /** What each pending redraw of a character will leave worn, in order, as its jobs. */
   pending(char) { return this.jobs.filter((j) => j.char === char).sort((a, b) => a.at - b.at); }
   /** What is worn once everything asked for so far has landed: what the next change starts from. */
@@ -95,11 +104,13 @@ export class ClosetService {
 
   /**
    * The look a worn list is drawn as, for comparing two: what is on the body, in its states. Its order counts too:
-   * vrmx-core draws the clothes in it (and adds their own bones in it), so two orders are two bodies. Without Spec no
-   * body is ever redrawn, every body is the saved one, and the order says nothing.
+   * vrmx-core draws the clothes in it (and adds their own bones in it), so two orders are two bodies; so are two
+   * revisions of one. Without Spec no body is ever redrawn, every body is the saved one, and the order says nothing.
+   * @param {any[]} worn @param {any[]} [got] what was taken, for the updates among it
    */
-  look(worn) {
-    const body = worn.filter((w) => !w.pinned).map((w) => `${w.id}:${w.state}`);
+  look(worn, got = []) {
+    const newer = (id) => { const g = got.findLast((x) => x.id === id && x.revision); return g ? `@${g.revision}` : ''; };
+    const body = worn.filter((w) => !w.pinned).map((w) => `${w.id}:${w.state}${newer(w.id)}`);
     return (this.spec ? body : body.sort()).join('|');
   }
 
@@ -107,29 +118,68 @@ export class ClosetService {
   closetOf(char) { return this.closet.closetOf(this.bundles.get(char)); }
 
   /**
-   * The actor's closet as the simulation sees it: the bundle's, and what was taken on a step whose addItem (off the
-   * step) hasn't landed. Those entries come from the item's own manifest, the same values the closet will list, so a
-   * rule read here answers the same whatever the wall clock did.
+   * The actor's closet as the simulation sees it: the bundle's, and what was taken on a step whose addItem or updateItem
+   * (off the step) hasn't landed. Those entries come from the item's own manifest, the same values the closet will list,
+   * so a rule read here answers the same whatever the wall clock did.
    */
   closetNow(actor) {
-    const c = this.closet.closetOf(this.bundle(actor));
-    for (const w of this.lists(actor.id).flat()) {
-      if (!w.from || c.items.some((x) => x.id === w.id)) continue;
-      const bytes = this.tree.services.get('items')?.get(w.from)?.wearable;
-      if (bytes) c.items.push(this.wearableManifest(bytes));
+    const b = this.bundle(actor), c = this.closet.closetOf(b);
+    for (const g of this.got.get(actor.id) ?? []) {
+      const bytes = this.taken(g);
+      if (!bytes) continue;
+      const m = this.wearableManifest(bytes), i = c.items.findIndex((x) => x.id === g.id);
+      if (i < 0) c.items.push(m);
+      else if (this.newer(b, m, c.items[i])) c.items[i] = m;
     }
     return c;
   }
 
+  /** The file something was taken from the world as (`from`: the Item node), while that Item is prepared; else null. */
+  taken(g) { return (g.from && this.tree.services.get('items')?.get(g.from)?.wearable) || null; }
+
+  /** The revision of a closet entry: in its item file, not in closet.json (or on it, when it is an item's own manifest). */
+  revisionOf(b, e) { return e.revision ?? this.wearableManifest(b.entries.get(e.file)).revision ?? 0; }
+
+  /** Is this file a newer revision than the closet's entry of the same item (CLOSET.md §5.11)? */
+  newer(b, m, e) { return (m.revision ?? 0) > this.revisionOf(b, e); }
+
+  /** Bring a taken file into the bundle: added (§5.1), or the update of an older revision (§5.11). */
+  async bring(b, bytes, source) {
+    const m = this.wearableManifest(bytes), e = this.closet.closetOf(b).items.find((x) => x.id === m.id);
+    if (!e) await this.closet.addItem(b, bytes, { source, spec: this.spec ?? undefined });
+    else if (this.newer(b, m, e)) await this.closet.updateItem(b, bytes, { source, spec: this.spec ?? undefined, redraw: false });
+  }
+
   // ---------------------------------------------------------------- operations (synchronous: called inside a step)
 
-  /** Take a takeable Item's wearable into the actor's closet and put it on (VRMXI §9). */
-  take(actor, item) {
+  /** Can the actor take this item into a closet: she has one, and the item is a .vrmxw for her base (VRMX-I §9 rule 5)? */
+  takes(actor, item) {
+    const bytes = item.file?.wearable, base = this.bundles.get(actor.id)?.manifest.base;
+    if (!bytes || !this.bundles.has(actor.id)) return false;
+    const b = this.wearableManifest(bytes).base;
+    return b?.sha256 === base?.sha256 && (b?.species ?? 'human') === (base?.species ?? 'human');
+  }
+
+  /**
+   * Take an item that is a .vrmxw into the actor's closet, as it is, and put it on (VRMX-I §9).
+   * @param {any} actor @param {any} item the Item node
+   * @param {{ to?: string | null }} [opts] the state to put it on in: the take verb's `to` (default: of the one it offers now)
+   */
+  take(actor, item, { to = item.offered().find((v) => v.verb === 'take')?.to } = {}) {
     const bytes = item.wearableBytes();
-    if (!bytes) throw new Error(`${item.id} isn't takeable`);
-    const wm = this.wearableManifest(bytes);
-    const state = item.manifest.wearable?.state ?? wm.states?.[0]?.name ?? null;
-    return this.putOnWearable(actor, wm, state, { bytes, source: item.manifest.name, from: item.id });
+    if (!bytes) throw new Error(`${item.id} is no wearable: a .vrmxi goes into the game's inventory, not into a closet (VRMX-I §9)`);
+    this.bundle(actor); // a plain .vrm character has no closet: refuse now, not later
+    if (!this.takes(actor, item)) throw new Error(`${item.manifest.name} is fitted to another base than ${actor.id}'s: it has to be moved onto hers first (VRMX-I §9)`);
+    const m = this.wearableManifest(bytes), have = this.closetNow(actor).items.find((x) => x.id === m.id);
+    const update = !!have && this.newer(this.bundle(actor), m, have);
+    const on = !have || update ? m : have; // the closet's own copy, unless the file is newer
+    if (on === m) this.got.set(actor.id, [...(this.got.get(actor.id) ?? []), { id: m.id, from: item.id, ...(update ? { revision: m.revision } : {}) }]);
+    const state = on.states?.some((s) => s.name === to) ? to : on.states?.[0]?.name ?? null;
+    if (on.kind !== 'pin' && !this.spec) { // a game that can't fit adds it as a spare (VRMX-I §9 rule 2, CLOSET.md §6)
+      this.enqueue(actor.id, () => this.bring(this.bundle(actor), bytes, item.manifest.name), `add ${m.name}`);
+      return { id: m.id, state: null, pinned: false, spare: true, at: this.tree.clock.step };
+    }
+    return this.putOnWearable(actor, on, state, { bytes, source: item.manifest.name, from: on === m ? item.id : null });
   }
 
   /**
@@ -207,7 +257,7 @@ export class ClosetService {
       return rest.some((o) => o.id === wm.id) ? rest.map((o) => (o.id === wm.id ? on : o)) : [...rest, on];
     };
     const op = async (b) => {
-      if (bytes && !this.closet.closetOf(b).items.some((x) => x.id === wm.id)) await this.closet.addItem(b, bytes, { source, spec: this.spec ?? undefined });
+      if (bytes) await this.bring(b, bytes, source);
       await this.closet.putOn(b, wm.id, { state: state ?? undefined, redraw: false });
     };
     // a pinned item that displaces something drawn into the body changes the look: it waits for the redraw too
@@ -279,7 +329,7 @@ export class ClosetService {
         const r = await this.closet.redrawAvatar(b, { spec: this.spec });
         const vrm = await lib.parseBody(r.bytes);
         job.prep = { vrm, clips: actor.clips };
-        job.drawn = new Map(this.wornIn(b).filter((w) => w.pinned).map((w) => [w.id, w.state]));
+        job.drawn = this.drawnIn(b);
         this.timings.push({ op: 'redraw', ms: this.now() - t0 });
       } catch (e) { job.error = e; }
       job.ready = true;
@@ -330,41 +380,44 @@ export class ClosetService {
   hold(actor) {
     const pins = this.manifests.get(actor.id) ?? new Map();
     this.manifests.set(actor.id, pins);
+    for (const g of [...(this.got.get(actor.id) ?? []), ...(this.worn.get(actor.id) ?? [])]) { // a taken one's: the newest of it
+      const bytes = this.taken(g), m = bytes && this.wearableManifest(bytes);
+      if (m && (m.revision ?? 0) > (pins.get(g.id)?.revision ?? -1)) pins.set(g.id, m);
+    }
     const out = [];
     for (const w of this.worn.get(actor.id) ?? []) {
-      if (!w.pinned) continue;
-      if (!pins.has(w.id)) {
-        const bytes = w.from ? this.tree.services.get('items')?.get(w.from)?.wearable : null;
-        if (!bytes) continue;
-        pins.set(w.id, this.wearableManifest(bytes));
-      }
+      if (!w.pinned || !pins.has(w.id)) continue;
       out.push({ id: w.id, state: w.state, manifest: pins.get(w.id) });
     }
     actor.setWornItems?.(out);
   }
 
+  /** An item file's vrmxw.json (read once per file). */
   wearableManifest(bytes) {
-    const m = this.core.readZip(bytes).find((e) => e.name === 'vrmxw.json');
-    if (!m) throw new Error('the embedded wearable has no vrmxw.json');
-    return decode(m.data);
+    if (!this.read.has(bytes)) {
+      const m = this.core.readZip(bytes).find((e) => e.name === 'vrmxw.json');
+      if (!m) throw new Error('a wearable without its vrmxw.json');
+      this.read.set(bytes, decode(m.data));
+    }
+    return this.read.get(bytes);
   }
 
   // ---------------------------------------------------------------- presentation
 
   /**
-   * Make what is shown match what is worn: a pinned item drawn in the state it is worn in shows its drawn copy;
+   * Make what is shown match what is worn: a pinned item drawn as it is worn (its state, its revision) shows its drawn copy;
    * every other drawn pinned item is hidden; a worn pinned item not shown that way gets a copy hung on its bone.
    */
   async present(char) {
     const actor = this.tree.find(char);
     if (!actor?.vrm) return;
     await this.queues.get(char); // the bundle has every item the simulation has asked for
-    const worn = (this.worn.get(char) ?? []).filter((w) => w.pinned);
+    const worn = (this.worn.get(char) ?? []).filter((w) => w.pinned), b = this.bundle(actor);
     // drawn into this body: what the closet said when it was drawn, for the items the body really has (a bundle's
     // avatar.vrm may be older than its closet: VRMXA §4 avatar.of)
     const inBody = new Set(); actor.vrm.scene.traverse((o) => { const id = o.userData.vrmxaFit?.item; if (id) inBody.add(id); });
     const drawn = new Map([...(this.drawn.get(char) ?? [])].filter(([id]) => inBody.has(id)));
-    const showDrawn = new Set(worn.filter((w) => drawn.has(w.id) && drawn.get(w.id) === w.state).map((w) => w.id));
+    const showDrawn = new Set(worn.filter((w) => drawn.get(w.id) === this.drawnAs(b, w.id, w.state)).map((w) => w.id));
     actor.vrm.scene.traverse((o) => { const id = o.userData.vrmxaFit?.item; if (id && inBody.has(id) && !this.isWornUnpinned(char, id)) o.visible = showDrawn.has(id); });
     for (const [id] of this.hungOn(actor)) if (!worn.some((w) => w.id === id && !showDrawn.has(id))) this.unhang(actor, id);
     for (const w of worn) if (!showDrawn.has(w.id)) await this.hang(actor, w.id, w.state);
@@ -386,8 +439,8 @@ export class ClosetService {
 
   /** Hang a copy of a pinned item's model on its state's bone (presentation: skipped by snapshots and interpolation). */
   async hang(actor, id, state) {
-    const cur = this.hungOn(actor).get(id);
-    if (cur && cur.userData.state === state) return;
+    const cur = this.hungOn(actor).get(id), as = this.drawnAs(this.bundle(actor), id, state);
+    if (cur && cur.userData.as === as) return;
     const item = await this.closet.itemOf(this.bundle(actor), id);
     const m = item.manifest;
     const st = (m.states ?? []).find((s) => s.name === state) ?? m.states?.[0] ?? null;
@@ -401,7 +454,7 @@ export class ClosetService {
     if (!attach) return;
     const group = new Group();
     group.name = `closet:${id}`;
-    Object.assign(group.userData, { presentation: true, bone, item: id, state });
+    Object.assign(group.userData, { presentation: true, bone, item: id, state, as });
     for (const r of attach.children.filter((c) => !rig.has(c))) {
       if (Array.isArray(st?.matrix) && st.matrix.length === 16) { r.matrix.fromArray(st.matrix); r.matrix.decompose(r.position, r.quaternion, r.scale); }
       group.add(r);
@@ -421,24 +474,18 @@ export class ClosetService {
 
   /**
    * Bring a character's bundle in line with what the simulation says is worn (after a restore): pinned items only, as
-   * the body's look is checked to match. A taken wearable the bundle lacks is read again from the item it came from
-   * (`from`: the Item node, still prepared in the item library of a tree built from the same scene).
+   * the body's look is checked to match. What was taken comes back first, worn or not.
    */
   async syncBundle(actor) {
     const b = this.bundle(actor);
-    const items = this.tree.services.get('items');
+    for (const g of this.got.get(actor.id) ?? []) await this.recall(actor.id, b, g);
     const worn = (this.worn.get(actor.id) ?? []).filter((w) => w.pinned);
     for (const id of this.closet.closetOf(b).worn.items) {
       const e = this.closet.closetOf(b).items.find((x) => x.id === id);
       if (e?.kind === 'pin' && !worn.some((w) => w.id === id)) await this.closet.takeOff(b, id, { redraw: false });
     }
     for (const w of worn) {
-      const c = this.closet.closetOf(b);
-      if (!c.items.some((x) => x.id === w.id)) {
-        const bytes = w.from ? items?.get(w.from)?.wearable : null;
-        if (!bytes) throw new Error(`${actor.id} wears ${w.id}, which neither the bundle nor its item (${w.from ?? 'unknown'}) has`);
-        await this.closet.addItem(b, bytes, { source: items.get(w.from).manifest?.name ?? null, spec: this.spec ?? undefined });
-      }
+      await this.recall(actor.id, b, w);
       const now = this.closet.closetOf(b);
       const state = now.worn.states[w.id] ?? now.items.find((x) => x.id === w.id)?.states?.[0]?.name ?? null;
       if (!now.worn.items.includes(w.id)) await this.closet.putOn(b, w.id, { state: w.state ?? undefined, redraw: false });
@@ -447,31 +494,38 @@ export class ClosetService {
   }
 
   /**
+   * Have an item of a snapshot in the bundle: one taken that the bundle lacks, or has in an older revision, is read again
+   * from the item it lay in the world as (still prepared in the item library of a tree built from the same scene).
+   */
+  async recall(char, b, g) {
+    const bytes = this.taken(g);
+    if (bytes) await this.bring(b, bytes, this.tree.services.get('items').get(g.from).manifest?.name ?? null);
+    else if (!this.closet.closetOf(b).items.some((x) => x.id === g.id)) throw new Error(`${char} has ${g.id}, which neither the bundle nor its item (${g.from ?? 'unknown'}) has`);
+  }
+
+  /**
    * Before restoring a snapshot into a fresh world (a save loaded): bring each character's body to the snapshot's look
    * (what is drawn into avatar.vrm), so setState finds the same body. Async and outside the step: the bundle takes the
    * saved worn set, the body is redrawn and swapped in. Pinned items need nothing here (present() shows them).
-   * @param {{ worn: Record<string, any[]> }} s the closet service's state in the snapshot
+   * @param {{ worn: Record<string, any[]>, taken?: Record<string, any[]> }} s the closet service's state in the snapshot
    */
   async adoptLook(s) {
     const lib = this.tree.services.get('characters');
     for (const [char, worn] of Object.entries(s.worn ?? {})) {
-      const actor = this.tree.find(char);
-      if (!actor || this.look(this.worn.get(char) ?? []) === this.look(worn)) continue;
+      const actor = this.tree.find(char), got = s.taken?.[char] ?? [];
+      if (!actor || this.look(this.worn.get(char) ?? [], this.got.get(char)) === this.look(worn, got)) continue;
       if (!this.spec) throw new Error(`${char}'s save wears a different look: redrawing avatar.vrm needs spec.vrm (pass spec to installCloset)`);
-      const b = this.bundle(actor), items = this.tree.services.get('items');
-      const c = this.closet.closetOf(b);
+      const b = this.bundle(actor), c = this.closet.closetOf(b);
       for (const id of c.worn.items) await this.closet.takeOff(b, id, { redraw: false }); // all of them: put on again in the saved order
+      for (const g of got) await this.recall(char, b, g);
       for (const w of worn) {
-        if (!this.closet.closetOf(b).items.some((x) => x.id === w.id)) {
-          const bytes = w.from ? items?.get(w.from)?.wearable : null;
-          if (!bytes) throw new Error(`${char} wears ${w.id}, which neither the bundle nor its item (${w.from ?? 'unknown'}) has`);
-          await this.closet.addItem(b, bytes, { source: items.get(w.from).manifest?.name ?? null, spec: this.spec ?? undefined });
-        }
+        await this.recall(char, b, w);
         await this.closet.putOn(b, w.id, { state: w.state ?? undefined, redraw: false });
       }
       const r = await this.closet.redrawAvatar(b, { spec: this.spec });
       actor.swapVRM({ vrm: await lib.parseBody(r.bytes), clips: actor.clips });
-      this.drawn.set(char, new Map(this.wornIn(b).filter((w) => w.pinned).map((w) => [w.id, w.state])));
+      this.drawn.set(char, this.drawnIn(b));
+      this.got.set(char, got.map((g) => ({ ...g })));
       this.worn.set(char, worn.map((w) => ({ ...w, tags: [...w.tags] })));
       this.hold(actor);
     }
@@ -480,6 +534,7 @@ export class ClosetService {
   getState() {
     return {
       worn: Object.fromEntries([...this.worn].map(([k, v]) => [k, v.map((w) => ({ ...w, tags: [...w.tags] }))])),
+      ...(this.got.size ? { taken: Object.fromEntries([...this.got].map(([k, v]) => [k, v.map((g) => ({ ...g }))])) } : {}),
       jobs: this.jobs.map((j) => ({ char: j.char, at: j.at, label: j.label })),
       shown: this.shown, // the first step shows the worn look: a world restored at step 0 does it again, as a fresh one does
     };
@@ -489,7 +544,9 @@ export class ClosetService {
     if (s.shown !== undefined) this.shown = s.shown;
     if (s.jobs.length) throw new Error(`a snapshot taken while a closet redraw was pending (${s.jobs.map((j) => j.label).join(', ')}) can't be restored: snapshot before it, or after it lands`);
     for (const [char, worn] of Object.entries(s.worn)) {
-      if (this.look(this.worn.get(char) ?? []) !== this.look(worn)) throw new Error(`${char}'s snapshot wears a different look than this tree's body (a redraw happened): restoring across a look change isn't supported in M1`);
+      const got = s.taken?.[char] ?? [];
+      if (this.look(this.worn.get(char) ?? [], this.got.get(char)) !== this.look(worn, got)) throw new Error(`${char}'s snapshot wears a different look than this tree's body (a redraw happened): restoring across a look change isn't supported in M1`);
+      if (got.length) this.got.set(char, got.map((g) => ({ ...g }))); else this.got.delete(char);
       this.worn.set(char, worn.map((w) => ({ ...w, tags: [...w.tags] })));
       const actor = this.tree.find(char);
       if (actor) this.hold(actor);

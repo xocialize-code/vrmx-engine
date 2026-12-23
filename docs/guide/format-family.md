@@ -7,13 +7,13 @@ order: 5
 # The format family
 
 VRMXG is built around a family of formats. Two of them, for characters and wearables, exist outside the engine and are
-specified in the VRMXA specification. Two are the engine's own.
+specified in the VRMX specification, and so are items. Scenes are the engine's own.
 
 | Format | Letter | What it holds | Specified in |
 |---|---|---|---|
-| `.vrmxa` | A, avatar | A character: appearance, a closet of things to wear, animation sets, voice, persona | The VRMXA specification (a separate project) |
-| `.vrmxw` | W, wearable | Something a character wears or holds, fitted to the base model. It may carry states and animations | The VRMXA specification |
-| `.vrmxi` | I, item | A game item that isn't worn: a door, a container, a switch, a seat, a vehicle, a pickup. A model with colliders, joints, sensors, states and the verbs a character can do to it | A draft in the VRMXA specification, under review |
+| `.vrmxa` | A, avatar | A character: appearance, a closet of things to wear, animation sets, voice, persona | The VRMX specification (a separate project) |
+| `.vrmxw` | W, wearable | Something a character wears or holds, fitted to the base model. It may carry states and animations, and a world form: how it lies in a scene before anyone wears it | The VRMX specification |
+| `.vrmxi` | I, item | A game item that isn't worn: a door, a container, a switch, a seat, a vehicle, a pickup. A model with colliders, joints, sensors, states and the verbs a character can do to it | A draft in the VRMX specification |
 | `.vrmxs` | S, scene | A scene: a saved tree of nodes. Sets, prefabs and sequences are all scenes | This engine: [The scene format](./scene-format) |
 
 Geometry that is none of these (a set, a prop) is plain glTF, a `.glb` file.
@@ -26,8 +26,9 @@ The split between a wearable and an item is whether a character puts it on.
 - A **VRMXI** is everything else in the world that has behaviour.
 
 One case crosses over: something lying in the world that a character can pick up and then wear, like a sword on a
-table. That is a VRMXI *pickup* that carries its VRMXW. The item gives the world behaviour (a collider, a prompt, the
-`take` verb). Taking it puts the wearable into the character's closet, and from then on it is the character's.
+table. That is a VRMXW with a *world form*: a second model for lying in a scene, with the world behaviour (a collider, a
+prompt, the `take` verb). Taking it puts the file, as it is, into the character's closet, and from then on it is the
+character's. A VRMXI that is taken goes into the game's inventory instead.
 
 ## How a scene uses them
 
@@ -36,12 +37,12 @@ A scene lists the files it uses under `assets`, each with a type, and nodes refe
 | Asset type | Used by the node type |
 |---|---|
 | `vrmxa` | [Character](../reference/nodes#character) |
-| `vrmxi` | [Item](../reference/nodes#item) |
+| `vrmxi`, and a `vrmxw` with a world form | [Item](../reference/nodes#item) |
 | `vrmxs` | [Instance](../reference/nodes#instance), a prefab |
 | `glb` | [Model](../reference/nodes#model) |
 | `audio` | [AudioPlayer](../reference/nodes#audioplayer), [AudioPlayer3D](../reference/nodes#audioplayer3d) |
 
-The scene schema also accepts the asset types `vrmxw`, `vrma` (a VRM animation clip) and `texture`.
+The scene schema also accepts the asset types `vrma` (a VRM animation clip) and `texture`.
 
 A character's wearables don't appear in the scene: they are in the character's own closet, inside its `.vrmxa`.
 

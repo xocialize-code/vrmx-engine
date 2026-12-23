@@ -1,5 +1,5 @@
 // W3 (AB-T-0515): interaction with VRMXI items, a real character (spec.vrm) driven through the action map, the
-// specification's item fixtures. Skips without vrmx-specification (with the VRMXI draft) and vrmxa-core.
+// specification's item fixtures. Skips without vrmx-specification and vrmx-core.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { installPortableMath } from '@vrmxg/dmath';
@@ -11,12 +11,12 @@ import { installCharacters } from '@vrmxg/character';
 import { installItems } from '@vrmxg/item';
 import { installInteraction } from '@vrmxg/interact';
 import { captureWorld, restoreWorld, recordRun, compareRuns } from '@vrmxg/snapshot';
-import { SPEC, fixture, specChecker } from '../../item/test/fixtures.mjs';
+import { SPEC, NEEDS, fixture, specChecker } from '../../item/test/fixtures.mjs';
 import { available, vrmxaCore, read, testAnimations } from '../../character/test/fixtures.mjs';
 
 installPortableMath();
 const OK = SPEC && available('core', 'coreAnim', 'spec');
-const SKIP = OK ? false : 'needs vrmx-specification (fixtures-vrmxi/), spec.vrm and vrmxa-core beside this repository';
+const SKIP = OK ? false : `${NEEDS}, spec.vrm and vrmx-core`;
 const R = OK ? await loadRapier() : null;
 const core = OK ? await vrmxaCore() : null;
 const check = OK ? await specChecker() : null;
@@ -100,7 +100,7 @@ test('sitting puts the character on the seat point with sit then sitIdle; moving
   assert.ok(w.mira.object3d.position.distanceTo(before) > 0.3, 'and she walks again');
 });
 
-test('taking a key that isn\'t takeable puts it in the inventory and removes it from the world', { skip: SKIP }, async () => {
+test('taking a key puts it in the inventory and removes it from the world', { skip: SKIP }, async () => {
   const w = await world();
   face(w, -3.2, 0, -Math.PI / 2);
   assert.deepEqual(w.interact.prompts().map((p) => p.verb), ['take']);

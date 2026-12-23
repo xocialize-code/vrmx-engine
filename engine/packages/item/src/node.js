@@ -1,4 +1,4 @@
-// The Item node (VRMXI §5–§8 in the engine). Built from its file's model and manifest when it enters the tree:
+// The Item node (VRMX-I §5–§8 in the engine). Built from its file's model and manifest when it enters the tree:
 //   bodies      the model's `motion` nodes: dynamic (moved by physics, written back into the model) or kinematic
 //               (moved by the item's animations, their pose fed to physics each step); colliders and sensors on the
 //               nearest body, the rest on one fixed body for the item's frame
@@ -8,7 +8,7 @@
 //               clock, the sensors that are on; the item starts in its scene's `state` or its first
 //   verbs       offered by state; `perform` raises `verb`, then moves to `to` (raising `stateChanged`); `enterState`
 //               moves to a state directly (scene connections, the game)
-//   sensors     raise `entered` / `exited` with the sensor's name when a character enters or leaves (VRMXI §5.1)
+//   sensors     raise `entered` / `exited` with the sensor's name when a character enters or leaves (VRMX-I §5.1)
 //   vehicle     a `vehicle` item drives on raycast wheels, steered by its driver's seat (M3 W8, vehicle.js)
 // Item state (current state, animation times) is part of the world snapshot; bodies and joints are in Rapier's.
 import { AnimationMixer, LoopRepeat } from 'three';
@@ -33,7 +33,8 @@ export class ItemNode extends Node {
     this.object3d.updateWorldMatrix(true, true);
     const order = []; this.model.traverse((o) => order.push(o));
     const objects = it.nodeOrder.map((i) => (i >= 0 ? order[i] : null));
-    this.byName = new Map((it.json.nodes ?? []).map((n, i) => [n.name, objects[i]]));
+    this.objects = objects;
+    this.byName = new Map((it.json.nodes ?? []).map((n, i) => [n.name, objects[i]]).reverse()); // of two with a name, the first
     this.states = this.manifest.states ?? [];
     this.verbs = this.manifest.verbs ?? [];
     this.mixer = new AnimationMixer(this.model);
@@ -47,7 +48,7 @@ export class ItemNode extends Node {
     if (start !== null) this.applyState(start, { instant: true });
   }
 
-  /** The model's part for a glTF node name (VRMXI names nodes by name; found through the node's index). */
+  /** The model's part for a glTF node name (VRMX-I names nodes by name; found through the node's index). */
   part(name) { return this.byName.get(name) ?? null; }
 
   buildPhysics(plan) {
@@ -60,7 +61,7 @@ export class ItemNode extends Node {
     const frameNeeded = plan.colliders.some((c) => c.body === null) || (this.manifest.joints ?? []).some((j) => j.to === null);
     if (frameNeeded) this.frameBody = physics.addBody(this, { type: 'fixed' });
     for (const b of plan.bodies) {
-      const object3d = this.part(b.name);
+      const object3d = this.objects[b.node];
       if (!object3d) throw new Error(`Item "${this.id}": body node ${b.name} isn't in the model`);
       const proxy = { id: `${this.id}#${b.name}`, object3d, bodyType: b.kinematic ? 'kinematic' : 'dynamic', body: undefined, item: this };
       proxy.body = physics.addBody(proxy, { type: proxy.bodyType });
@@ -74,7 +75,7 @@ export class ItemNode extends Node {
       let info = /** @type {any} */ (this);
       if (c.sensor) {
         const item = this;
-        // A sensor with no collision filter senses characters (VRMXI §5.1); filters by layer name are read later.
+        // A sensor with no collision filter senses characters (VRMX-I §5.1); filters by layer name are read later.
         info = { id: `${this.id}#${c.name}`, isSensor: true, emit(signal, e) { if (item.tree?.find(e.body)?.type === 'Character') item.emit(signal === 'bodyEntered' ? 'entered' : 'exited', { sensor: c.name, body: e.body }); } };
       }
       const h = physics.addCollider(info, this, handle, { ...c.shape, p: c.p, q: c.q, sensor: c.sensor });
@@ -138,7 +139,7 @@ export class ItemNode extends Node {
     this.pose();
   }
 
-  /** Shown meshes and morph weights for the current state (VRMXW §8's rules). */
+  /** Shown meshes and morph weights for the current state (item core §7: a name this model lacks is ignored). */
   applyLook() {
     const s = this.state(this.current) ?? {};
     const listed = new Set(this.states.flatMap((x) => x.show ?? []));
@@ -177,7 +178,7 @@ export class ItemNode extends Node {
 
   // ---------------------------------------------------------------- actions
 
-  /** Move to a state (the item's action; VRMXI §7 "what changes a state"). @param {{ state?: string }} [a] */
+  /** Move to a state (the item's action; VRMX-I §7 "what changes a state"). @param {{ state?: string }} [a] */
   enterState({ state } = {}) {
     if (!this.state(state)) throw new Error(`Item "${this.id}" has no state "${state}" (${this.states.map((s) => s.name).join(', ')})`);
     const from = this.current;
@@ -190,7 +191,7 @@ export class ItemNode extends Node {
   /** The verbs offered in a state (default: the current one). */
   offered(state = this.current) { return this.verbs.filter((v) => !v.states || v.states.includes(state)); }
 
-  /** The character's animation slot for a verb (VRMXI §8). */
+  /** The character's animation slot for a verb (VRMX-I §8). */
   slotOf(v) { return v.slot === undefined ? DEFAULT_SLOT[v.verb] ?? null : v.slot; }
 
   /**
@@ -210,14 +211,14 @@ export class ItemNode extends Node {
   /** A vehicle's forward speed (m/s), else 0. */
   vehicleSpeed() { return this.vehicle?.speed() ?? 0; }
 
-  /** What the item means right now: its tags plus its state's (VRMXI §7). */
+  /** What the item means right now: its tags plus its state's (VRMX-I §7). */
   itemTags() { return [...(this.manifest.tags ?? []), ...(this.state(this.current)?.tags ?? [])]; }
 
-  /** Seat points as model nodes (VRMXI §8.2) and the spawn point (§8.3). */
+  /** Seat points as model nodes (VRMX-I §8.2) and the spawn point (§8.3). */
   seatPoints() { return (this.manifest.seat?.points ?? []).map((p) => ({ node: this.part(p.node), exit: p.exit ? this.part(p.exit) : null })); }
   spawnPoint() { return this.manifest.spawn ? this.part(this.manifest.spawn.node) : null; }
 
-  /** The embedded wearable of a takeable item (VRMXI §9), copied out byte for byte. */
+  /** The item's own file when it is a .vrmxw: what taking puts into a closet, byte for byte (VRMX-I §9). Else null. */
   wearableBytes() { return this.file.wearable ? this.file.wearable.slice() : null; }
 
   inspect() {
@@ -227,7 +228,7 @@ export class ItemNode extends Node {
       joints[n] = { type: j.def.type, body: part?.name };
       if (joint && part) { const b = this.physics.world.world.getRigidBody(part.proxy.body); joints[n].sleeping = b.isSleeping(); }
     }
-    return { type: this.manifest.type, state: this.current, verbs: this.offered().map((v) => ({ verb: v.verb, prompt: v.prompt ?? null, to: v.to ?? null })), tags: this.itemTags(), takeable: this.manifest.takeable, joints };
+    return { type: this.manifest.type, state: this.current, verbs: this.offered().map((v) => ({ verb: v.verb, prompt: v.prompt ?? null, to: v.to ?? null })), tags: this.itemTags(), wearable: !!this.file.wearable, joints };
   }
 
   // ---------------------------------------------------------------- snapshot

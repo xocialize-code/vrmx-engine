@@ -39,7 +39,7 @@ tools are all generated from it, and so is this page.
 | [PointLight](#pointlight) | Node3D |  | Omni light with range. |
 | [SpotLight](#spotlight) | Node3D |  | Cone light along the node's -Z. |
 | [Environment](#environment) | Node3D |  | How the world looks around everything: background, environment lighting, ambient, fog, tone mapping, exposure, an optional ground plane. One per scene (the first wins). |
-| [Item](#item) | Node3D | `vrmxi` (required) | A VRMXI game item: a door, container, pickup, switch, seat or spawn point, with its states and verbs. |
+| [Item](#item) | Node3D | `vrmxi`, `vrmxw` (required) | An item in the world: a prop, door, container, pickup, switch, seat or spawn point, with its states and verbs. A .vrmxi, or a .vrmxw that has a world form (taking it puts it in the character's closet). |
 | [RigidBody](#rigidbody) | Node3D |  | A Rapier rigid body; its Collider children give it shape. |
 | [Collider](#collider) | Node3D |  | A collision shape. Under a RigidBody it moves with it; otherwise it is fixed. |
 | [Area](#area) | Collider |  | A sensor volume: reports bodies entering and leaving (door triggers, pickups). |
@@ -626,10 +626,10 @@ Also, from Node3D: `show`, `hide`.
 
 ## Item
 
-A VRMXI game item: a door, container, pickup, switch, seat or spawn point, with its states and verbs.
+An item in the world: a prop, door, container, pickup, switch, seat or spawn point, with its states and verbs. A .vrmxi, or a .vrmxw that has a world form (taking it puts it in the character's closet).
 
 - **Extends:** [Node3D](#node3d)
-- **Asset:** required, of type `vrmxi` (the node's `asset` names an entry in the scene's `assets`)
+- **Asset:** required, of type `vrmxi` or `vrmxw` (the node's `asset` names an entry in the scene's `assets`)
 - **Behaviours it accepts:** [`switchedBy`](./behaviours#switchedby)
 
 **Props**

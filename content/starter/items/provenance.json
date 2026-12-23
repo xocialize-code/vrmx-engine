@@ -83,7 +83,7 @@
   {
    "file": "items/shelf.vrmxi",
    "name": "Shelf",
-   "type": "x-vrmxg.prop",
+   "type": "prop",
    "licence": "CC0-1.0",
    "from": {
     "generated": "content/starter/tools/make-items.mjs (boxes and cylinders)",
@@ -93,7 +93,7 @@
   {
    "file": "items/table.vrmxi",
    "name": "Table",
-   "type": "x-vrmxg.prop",
+   "type": "prop",
    "licence": "CC0-1.0",
    "from": {
     "generated": "content/starter/tools/make-items.mjs (boxes and cylinders)",
@@ -103,7 +103,7 @@
   {
    "file": "items/crate.vrmxi",
    "name": "Crate",
-   "type": "x-vrmxg.prop",
+   "type": "prop",
    "licence": "CC0-1.0",
    "from": {
     "generated": "content/starter/tools/make-items.mjs (boxes and cylinders)",
@@ -113,7 +113,7 @@
   {
    "file": "items/barrel.vrmxi",
    "name": "Barrel",
-   "type": "x-vrmxg.prop",
+   "type": "prop",
    "licence": "CC0-1.0",
    "from": {
     "generated": "content/starter/tools/make-items.mjs (boxes and cylinders)",

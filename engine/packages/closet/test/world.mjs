@@ -57,8 +57,8 @@ export async function mira({ closet = [], wear = null, edit = null } = {}) {
   return core.writeBundle(b);
 }
 
-export async function world(bytes, { latency = 30, animations = anims } = {}) {
-  const files = { 'mira.vrmxa': bytes, 'items/sword-pickup.vrmxi': fixture('items/sword-pickup.vrmxi') };
+export async function world(bytes, { latency = 30, animations = anims, sword = fixture('items/sword-world.vrmxw'), canDraw = true } = {}) {
+  const files = { 'mira.vrmxa': bytes, 'items/sword-world.vrmxw': sword };
   const tree = new SceneTree({ registry: m0Registry(), seed: 4 });
   const input = installInput(tree);
   installPhysics(tree, R);
@@ -66,12 +66,12 @@ export async function world(bytes, { latency = 30, animations = anims } = {}) {
   const chars = installCharacters(tree, { resolve: (ref) => files[ref], vrmxaCore: core, stubTextures: true });
   chars.setAnimations('mira.vrmxa', animations);
   installInteraction(tree);
-  const closet = installCloset(tree, { vrmxaCore: core, closet: closetLib, spec, latency, stubTextures: true });
+  const closet = installCloset(tree, { vrmxaCore: core, closet: closetLib, spec: canDraw ? spec : null, latency, stubTextures: true });
   /** every body drawn at run time, as bytes */ const drawn = [], parse = chars.parseBody;
   chars.parseBody = (b) => { drawn.push(b); return parse.call(chars, b); };
   const doc = {
     format: 'vrmxs', version: 1, id: 'wearing',
-    assets: [{ id: 'sword', type: 'vrmxi', ref: 'items/sword-pickup.vrmxi' }, { id: 'mira', type: 'vrmxa', ref: 'mira.vrmxa' }],
+    assets: [{ id: 'sword', type: 'vrmxw', ref: 'items/sword-world.vrmxw' }, { id: 'mira', type: 'vrmxa', ref: 'mira.vrmxa' }],
     nodes: [
       { id: 'floor', type: 'Collider', transform: { p: [0, -0.1, 0] }, props: { shape: 'box', size: [30, 0.2, 30] } },
       { id: 'sword', type: 'Item', asset: 'sword', transform: { p: [0, 0, 1] } },

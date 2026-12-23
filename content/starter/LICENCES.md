@@ -90,10 +90,10 @@ the content. They aren't content and no game ships them.
 | `items/button.vrmxi` | CC0-1.0 | "Button" (VRMXI `switch`): generated from boxes and cylinders by `tools/make-items.mjs`; Xocialize LLC dedicates it to the public domain (CC0 1.0) |
 | `items/chair.vrmxi` | CC0-1.0 | "Chair" (VRMXI `seat`): generated from boxes and cylinders by `tools/make-items.mjs`; Xocialize LLC dedicates it to the public domain (CC0 1.0) |
 | `items/bench.vrmxi` | CC0-1.0 | "Bench" (VRMXI `seat`): generated from boxes and cylinders by `tools/make-items.mjs`; Xocialize LLC dedicates it to the public domain (CC0 1.0) |
-| `items/shelf.vrmxi` | CC0-1.0 | "Shelf" (VRMXI `x-vrmxg.prop`): generated from boxes and cylinders by `tools/make-items.mjs`; Xocialize LLC dedicates it to the public domain (CC0 1.0) |
-| `items/table.vrmxi` | CC0-1.0 | "Table" (VRMXI `x-vrmxg.prop`): generated from boxes and cylinders by `tools/make-items.mjs`; Xocialize LLC dedicates it to the public domain (CC0 1.0) |
-| `items/crate.vrmxi` | CC0-1.0 | "Crate" (VRMXI `x-vrmxg.prop`): generated from boxes and cylinders by `tools/make-items.mjs`; Xocialize LLC dedicates it to the public domain (CC0 1.0) |
-| `items/barrel.vrmxi` | CC0-1.0 | "Barrel" (VRMXI `x-vrmxg.prop`): generated from boxes and cylinders by `tools/make-items.mjs`; Xocialize LLC dedicates it to the public domain (CC0 1.0) |
+| `items/shelf.vrmxi` | CC0-1.0 | "Shelf" (VRMXI `prop`): generated from boxes and cylinders by `tools/make-items.mjs`; Xocialize LLC dedicates it to the public domain (CC0 1.0) |
+| `items/table.vrmxi` | CC0-1.0 | "Table" (VRMXI `prop`): generated from boxes and cylinders by `tools/make-items.mjs`; Xocialize LLC dedicates it to the public domain (CC0 1.0) |
+| `items/crate.vrmxi` | CC0-1.0 | "Crate" (VRMXI `prop`): generated from boxes and cylinders by `tools/make-items.mjs`; Xocialize LLC dedicates it to the public domain (CC0 1.0) |
+| `items/barrel.vrmxi` | CC0-1.0 | "Barrel" (VRMXI `prop`): generated from boxes and cylinders by `tools/make-items.mjs`; Xocialize LLC dedicates it to the public domain (CC0 1.0) |
 | `items/coin.vrmxi` | CC0-1.0 | "Coin" (VRMXI `pickup`): generated from boxes and cylinders by `tools/make-items.mjs`; Xocialize LLC dedicates it to the public domain (CC0 1.0) |
 | `items/key.vrmxi` | CC0-1.0 | "Key" (VRMXI `pickup`): generated from boxes and cylinders by `tools/make-items.mjs`; Xocialize LLC dedicates it to the public domain (CC0 1.0) |
 | `items/mug.vrmxi` | CC0-1.0 | "Mug" (VRMXI `pickup`): generated from boxes and cylinders by `tools/make-items.mjs`; Xocialize LLC dedicates it to the public domain (CC0 1.0) |

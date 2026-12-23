@@ -248,11 +248,11 @@ export function m0Registry() {
       groundColor: P.color({ default: '#9aa3ad', visibleIf: 'ground' }), groundSize: P.number({ min: 1, unit: 'm', default: 40, visibleIf: 'ground' }),
     },
   });
-  // A VRMXI game item (VRMXI-base-draft.md): model, bodies, colliders and sensors, joints, states and verbs come from
-  // the .vrmxi; the scene places it and may start it in another state.
+  // An item in the world (VRMX-I): model, bodies, colliders and sensors, joints, states and verbs come from the .vrmxi,
+  // or from the world form of a .vrmxw (VRMX-W §5.6); the scene places it and may start it in another state.
   r.define('Item', {
-    extends: 'Node3D', description: 'A VRMXI game item: a door, container, pickup, switch, seat or spawn point, with its states and verbs.',
-    asset: { types: ['vrmxi'], required: true },
+    extends: 'Node3D', description: 'An item in the world: a prop, door, container, pickup, switch, seat or spawn point, with its states and verbs. A .vrmxi, or a .vrmxw that has a world form (taking it puts it in the character\'s closet).',
+    asset: { types: ['vrmxi', 'vrmxw'], required: true },
     props: { state: P.string({ sim: true, description: 'The state the item starts in; absent: its default (the first).' }) },
     signals: {
       stateChanged: { args: { from: P.string(), to: P.string() } },

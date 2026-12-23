@@ -24,7 +24,7 @@ fresh: false
   act id=open-project action=press
   until find("id=project-name").0.name == "Project project"   # the folder mounted through project.open
   expect find("id=add-sets-cafe-glb").count == 1   # the asset list is the project's
-  expect find("id=add-items-sword-pickup-vrmxi").count == 1
+  expect find("id=add-items-short-sword-vrmxw").count == 1
   ```
 
 - [ ] A new scene is built from the asset list: the set, two characters, two items, each one Add; nothing errors.
@@ -39,9 +39,9 @@ fresh: false
   until find("id=doc-state").0.name matches " 4 nodes "
   act id=add-items-cafe-door-vrmxi action=press
   until find("id=doc-state").0.name matches " 5 nodes "
-  act id=add-items-sword-pickup-vrmxi action=press
+  act id=add-items-short-sword-vrmxw action=press
   until find("id=doc-state").0.name matches " 6 nodes unsaved changes valid "   # all five placed, the scene valid
-  expect find("id=undo").0.name == "Undo Add sword-pickup"   # each Add is one undo step
+  expect find("id=undo").0.name == "Undo Add short-sword"   # each Add is one undo step
   pause 2500
   expect find("role=statictext text=Error").count == 0   # the edit view built without an error
   shot "built"

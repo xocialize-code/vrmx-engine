@@ -1,6 +1,6 @@
-// @vrmxg/item — M1 W2 (AB-T-0514). VRMXI game items (vrmx-specification/VRMXI-base-draft.md): read and check
-// .vrmxi files, Item nodes with bodies, colliders, sensors, joints, states and verbs, item state in snapshots, and
-// a writer for generated items.
+// @vrmxg/item — M1 W2 (AB-T-0514). Items in a world (vrmx-specification/vrmx-i/VRMX-I.md): read and check .vrmxi files
+// and .vrmxw files with a world form, Item nodes with bodies, colliders, sensors, joints, states and verbs, item state
+// in snapshots, and a writer for generated items.
 import { ItemLibrary } from './library.js';
 import { ItemNode } from './node.js';
 

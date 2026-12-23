@@ -55,10 +55,10 @@ test('a node removed during play and a body handed over as detached are disposed
 });
 
 // The closet's own fixtures: Mira (a top worn, a sword stowed), the sword pickup. Skips where they aren't.
-const { SPEC, fixture, specChecker } = await import('../../../engine/packages/item/test/fixtures.mjs');
+const { SPEC, NEEDS, fixture, specChecker } = await import('../../../engine/packages/item/test/fixtures.mjs');
 const { available, vrmxaCore, read, testAnimations, PATHS } = await import('../../../engine/packages/character/test/fixtures.mjs');
 const OK = SPEC && available('core', 'coreAnim', 'spec', 'full');
-const SKIP = OK ? false : 'needs vrmx-specification (fixtures-vrmxi/), spec.vrm and vrmxa-core beside this repository';
+const SKIP = OK ? false : `${NEEDS}, spec.vrm and vrmx-core`;
 
 test('a play world that takes an item, swaps a body and takes a wearable off: every object that left disposes with the world', { skip: SKIP }, async () => {
   const [{ loadRapier, installPhysics }, { installInput, VirtualDevice }, { installCharacters }, { installItems }, { installInteraction }, { installCloset }] = await Promise.all(
@@ -66,7 +66,7 @@ test('a play world that takes an item, swaps a body and takes a wearable off: ev
   const core = await vrmxaCore(), closetLib = await import(PATHS.core.replace(/index\.js$/, 'closet/index.js'));
   const anims = await testAnimations(core, { actions: true });
   anims.doc.sets.find((s) => s.id === 'sword').requires = ['held:sword'];
-  const files = { 'items/sword-pickup.vrmxi': fixture('items/sword-pickup.vrmxi'), 'mira.vrmxa': read('full') };
+  const files = { 'items/sword-world.vrmxw': fixture('items/sword-world.vrmxw'), 'mira.vrmxa': read('full') };
   const TOP = 'b11a6647-7168-4dea-916b-70eccf5182ae', FIXTURE_SWORD = '2de0bbfe-3b3f-49db-a82f-1964608c2927';
   const tree = new SceneTree({ registry: m0Registry(), seed: 4 });
   const input = installInput(tree);
@@ -77,7 +77,7 @@ test('a play world that takes an item, swaps a body and takes a wearable off: ev
   installInteraction(tree);
   const closet = installCloset(tree, { vrmxaCore: core, closet: closetLib, spec: read('spec'), latency: 2, stubTextures: true, now: () => performance.now() });
   const doc = { format: 'vrmxs', version: 1, id: 'closet',
-    assets: [{ id: 'sword', type: 'vrmxi', ref: 'items/sword-pickup.vrmxi' }, { id: 'mira', type: 'vrmxa', ref: 'mira.vrmxa' }],
+    assets: [{ id: 'sword', type: 'vrmxw', ref: 'items/sword-world.vrmxw' }, { id: 'mira', type: 'vrmxa', ref: 'mira.vrmxa' }],
     nodes: [
       { id: 'floor', type: 'Collider', transform: { p: [0, -0.1, 0] }, props: { shape: 'box', size: [30, 0.2, 30] } },
       { id: 'sword', type: 'Item', asset: 'sword', transform: { p: [0, 0, 1] } },

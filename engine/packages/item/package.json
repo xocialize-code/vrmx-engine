@@ -2,7 +2,7 @@
   "name": "@vrmxg/item",
   "version": "0.1.0",
   "private": true,
-  "description": "VRMXI game items for VRMXG: read and check .vrmxi files, Item nodes with their bodies, colliders, sensors, joints, states and verbs, item state in snapshots, and a writer for generated items.",
+  "description": "Items in a world for VRMXG: read and check .vrmxi files and .vrmxw files with a world form, Item nodes with their bodies, colliders, sensors, joints, states and verbs, item state in snapshots, and a writer for generated items.",
   "type": "module",
   "exports": {
     ".": "./src/index.js"

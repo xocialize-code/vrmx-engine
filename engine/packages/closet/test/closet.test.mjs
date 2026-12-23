@@ -1,6 +1,6 @@
 // W4 (AB-T-0516): the closet at run time. Mira is vrmxa-core's full fixture (a top worn, a sword pinned and stowed);
-// the sword pickup is the specification's VRMXI fixture (a takeable item embedding "Short sword", held). Skips without
-// vrmx-specification (with the VRMXI draft), spec.vrm and vrmxa-core beside this repository.
+// the sword is the specification's fixture "Short sword", a .vrmxw with a world form (taken to be held). Skips without
+// vrmx-specification, spec.vrm and vrmx-core beside this repository.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { installPortableMath } from '@vrmxg/dmath';
@@ -13,12 +13,12 @@ import { installItems } from '@vrmxg/item';
 import { installInteraction } from '@vrmxg/interact';
 import { captureWorld, restoreWorld, recordRun, recordRunAsync, compareRuns } from '@vrmxg/snapshot';
 import { installCloset } from '../src/index.js';
-import { SPEC, fixture, specChecker } from '../../item/test/fixtures.mjs';
+import { SPEC, NEEDS, fixture, specChecker } from '../../item/test/fixtures.mjs';
 import { available, vrmxaCore, read, testAnimations, PATHS } from '../../character/test/fixtures.mjs';
 
 installPortableMath();
 const OK = SPEC && available('core', 'coreAnim', 'spec', 'full');
-const SKIP = OK ? false : 'needs vrmx-specification (fixtures-vrmxi/), spec.vrm and vrmxa-core beside this repository';
+const SKIP = OK ? false : `${NEEDS}, spec.vrm and vrmx-core`;
 const R = OK ? await loadRapier() : null;
 const core = OK ? await vrmxaCore() : null;
 const closetLib = OK ? await import(PATHS.core.replace(/index\.js$/, 'closet/index.js')) : null;
@@ -27,12 +27,12 @@ const SWORD = 'bd8b3324-19a4-4e23-aac2-edb16bbaba16', FIXTURE_SWORD = '2de0bbfe-
 // the test sets, with the sword set asking for a sword in hand (VRMXA §8.3: an item's state's tags)
 const anims = OK ? await testAnimations(core, { actions: true }) : null;
 if (anims) anims.doc.sets.find((s) => s.id === 'sword').requires = ['held:sword'];
-const files = OK ? { 'items/sword-pickup.vrmxi': fixture('items/sword-pickup.vrmxi'), 'mira.vrmxa': read('full') } : {};
+const files = OK ? { 'items/sword-world.vrmxw': fixture('items/sword-world.vrmxw'), 'mira.vrmxa': read('full') } : {};
 const spec = OK ? read('spec') : null;
 
 const scene = () => ({
   format: 'vrmxs', version: 1, id: 'closet',
-  assets: [{ id: 'sword', type: 'vrmxi', ref: 'items/sword-pickup.vrmxi' }, { id: 'mira', type: 'vrmxa', ref: 'mira.vrmxa' }],
+  assets: [{ id: 'sword', type: 'vrmxw', ref: 'items/sword-world.vrmxw' }, { id: 'mira', type: 'vrmxa', ref: 'mira.vrmxa' }],
   nodes: [
     { id: 'floor', type: 'Collider', transform: { p: [0, -0.1, 0] }, props: { shape: 'box', size: [30, 0.2, 30] } },
     { id: 'sword', type: 'Item', asset: 'sword', transform: { p: [0, 0, 1] } },
@@ -58,7 +58,7 @@ async function world({ latency = 30 } = {}) {
 const hung = (w) => { const out = []; w.mira.vrm.scene.traverse((o) => { if (o.userData.presentation && o.userData.item) out.push([o.userData.item, o.userData.bone]); }); return out.sort(); };
 const drawnSword = (w) => { const v = []; w.mira.vrm.scene.traverse((o) => { if (o.userData.vrmxaFit?.item === FIXTURE_SWORD && o.isMesh) v.push(o.visible); }); return v; };
 
-test('taking the sword pickup puts the Short sword in Mira\'s hand on that step, changes her idle, and fills her closet', { skip: SKIP }, async () => {
+test('taking the sword from the world puts the Short sword in Mira\'s hand on that step, changes her idle, and fills her closet', { skip: SKIP }, async () => {
   const w = await world();
   assert.deepEqual(w.closet.wornBy('mira').map((x) => [x.id, x.state]), [[TOP, null], [FIXTURE_SWORD, 'stowed']]);
   assert.notEqual(w.mira.graph.slots.idle.set.id, 'sword', 'a stowed sword keeps the default idle');

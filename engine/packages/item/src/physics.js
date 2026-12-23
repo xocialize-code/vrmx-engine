@@ -1,6 +1,7 @@
-// The physics of an item's model (VRMXI §5.1, §5.2) as a plan the Item node builds: bodies (nodes with `motion`),
+// The physics of an item's model (VRMX-I §5.1, §5.2) as a plan the Item node builds: bodies (nodes with `motion`),
 // the colliders and sensors of each (the nearest body at or above their node), and those of the item's fixed frame.
-// Poses are in the item's frame at rest (the model's root space).
+// Poses are in the item's frame at rest (the model's root space). A node goes by its name; names need be unique only
+// where the manifest names nodes (item core §5, IC5), so a second node of a name, or one without, goes by its index too.
 import { Matrix4, Quaternion, Vector3 } from 'three';
 
 const _p = new Vector3(), _q = new Quaternion(), _s = new Vector3();
@@ -44,24 +45,26 @@ export function itemPhysics(gltf) {
   const pose = (m) => { m.decompose(_p, _q, _s); return { p: _p.toArray(), q: _q.toArray(), s: _s.toArray() }; };
 
   const bodies = [], colliders = [], skipped = [];
+  const first = new Map(); nodes.forEach((n, i) => { if (n.name !== undefined && !first.has(n.name)) first.set(n.name, i); });
   nodes.forEach((n, i) => {
     const k = khr(i);
     if (!k) return;
-    if (k.motion) bodies.push({ node: i, name: n.name, kinematic: !!k.motion.isKinematic, mass: k.motion.mass ?? null, rest: pose(worldOf(i)) });
-    if (k.joint) skipped.push(`${n.name}: a joint in the model is ignored (VRMXI §5.1: joints are in the manifest)`);
+    const name = first.get(n.name) === i ? n.name : `${n.name ?? 'node'}~${i}`;
+    if (k.motion) bodies.push({ node: i, name, kinematic: !!k.motion.isKinematic, mass: k.motion.mass ?? null, rest: pose(worldOf(i)) });
+    if (k.joint) skipped.push(`${name}: a joint in the model is ignored (VRMX-I §5.1: joints are in the manifest)`);
     /** @type {Array<[string, boolean]>} */
     const kinds = [['collider', false], ['trigger', true]];
     for (const [kind, sensor] of kinds) {
       if (!k[kind]) continue;
       const shape = shapeOf(shapes[k[kind].geometry?.shape]);
-      if (!shape) { skipped.push(`${n.name}: ${kind} without a shape this reader knows`); continue; }
+      if (!shape) { skipped.push(`${name}: ${kind} without a shape this reader knows`); continue; }
       const b = bodyOf(i);
       // relative to its body (or to the item's frame for the fixed frame); scale baked into the shape where uniform
       const rel = b === null ? worldOf(i).clone() : worldOf(b).clone().invert().multiply(worldOf(i));
       const { p, q, s } = pose(rel);
       if (shape.size) shape.size = shape.size.map((v, j) => v * Math.abs(s[j]));
       else { const k2 = Math.abs(s[0]); if (shape.radius !== undefined) shape.radius *= k2; if (shape.height !== undefined) shape.height *= k2; }
-      colliders.push({ node: i, name: n.name, body: b, sensor, shape, p, q });
+      colliders.push({ node: i, name, body: b, sensor, shape, p, q });
     }
   });
   return { bodies, colliders, skipped };

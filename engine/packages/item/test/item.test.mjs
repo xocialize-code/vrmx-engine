@@ -1,5 +1,5 @@
-// W2 (AB-T-0514): VRMXI items in the engine, on the specification's own fixtures and checker. Skips without
-// vrmx-specification (with the VRMXI draft) and vrmxa-core beside the repository.
+// W2 (AB-T-0514): items in the engine, on the specification's own fixtures and checker (VRMX-I, and VRMX-W's world form).
+// Skips without vrmx-specification and vrmx-core beside the repository.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Quaternion } from 'three';
@@ -8,14 +8,14 @@ import { m0Registry } from '@vrmxg/registry/m0';
 import { SceneTree, Behaviour } from '@vrmxg/core';
 import { loadRapier, installPhysics } from '@vrmxg/physics';
 import { captureWorld, restoreWorld, recordRun, compareRuns } from '@vrmxg/snapshot';
-import { installItems, readItem, ItemError } from '@vrmxg/item';
-import { SPEC, fixture, expected, specChecker } from './fixtures.mjs';
+import { installItems, readItem, itemPhysics, ItemError } from '@vrmxg/item';
+import { SPEC, NEEDS, fixture, expected, specChecker } from './fixtures.mjs';
 import { available, vrmxaCore, read } from '../../character/test/fixtures.mjs';
 import { installCharacters } from '@vrmxg/character';
 
 installPortableMath();
 const OK = SPEC && available('core');
-const SKIP = OK ? false : 'needs vrmx-specification (fixtures-vrmxi/, tools/check) and vrmxa-core beside this repository';
+const SKIP = OK ? false : `${NEEDS}, and vrmx-core`;
 const R = OK ? await loadRapier() : null;
 const core = OK ? await vrmxaCore() : null;
 const check = OK ? await specChecker() : null;
@@ -31,7 +31,7 @@ async function world(items, { seed = 1 } = {}) {
   const lib = installItems(tree, { resolve: (ref) => files[ref], vrmxaCore: core, check, stubTextures: true });
   const doc = {
     format: 'vrmxs', version: 1, id: 'items',
-    assets: Object.keys(files).map((k) => ({ id: k.replace(/\W/g, '_'), type: 'vrmxi', ref: k })),
+    assets: Object.keys(files).map((k) => ({ id: k.replace(/\W/g, '_'), type: k.split('.').pop(), ref: k })),
     nodes: [{ id: 'floor', type: 'Collider', transform: { p: [0, -0.1, 0] }, props: { shape: 'box', size: [30, 0.2, 30] } }, ...items],
   };
   await lib.prepare(doc);
@@ -44,9 +44,11 @@ test('every valid fixture reads and checks clean; every invalid one is refused w
   const exp = expected();
   for (const k of Object.keys(exp.valid)) {
     const r = readItem(fixture(k), { vrmxaCore: core, check, where: k });
-    assert.equal(r.manifest.format, 'vrmxi', k);
+    assert.equal(r.manifest.format, k.split('.').pop(), k);
+    assert.equal(!!r.wearable, k.endsWith('.vrmxw'), `${k}: only a .vrmxw goes into a closet`);
   }
   for (const [k, e] of Object.entries(exp.invalid)) {
+    if (k === 'invalid/embedded-wearable.vrmxi') continue; // read by VRMX-I §10: the next test
     let err = null;
     try { readItem(fixture(k), { vrmxaCore: core, check, where: k }); } catch (x) { err = x; }
     assert.ok(err instanceof ItemError, `${k} is refused (${e.rule})`);
@@ -56,15 +58,44 @@ test('every valid fixture reads and checks clean; every invalid one is refused w
   }
 });
 
+test('a draft 0.2 pickup is placed without the wearable inside it; any other item inside an item is refused (VRMX-I §10, I25)', { skip: SKIP }, async () => {
+  const k = 'invalid/embedded-wearable.vrmxi', old = fixture(k);
+  for (const c of [check, undefined]) {
+    const r = readItem(old, { vrmxaCore: core, check: c, where: k });
+    assert.equal(r.wearable, null, 'it goes into the game\'s inventory only');
+    assert.ok(!('takeable' in r.manifest) && !('wearable' in r.manifest), 'and is never written back with it');
+    assert.equal(r.warnings.filter((w) => w.code === 'vrmxi.embedded').length, 1);
+  }
+  const entries = core.readZip(old), m = JSON.parse(new TextDecoder().decode(entries[0].data));
+  delete m.takeable; delete m.wearable;
+  entries[0].data = new TextEncoder().encode(JSON.stringify(m));
+  assert.throws(() => readItem(core.writeZip(entries), { vrmxaCore: core }), /vrmxi\.embedded: wearable\.vrmxw is an item inside an item/);
+});
+
+test('a wearable without a world form isn\'t placed, and the message says why (VRMX-W §5.6)', { skip: SKIP }, () => {
+  const entries = core.readZip(fixture('items/sword-world.vrmxw')).filter((e) => e.name !== 'world.glb'), m = JSON.parse(new TextDecoder().decode(entries[0].data));
+  delete m.world; delete m.verbs;
+  entries[0].data = new TextEncoder().encode(JSON.stringify(m));
+  assert.throws(() => readItem(core.writeZip(entries), { vrmxaCore: core, where: 'sword.vrmxw' }), /sword\.vrmxw: refused \(vrmxw\.world: it has no world form .* can be worn but not placed/);
+});
+
+test('bodies and sensors that share a name, or have none, are kept apart (item core IC5)', () => {
+  const body = { motion: { mass: 1 }, collider: { geometry: { shape: 0 } } };
+  const plan = itemPhysics({ extensions: { KHR_implicit_shapes: { shapes: [{ type: 'box' }] } }, nodes: ['Crate', 'Crate', undefined].map((name) => ({ ...(name ? { name } : {}), extensions: { KHR_physics_rigid_bodies: body } })) });
+  assert.deepEqual(plan.bodies.map((b) => b.name), ['Crate', 'Crate~1', 'node~2']);
+  assert.deepEqual(plan.colliders.map((c) => [c.name, c.body]), [['Crate', 0], ['Crate~1', 1], ['node~2', 2]]);
+});
+
 test('every M1 type instantiates as an Item node with its bodies, colliders, sensors and joints', { skip: SKIP }, async () => {
   const { tree, physics } = await world([
     item('door', 'items/door.vrmxi', { transform: { p: [0, 0, 0] } }),
     item('chest', 'items/chest.vrmxi', { transform: { p: [4, 0, 0] } }),
-    item('sword', 'items/sword-pickup.vrmxi', { transform: { p: [8, 0.9, 0] } }),
+    item('sword', 'items/sword-world.vrmxw', { transform: { p: [8, 0.9, 0] } }),
     item('key', 'items/key-pickup.vrmxi', { transform: { p: [8, 0.9, 2] } }),
     item('switch', 'items/switch.vrmxi', { transform: { p: [12, 0, 0] } }),
     item('stool', 'items/stool.vrmxi', { transform: { p: [16, 0, 0] } }),
     item('spawn', 'items/spawn.vrmxi', { transform: { p: [20, 0, 0] } }),
+    item('fern', 'items/prop.vrmxi', { transform: { p: [24, 0, 0] } }),
   ]);
   tree.run(5);
   const door = tree.find('door');
@@ -76,9 +107,13 @@ test('every M1 type instantiates as an Item node with its bodies, colliders, sen
   assert.ok(tree.find('stool').seatPoints()[0].node, 'the seat point is a model node');
   assert.ok(tree.find('spawn').spawnPoint(), 'the spawn point is a model node');
   const sword = tree.find('sword');
-  assert.equal(sword.manifest.takeable, true);
-  assert.equal(await core.sha256(sword.wearableBytes()), sword.manifest.wearable.sha256, 'the embedded wearable, byte for byte');
-  assert.equal(tree.find('key').wearableBytes(), null, 'a key that can\'t be taken carries none');
+  assert.equal(sword.manifest.type, 'pickup', 'what it is in the world, not where it is worn');
+  assert.equal(sword.current, 'held', 'one list of states for wearing and the world: it lies there in its first');
+  assert.equal(sword.parts.size, 1, 'its world form\'s body');
+  assert.deepEqual(sword.wearableBytes(), files['items/sword-world.vrmxw'], 'the file itself, byte for byte');
+  assert.equal(tree.find('key').wearableBytes(), null, 'a .vrmxi is no wearable');
+  const fern = tree.find('fern');
+  assert.deepEqual([fern.manifest.type, fern.current, fern.offered()], ['prop', null, []], 'a plain prop: a model and its metadata');
   assert.equal(physics.raycast([0, 1, 3], [0, 0, -1], 5)?.node, 'door', 'a ray hits the door, and names the item');
 });
 

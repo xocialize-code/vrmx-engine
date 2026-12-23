@@ -195,7 +195,7 @@ async function main() {
         { name: 'shelved', tags: ['lost:shelved'], show: parts },
       ],
       verbs: [{ verb: 'take', prompt: `Pick up the ${l.name.toLowerCase()}`, states: ['lost'], reach: 'Reach' }],
-      takeable: false, extensions: {}, meta: META,
+      extensions: {}, meta: META,
       listing: null, origin: { made: 'authored', source: 'content/sample/tools/make-after-hours.mjs' }, madeWith: null, thumbnail: null, files: [],
     };
   };

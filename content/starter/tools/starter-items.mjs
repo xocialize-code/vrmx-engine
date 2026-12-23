@@ -184,7 +184,7 @@ export const ITEMS = [
   },
   // ------------------------------------------------------------------ props: things that stand or get pushed about
   {
-    file: 'shelf.vrmxi', id: '0c5d2a10-7f3e-4b41-9a6c-1e2f3a4b5c07', name: 'Shelf', type: 'x-vrmxg.prop', tags: ['prop:shelf'],
+    file: 'shelf.vrmxi', id: '0c5d2a10-7f3e-4b41-9a6c-1e2f3a4b5c07', name: 'Shelf', type: 'prop', tags: ['prop:shelf'],
     model: ({ box3 }) => ({ roots: ['Shelf'], nodes: [
       { name: 'Shelf', children: ['Side left', 'Side right', 'Back', 'Board 1', 'Board 2', 'Board 3', 'Board 4', 'Jar', 'Books'] },
       { name: 'Side left', t: [-0.49, 0.9, 0], box: { size: [0.02, 1.8, 0.35], color: C.wood }, collider: box3([0.02, 1.8, 0.35]) },
@@ -197,7 +197,7 @@ export const ITEMS = [
     try: { expect: 'still' },
   },
   {
-    file: 'table.vrmxi', id: '0c5d2a10-7f3e-4b41-9a6c-1e2f3a4b5c08', name: 'Table', type: 'x-vrmxg.prop', tags: ['prop:table'],
+    file: 'table.vrmxi', id: '0c5d2a10-7f3e-4b41-9a6c-1e2f3a4b5c08', name: 'Table', type: 'prop', tags: ['prop:table'],
     model: ({ box3 }) => ({ roots: ['Table'], nodes: [
       { name: 'Table', children: ['Top', 'Leg fl', 'Leg fr', 'Leg bl', 'Leg br'] },
       { name: 'Top', t: [0, 0.74, 0], box: { size: [1.2, 0.05, 0.8], color: C.wood, roughness: 0.6 }, collider: box3([1.2, 0.05, 0.8]) },
@@ -206,7 +206,7 @@ export const ITEMS = [
     try: { expect: 'still' },
   },
   {
-    file: 'crate.vrmxi', id: '0c5d2a10-7f3e-4b41-9a6c-1e2f3a4b5c09', name: 'Crate', type: 'x-vrmxg.prop', tags: ['prop:crate'],
+    file: 'crate.vrmxi', id: '0c5d2a10-7f3e-4b41-9a6c-1e2f3a4b5c09', name: 'Crate', type: 'prop', tags: ['prop:crate'],
     model: ({ box3 }) => ({ roots: ['Crate'], nodes: [
       { name: 'Crate', children: ['Box'] },
       { name: 'Box', t: [0, 0.25, 0], motion: { mass: 8 }, children: ['Planks', 'Slat front', 'Slat back'] },
@@ -217,7 +217,7 @@ export const ITEMS = [
     try: { expect: 'still', part: 'Box' },
   },
   {
-    file: 'barrel.vrmxi', id: '0c5d2a10-7f3e-4b41-9a6c-1e2f3a4b5c10', name: 'Barrel', type: 'x-vrmxg.prop', tags: ['prop:barrel'],
+    file: 'barrel.vrmxi', id: '0c5d2a10-7f3e-4b41-9a6c-1e2f3a4b5c10', name: 'Barrel', type: 'prop', tags: ['prop:barrel'],
     // a cylinder alone rocks on its rim when it lands (Rapier): a flat footing inside it gives it a face to stand on
     model: ({ cyl3, box3 }) => ({ roots: ['Barrel'], nodes: [
       { name: 'Barrel', children: ['Drum'] },

@@ -1,6 +1,6 @@
 // The HUD on a real character (M5 W3): the prompt for what is in reach comes from @vrmxg/interact, and what the player
-// carries from its inventory, read through HudBinding from the world being played. A spec.vrm character and the VRMXI
-// specification's key fixture; skips without vrmx-specification and vrmxa-core beside this repository.
+// carries from its inventory, read through HudBinding from the world being played. A spec.vrm character and the
+// specification's key fixture; skips without vrmx-specification and vrmx-core beside this repository.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { installPortableMath } from '@vrmxg/dmath';
@@ -12,12 +12,12 @@ import { installCharacters } from '@vrmxg/character';
 import { installItems } from '@vrmxg/item';
 import { installInteraction } from '@vrmxg/interact';
 import { HudBinding } from '../src/index.js';
-import { SPEC, fixture, specChecker } from '../../item/test/fixtures.mjs';
+import { SPEC, NEEDS, fixture, specChecker } from '../../item/test/fixtures.mjs';
 import { available, vrmxaCore, read, testAnimations } from '../../character/test/fixtures.mjs';
 
 installPortableMath();
 const OK = SPEC && available('core', 'coreAnim', 'spec');
-const SKIP = OK ? false : 'needs vrmx-specification (fixtures-vrmxi/), spec.vrm and vrmxa-core beside this repository';
+const SKIP = OK ? false : `${NEEDS}, spec.vrm and vrmx-core`;
 
 /** What HudBinding reads of a session, for one world without the game's rules (it reads the world's services). */
 const session = (tree) => ({ tree, view: () => null, version: '0', held: null, on: () => () => {} });
