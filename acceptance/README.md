@@ -867,6 +867,55 @@ AB-R-1073 (repro 5 on this beta). **The verify summary has `ok: false`**, for th
     run before these changes showed none (AB-T-0590), but a rate that small needs many runs to compare. The beta's odd
     frame itself is still AB-T-0591's.
 
+### AB-T-0751: three r188 and WebKit's pictures re-blessed (2026-12-22, M5 Max, macOS 27.4 beta 26D5036g)
+
+- **The bless:** every digest check in all six cells, at ed4df7c (three 0.188.0, three-vrm 3.7.0, vrmx-core 3f88d2a),
+  clean tree, quiet GPU, one group of checks at a time (`--bless --keep-going`). In every blessed check all loads agreed.
+  One took three tries: the film over loopback on WebGPU, where in two runs one export held an odd frame on a quiet GPU and
+  the rerun was clean (AB-T-0591's kind). The operator approved re-blessing for the first two causes together.
+- **What moved, and why.** Three causes, told apart by running the same cells at the commits between them:
+  1. **three r188, every cell.** An ambient light now adds reflections as well as diffuse light, so metals are brighter: the
+     espresso machine goes from 131 to 145 of 255 on WebGPU, walls and floor by 1 or less, characters not visibly. Over 40
+     cafe pictures SSIM against r187 is 0.997 or better. three-vrm 3.7.0 moved nothing: at 19e5922 (3.7.0 on r187)
+     Chromium still matched every old picture digest.
+  2. **`@vrmxg/pictures`, WKWebView's four cells (AB-A-0416).** WebKit now reads a texture's own colours under its alpha, as
+     Chromium does. At 990bad6, just before that merge, WKWebView (scheme origin) matched all five old picture digests on
+     both backends on this same macOS; at d436cdd, just after, none. Compared on 20 pictures per backend (the still, the looks and the
+     thumbnails, 18.9 M pixels), all on r187:
+
+     | WKWebView against | WebGPU, pixels that differ | WebGL |
+     |---|---|---|
+     | itself, before and after the merge | 121,990 (118,073 by one level; 498 by more than 8, at most 135) | 104,287 (103,861 by one; 5 by more than 8) |
+     | Chromium, before the merge | 122,077 | 104,287 |
+     | Chromium, after the merge | 91 | 0 |
+
+     In the pictures looked at, every changed pixel is on a character, where its textures are part transparent: brows, eyelids,
+     eyes, nails and the base body's painted cloth. The dark crease and brow edges WebKit drew are gone. r188 then moves
+     WKWebView's pictures as it moves Chromium's: by the same amount in every pixel on WebGL, in all but 856 on WebGPU.
+  3. **The `conversation` item of `acceptance`, every cell and Node.** Commit 12670e7 (AB-A-0386, part 4) re-recorded the two
+     conversations on purpose, and this file wasn't re-blessed then: final `605004a4a0349dde` → `a7dcf493df7c274d`. No
+     other simulation hash moved.
+
+  The new vrmx-core moved none of them: the same digests with eba6794 and with 3f88d2a.
+
+  | Cell | `backends` | `frames` | `post` | `coverage` | `editor` |
+  |---|---|---|---|---|---|
+  | Chromium, WebGPU | `d34ebf75` → `5b0193fd` | `d6784fc3` → `89547191` | `c6a9dc4b` → `9351021c` | `a1fb8342` → `295c7b43` | `8d9ab549` → `657ee260` |
+  | Chromium, WebGL | `4c6c9ea7` → `6739b752` | `28e30891` → `23d36b6f` | `321c6f7b` → `ba7b6e00` | `a99d0123` → `382efad3` | `582bf85a` → `c86e00fd` |
+  | WKWebView (both origins), WebGPU | `72ee1422` → `d34ebf75` → `37611595` | `04966d26` → `d89c1b59` → `f98c6994` | `8defe4bd` → `2b43c939` → `786bf07d` | `de0ac1cd` → `6b20fde3` → `c63c74d0` | `540ef404` → `2e127380` → `b8cb8c8d` |
+  | WKWebView (both origins), WebGL | `1cd4c92e` → `4c6c9ea7` → `6739b752` | `86c02b57` → `4d4a87d5` → `76e5af73` | `2327291e` → `321c6f7b` → `ba7b6e00` | `104c9bf9` → `a99d0123` → `382efad3` | `500f6ed8` → `5f7566e1` → `efb52075` |
+
+  WKWebView's middle digest is r187 with the pictures fix (d436cdd, measured over the scheme). `acceptance` is `78ab33e0` → `35565e5a` in every cell.
+
+- **Chromium and WKWebView are closer than before, with one new difference.** On WebGL `backends`, `post` and `coverage` now
+  have the same digests in both. On WebGPU `backends`, the same in both on r187 with the pictures fix, now differs: 7 of the
+  still's 921,600 pixels, by one level each, the same on every load. Every digest is kept per cell, so each has its own.
+- **The verify pass: `ok: true`** (2026-12-23, 01:39 to 02:07 UTC). The whole matrix, budget included, in one run at the same commit:
+  every check in all six cells matched its blessed digest, 0 failures, nothing unpinned. `compare.mjs` 20/20 on each
+  backend, the simulation is Node's in all six cells, and the looks' SSIM verdict passes. Files: `results/ab-t-0751/verify/`.
+  One AB-T-0589 incident: in Chromium on WebGPU the export after a still held an odd frame while another app's web view
+  used the GPU; the rerun and the next load were clean, and so were 40 repeats of that check afterwards.
+
 ## M4's checks as they land
 
 - **Check 1, scripts** (W4, AB-T-0576): the same script gives the same sequence, byte for byte, in every runtime.
