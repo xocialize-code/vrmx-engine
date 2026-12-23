@@ -11,9 +11,9 @@ test('a whole row comes through as it is, with no error added', () => {
 });
 
 test('reading the result threw: the row has nothing else, and the load says why', () => {
-  const load = loadFromRow({ case: 'mode=frames', origin: 'scheme', timedOut: false, jsError: 'A JavaScript exception occurred' });
+  const load = loadFromRow({ case: 'mode=frames', origin: 'scheme', timedOut: false, jsError: 'RangeError: Out of memory' });
   assert.equal(load.result, null);
-  assert.deepEqual(load.errors, ["runner: the result couldn't be read: A JavaScript exception occurred"]);
+  assert.deepEqual(load.errors, ["runner: the result couldn't be read: RangeError: Out of memory"]);
   assert.equal(verdicts({ errors: load.errors }).noErrors, false);
 });
 

@@ -115,7 +115,7 @@ final class Spike: NSObject, NSApplicationDelegate, WKNavigationDelegate {
                 guard let self else { return }
                 var row: [String: Any] = ["case": item.query, "origin": item.origin, "timedOut": timedOut]
                 if let navError = self.navError { row["navError"] = navError }
-                if let error { row["jsError"] = error.localizedDescription }
+                if let error { row["jsError"] = Self.reason(error) }
                 if let s = value as? String, let d = s.data(using: .utf8), var obj = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
                     if let png = obj.removeValue(forKey: "png") as? String, let comma = png.firstIndex(of: ","),
                        let bytes = Data(base64Encoded: String(png[png.index(after: comma)...])) {
@@ -132,6 +132,13 @@ final class Spike: NSObject, NSApplicationDelegate, WKNavigationDelegate {
                 self.next()
             }
         }
+    }
+
+    /// What the page threw. WebKit's localizedDescription is "A JavaScript exception occurred" for every exception; the
+    /// exception's own message is in userInfo. Other errors (the web content process ended) have no such key.
+    static func reason(_ error: Error) -> String {
+        let message = (error as NSError).userInfo["WKJavaScriptExceptionMessage"] as? String
+        return message.flatMap { $0.isEmpty ? nil : $0 } ?? error.localizedDescription
     }
 
     func finish() {

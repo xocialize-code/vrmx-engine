@@ -719,8 +719,9 @@ scheme origin's timer resolves 1 ms (AB-L-0346), and each WKWebView load is a fr
 - **A WKWebView result that is lost says why.** The harness's own error comes first in the load's `errors` and on its log
   line: `runner: the result couldn't be read: …`, or `runner: the page failed: …` when the page didn't load or its process
   ended ([`harness-row.mjs`](harness-row.mjs), tested in `test/harness-row.test.mjs`). The runner used to drop both, so a
-  lost result had no errors and even passed `noErrors`. For the first, WebKit's text is only "A JavaScript exception
-  occurred", whatever was thrown.
+  lost result had no errors and even passed `noErrors`. The first gives the exception's own text ("RangeError: Out of
+  memory"). A harness app built before 2026-12-23 gives only "A JavaScript exception occurred", whatever was thrown:
+  rebuild it (`spike-cinematics/mac/scripts/build.sh`).
 
 ### The look between backends: SSIM ≥ 0.98 at 1080p, translucency aside
 
