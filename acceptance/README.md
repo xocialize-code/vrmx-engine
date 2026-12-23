@@ -916,6 +916,25 @@ AB-R-1073 (repro 5 on this beta). **The verify summary has `ok: false`**, for th
   One AB-T-0589 incident: in Chromium on WebGPU the export after a still held an odd frame while another app's web view
   used the GPU; the rerun and the next load were clean, and so were 40 repeats of that check afterwards.
 
+### AB-A-0370: world hashes re-blessed for VRMX-I 0.3 (2026-12-22, M5 Max, macOS 27.4 beta 26D5036g)
+
+- **What moved: world hashes only.** The cafe's sword is a `.vrmxw` with a world form now, so it has a state, `held`, while
+  it lies on the counter; before it had none. Stepping the cafe 900 steps at f229050 and at 1f77820 and comparing the
+  whole state at four points, that is the only value that differs. It is in every world hash, so all eleven `acceptance`
+  items and the `particlesFinal` item of `frames` change, in every cell and in Node.
+- **What didn't: every picture.** The other 511 items in `canonical.json` came out the same: the still, the film's frames, the
+  readbacks, the looks, the thumbnails and the editor's export, in all six cells. `acceptance` is `35565e5a` → `7b7c6403` in every cell.
+- **The bless** ran at 1f77820, clean tree (`--bless --keep-going`, the six digest checks; `budget` wasn't run). `compare.mjs`
+  20/20 on each backend, and the simulation is Node's in all six cells. Files: `results/ab-a-0370/bless/`.
+- **Two checks showed odd frames first** (AB-T-0666's kind), and an entry is only written when every load agrees. A
+  first run stopped at the film in Chromium on WebGPU, where 2 of 3 loads were odd; in the full run after it both were clean. The film
+  over the scheme origin on WebGPU took five tries: 7 of its 13 loads had odd frames, nearly always one, at a different
+  place each time. The editor's export over loopback on WebGPU had one odd load in two; its entry has no world hash and is unchanged, and a second run
+  matched it twice.
+- **The change isn't the cause.** The same film check at f229050 and at 1f77820 in turn, eight rounds on the same machine:
+  first loads odd in 4 of 8 before the change and 2 of 8 after it. Over the scheme origin that is far more often than the 5 of
+  138 for the export after a still in Chromium (AB-R-1322). Files: `results/ab-a-0370/control/frames.json`.
+
 ## M4's checks as they land
 
 - **Check 1, scripts** (W4, AB-T-0576): the same script gives the same sequence, byte for byte, in every runtime.

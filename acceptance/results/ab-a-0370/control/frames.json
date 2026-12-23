@@ -1,0 +1,420 @@
+{
+ "what": "frames, wkwebview-scheme on WebGPU: the engine before (f229050) and after (1f77820) VRMX-I 0.3, in turn, one load a round and its rerun when odd; Microsoft Edge in use",
+ "rounds": 8,
+ "loads": [
+  {
+   "round": 1,
+   "commit": "f229050",
+   "load": "load 1",
+   "at": 1798005276729,
+   "odd": true,
+   "digest": "b631cad708b45248",
+   "differ": [
+    "particlesFrames"
+   ],
+   "failed": [],
+   "framesDiffer": [],
+   "gpuUtil": {
+    "min": 0,
+    "median": 32,
+    "max": 45
+   }
+  },
+  {
+   "round": 1,
+   "commit": "f229050",
+   "load": "rerun of load 1",
+   "at": 1798005321370,
+   "odd": true,
+   "digest": "09d40b409b085c2b",
+   "differ": [
+    "filmSecond"
+   ],
+   "failed": [
+    "filmTwiceIdentical"
+   ],
+   "framesDiffer": [
+    162,
+    612,
+    834
+   ],
+   "gpuUtil": {
+    "min": 26,
+    "median": 34,
+    "max": 56
+   }
+  },
+  {
+   "round": 1,
+   "commit": "1f77820",
+   "load": "load 1",
+   "at": 1798005367419,
+   "odd": false,
+   "digest": "c8460a5f50275da0",
+   "differ": [],
+   "failed": [],
+   "framesDiffer": [],
+   "gpuUtil": {
+    "min": 0,
+    "median": 33,
+    "max": 45
+   }
+  },
+  {
+   "round": 2,
+   "commit": "f229050",
+   "load": "load 1",
+   "at": 1798005501844,
+   "odd": false,
+   "digest": "f98c6994fc727c02",
+   "differ": [],
+   "failed": [],
+   "framesDiffer": [],
+   "gpuUtil": {
+    "min": 0,
+    "median": 33,
+    "max": 53
+   }
+  },
+  {
+   "round": 2,
+   "commit": "1f77820",
+   "load": "load 1",
+   "at": 1798005412054,
+   "odd": true,
+   "digest": "404ae87ab4d773f0",
+   "differ": [
+    "film"
+   ],
+   "failed": [
+    "filmTwiceIdentical"
+   ],
+   "framesDiffer": [
+    628
+   ],
+   "gpuUtil": {
+    "min": 0,
+    "median": 33,
+    "max": 45
+   }
+  },
+  {
+   "round": 2,
+   "commit": "1f77820",
+   "load": "rerun of load 1",
+   "at": 1798005456434,
+   "odd": false,
+   "digest": "c8460a5f50275da0",
+   "differ": [],
+   "failed": [],
+   "framesDiffer": [],
+   "gpuUtil": {
+    "min": 4,
+    "median": 33,
+    "max": 45
+   }
+  },
+  {
+   "round": 3,
+   "commit": "f229050",
+   "load": "load 1",
+   "at": 1798005546624,
+   "odd": false,
+   "digest": "f98c6994fc727c02",
+   "differ": [],
+   "failed": [],
+   "framesDiffer": [],
+   "gpuUtil": {
+    "min": 0,
+    "median": 33,
+    "max": 46
+   }
+  },
+  {
+   "round": 3,
+   "commit": "1f77820",
+   "load": "load 1",
+   "at": 1798005591334,
+   "odd": false,
+   "digest": "c8460a5f50275da0",
+   "differ": [],
+   "failed": [],
+   "framesDiffer": [],
+   "gpuUtil": {
+    "min": 0,
+    "median": 33,
+    "max": 44
+   }
+  },
+  {
+   "round": 4,
+   "commit": "f229050",
+   "load": "load 1",
+   "at": 1798005680654,
+   "odd": true,
+   "digest": "8d7548cf81e6f02b",
+   "differ": [
+    "film"
+   ],
+   "failed": [
+    "filmTwiceIdentical"
+   ],
+   "framesDiffer": [
+    2,
+    761
+   ],
+   "gpuUtil": {
+    "min": 0,
+    "median": 32,
+    "max": 45
+   }
+  },
+  {
+   "round": 4,
+   "commit": "f229050",
+   "load": "rerun of load 1",
+   "at": 1798005724691,
+   "odd": true,
+   "digest": "ba3b226338d60409",
+   "differ": [
+    "filmSecond"
+   ],
+   "failed": [
+    "filmTwiceIdentical"
+   ],
+   "framesDiffer": [
+    653,
+    792
+   ],
+   "gpuUtil": {
+    "min": 6,
+    "median": 35,
+    "max": 55
+   }
+  },
+  {
+   "round": 4,
+   "commit": "1f77820",
+   "load": "load 1",
+   "at": 1798005635885,
+   "odd": false,
+   "digest": "c8460a5f50275da0",
+   "differ": [],
+   "failed": [],
+   "framesDiffer": [],
+   "gpuUtil": {
+    "min": 0,
+    "median": 33,
+    "max": 45
+   }
+  },
+  {
+   "round": 5,
+   "commit": "f229050",
+   "load": "load 1",
+   "at": 1798005771430,
+   "odd": false,
+   "digest": "f98c6994fc727c02",
+   "differ": [],
+   "failed": [],
+   "framesDiffer": [],
+   "gpuUtil": {
+    "min": 0,
+    "median": 33,
+    "max": 43
+   }
+  },
+  {
+   "round": 5,
+   "commit": "1f77820",
+   "load": "load 1",
+   "at": 1798005816461,
+   "odd": false,
+   "digest": "c8460a5f50275da0",
+   "differ": [],
+   "failed": [],
+   "framesDiffer": [],
+   "gpuUtil": {
+    "min": 0,
+    "median": 34,
+    "max": 46
+   }
+  },
+  {
+   "round": 6,
+   "commit": "f229050",
+   "load": "load 1",
+   "at": 1798005953119,
+   "odd": true,
+   "digest": "2df8c561527fe38d",
+   "differ": [
+    "film"
+   ],
+   "failed": [
+    "filmTwiceIdentical"
+   ],
+   "framesDiffer": [
+    190,
+    679
+   ],
+   "gpuUtil": {
+    "min": 0,
+    "median": 34,
+    "max": 50
+   }
+  },
+  {
+   "round": 6,
+   "commit": "f229050",
+   "load": "rerun of load 1",
+   "at": 1798005999039,
+   "odd": false,
+   "digest": "f98c6994fc727c02",
+   "differ": [],
+   "failed": [],
+   "framesDiffer": [],
+   "gpuUtil": {
+    "min": 7,
+    "median": 34,
+    "max": 53
+   }
+  },
+  {
+   "round": 6,
+   "commit": "1f77820",
+   "load": "load 1",
+   "at": 1798005861155,
+   "odd": true,
+   "digest": "4d27216a14cacca7",
+   "differ": [
+    "filmSecond"
+   ],
+   "failed": [
+    "filmTwiceIdentical"
+   ],
+   "framesDiffer": [
+    748
+   ],
+   "gpuUtil": {
+    "min": 0,
+    "median": 33,
+    "max": 44
+   }
+  },
+  {
+   "round": 6,
+   "commit": "1f77820",
+   "load": "rerun of load 1",
+   "at": 1798005905979,
+   "odd": true,
+   "digest": "618da2073fe52281",
+   "differ": [
+    "film",
+    "filmSecond"
+   ],
+   "failed": [
+    "filmTwiceIdentical"
+   ],
+   "framesDiffer": [
+    164,
+    479,
+    617,
+    619,
+    625,
+    676,
+    700
+   ],
+   "gpuUtil": {
+    "min": 0,
+    "median": 35,
+    "max": 49
+   }
+  },
+  {
+   "round": 7,
+   "commit": "f229050",
+   "load": "load 1",
+   "at": 1798006044774,
+   "odd": true,
+   "digest": "68b896918ab71998",
+   "differ": [
+    "film"
+   ],
+   "failed": [
+    "filmTwiceIdentical"
+   ],
+   "framesDiffer": [
+    114
+   ],
+   "gpuUtil": {
+    "min": 0,
+    "median": 33,
+    "max": 47
+   }
+  },
+  {
+   "round": 7,
+   "commit": "f229050",
+   "load": "rerun of load 1",
+   "at": 1798006088772,
+   "odd": false,
+   "digest": "f98c6994fc727c02",
+   "differ": [],
+   "failed": [],
+   "framesDiffer": [],
+   "gpuUtil": {
+    "min": 5,
+    "median": 33,
+    "max": 47
+   }
+  },
+  {
+   "round": 7,
+   "commit": "1f77820",
+   "load": "load 1",
+   "at": 1798006134884,
+   "odd": false,
+   "digest": "c8460a5f50275da0",
+   "differ": [],
+   "failed": [],
+   "framesDiffer": [],
+   "gpuUtil": {
+    "min": 0,
+    "median": 33,
+    "max": 44
+   }
+  },
+  {
+   "round": 8,
+   "commit": "f229050",
+   "load": "load 1",
+   "at": 1798006224657,
+   "odd": false,
+   "digest": "f98c6994fc727c02",
+   "differ": [],
+   "failed": [],
+   "framesDiffer": [],
+   "gpuUtil": {
+    "min": 0,
+    "median": 33,
+    "max": 45
+   }
+  },
+  {
+   "round": 8,
+   "commit": "1f77820",
+   "load": "load 1",
+   "at": 1798006179940,
+   "odd": false,
+   "digest": "c8460a5f50275da0",
+   "differ": [],
+   "failed": [],
+   "framesDiffer": [],
+   "gpuUtil": {
+    "min": 0,
+    "median": 33,
+    "max": 58
+   }
+  }
+ ]
+}
