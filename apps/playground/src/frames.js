@@ -8,7 +8,7 @@
 //   film        the morning film (sequences/cafe-morning.vrmxs, with the espresso's steam) exported twice through
 //               exportTake to a hash sink, each on a fresh host and world: the two must agree frame for frame
 //   still       captureStill against the canvas's own pixels (toDataURL in the drawing task): the same image, the right
-//               way up
+//               way up; and the view after it still draws: its canvas changes when its scene is hidden
 //   readback    the readback's cost per frame at 1080p and 4K: in the export loop (read frame n, take n − 1) and after
 //               a finished frame
 // Frames are exact per engine: Chromium's and WebKit's differ (AB-T-0554 gotcha 10), so the runners compare each
@@ -21,6 +21,7 @@ import { exportTake, hashSink, hashFrame, readbackFor, captureStill, toImageRGBA
 import { captureWorld, restoreWorld, worldHashes, hashValue, packRun } from '@vrmxg/snapshot';
 import { buildWorld, loadSample } from './world.js';
 import { runParticles, withParticleLoad, PARTICLE_STEPS, PARTICLE_SNAPSHOT_AT } from './acceptance.js';
+import { shownAndHidden, changedShare, capKept } from './frames-rules.js';
 
 // ?wgsl=1 (AB-T-0589): every shader module each device compiles (label, code), so filmRepeat can say whether an odd
 // export compiled anything the others didn't (the spike's gotcha 6 hunt)
@@ -134,14 +135,16 @@ export async function particlesRendered({ R, sample, opts, backend, post = null,
  * M4 W3 (acceptance/matrix.mjs): `canon`, the canonical frame hashes for this backend and runtime; a frame of either
  * export that differs from its canonical hash comes back in `odd` (which export, the frame, both hashes, its 16 × 9 tile
  * hashes and its image at full size; four per export at most). `keepFrames` returns those frames' images from both exports
- * whatever their hashes (a rerun's, to set beside the odd ones). `frameHashes` is the first export's list.
+ * whatever their hashes (a rerun's, to set beside the odd ones): the first KEEP_MAX of them (frames-rules.js), with
+ * `keptLeftOut` the number left out. `frameHashes` is the first export's list.
  * @param {{ R: any, sample: any, opts: any, backend: string, post?: any, size?: string, fps?: string, frames?: number | null, audio?: boolean, canon?: string[] | null, keepFrames?: number[] }} o
  */
 export async function filmExport({ R, sample, opts, backend, post = null, size = '1080p', fps = '24', frames = null, audio = true, canon = null, keepFrames = [] }) {
   const [width, height] = SIZES[size], rate = RATES[fps];
   const S = await loadSample(sample.bytes, 'sequences/cafe-morning.vrmxs');
   let shot = null;
-  const odd = [], kept = [], keep = new Set(keepFrames);
+  const { keep: keepList, leftOut: keptLeftOut } = capKept(keepFrames);
+  const odd = [], kept = [], keep = new Set(keepList);
   const TX = 16, TY = 9, tw = width / TX, th = height / TY;
   const tiles = (bytes) => {
     const u = new Uint32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength >> 2), out = new Uint32Array(TX * TY);
@@ -178,7 +181,7 @@ export async function filmExport({ R, sample, opts, backend, post = null, size =
     size: [width, height], fps, frames: x.frames, first: pick(x), second: pick(y),
     identical: !differ.length && x.frameHashes.length === y.frameHashes.length && x.audioHash === y.audioHash,
     framesDiffer: differ.slice(0, 20), worldSame: x.worldAt.join() === y.worldAt.join(), shot,
-    frameHashes: x.frameHashes, ...(canon ? { canonChecked: true, odd } : {}), ...(keep.size ? { kept } : {}),
+    frameHashes: x.frameHashes, ...(canon ? { canonChecked: true, odd } : {}), ...(keep.size ? { kept, keptLeftOut } : {}),
   };
 }
 
@@ -186,7 +189,10 @@ export async function filmExport({ R, sample, opts, backend, post = null, size =
  * captureStill against the canvas itself: the view host drawn at the still's size, its canvas read with toDataURL in the
  * drawing task (the frame just drawn, AB-L-0372) and decoded, against captureStill's RGBA. Opaque pixels must be equal
  * (a PNG round trip keeps them exact), so a still that came out flipped or shifted shows at once. Then the view must
- * still follow a resize: a still draws into an output target on the view's own renderer.
+ * still follow a resize (`viewFollows`) and still draw: a still draws into an output target on the view's own renderer,
+ * and three leaves that target set, so without the readback putting it back every later draw misses the canvas and the
+ * view stays blank or frozen at the right size (AB-L-0435). `viewChanged` is the share of the canvas's pixels that
+ * change when the view's scene is hidden (0: the view no longer draws), `viewContent` the share with anything in them.
  * The view is given a real size first. In Chromium a WebGPU canvas still at the browser's default 300×150 when an
  * output target is drawn stopped following resizes (toDataURL kept giving 300×150); a sized view never did.
  * @param {any} host the playground's view host, a tree attached @param {HTMLCanvasElement} canvas its canvas
@@ -207,8 +213,8 @@ export async function stillCheck(host, canvas, { width = 640, height = 360, view
   const still = await captureStill(host, { width, height });
   const again = await captureStill(host, { width, height });
   // the view after the stills: it must have its own size back and keep drawing
-  host.advanceNodeFrame(); host.render(1, false);
-  const after = await decode(canvas.toDataURL('image/png'));
+  const live = shownAndHidden(host, () => canvas.toDataURL('image/png'));
+  const after = await decode(live.shown), hidden = await decode(live.hidden);
   r.setPixelRatio(ratio); host.resize(was.width / ratio, was.height / ratio); host.render(1, false);
   const ref = (await decode(url)).data;
   let opaque = 0, differ = 0, max = 0, flippedDiffer = 0;
@@ -231,7 +237,8 @@ export async function stillCheck(host, canvas, { width = 640, height = 360, view
   }
   return {
     size: [width, height], hash: h(still.rgba), repeats: h(again.rgba) === h(still.rgba), pixels: width * height, opaque, differ, maxDiff: max,
-    upsideDownWouldDiffer: flippedDiffer, viewAfter: [after.w, after.h], viewFollows: after.w === view[0] && after.h === view[1], shots,
+    upsideDownWouldDiffer: flippedDiffer, viewAfter: [after.w, after.h], viewFollows: after.w === view[0] && after.h === view[1],
+    viewChanged: changedShare(after.data, hidden.data), viewContent: content(after.data), shots,
   };
 }
 

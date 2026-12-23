@@ -17,7 +17,8 @@
 // (apps/playground/scripts/gpu-load.mjs) per load. Every load must match the canonical digest for its backend and
 // runtime (canonical.json). A load that doesn't is rerun once: if the rerun matches and the failed load ran under another
 // process's GPU load, it is reported as AB-T-0589 (the macOS beta's Metal issue); if the rerun fails too, or the GPU was
-// quiet, the matrix stops there and exits 1. The failed load's frame, tiles and differing pixels are logged.
+// quiet, the matrix stops there and exits 1. The failed load's frame, tiles and differing pixels are logged; when many film
+// frames differ (a three upgrade: all of them), images are kept of a few and the rest are counted (`keptFrames.leftOut`).
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -30,6 +31,7 @@ import { classifyLoad, classifyRerun } from './classify.mjs';
 import { snapshot, summarise } from '../apps/playground/scripts/gpu-load.mjs';
 import { compareStills } from '../apps/playground/scripts/post-compare.mjs';
 import { verdicts as framesVerdicts } from '../apps/playground/scripts/frames-verdicts.mjs';
+import { framesToKeep } from '../apps/playground/src/frames-rules.js';
 
 const here = import.meta.dirname, root = path.join(here, '..');
 const dist = path.join(root, 'apps/playground/dist'), editorDist = path.join(root, 'apps/editor/dist');
@@ -159,7 +161,7 @@ function brief(check, r) {
   const x = r.result ?? {};
   if (check === 'acceptance') return { final: x.simulation?.final, rendered: x.rendered && { frames: x.rendered.frames, renderMs: x.rendered.renderMs, sameAsHeadless: x.rendered.sameAsHeadless, calls: x.rendered.calls, triangles: x.rendered.triangles, debug: x.rendered.debug && { colliders: x.rendered.debug.colliders, sensors: x.rendered.debug.sensors?.length, capsules: x.rendered.debug.capsules?.length }, post: x.rendered.post } };
   if (check === 'backends') return { size: x.size, stillMs: x.stillMs, stillMsWithRead: x.stillMsWithRead };
-  if (check === 'frames') return { particles: x.particles && { final: x.particles.final, distinctFrames: x.particles.distinctFrames, batch: x.particles.batch }, film: x.film && { frames: x.film.frames, first: x.film.first, second: x.film.second, framesDiffer: x.film.framesDiffer, odd: x.film.odd?.map(({ png, tiles, ...o }) => o) }, readback: x.readback, alpha: x.alpha };
+  if (check === 'frames') return { particles: x.particles && { final: x.particles.final, distinctFrames: x.particles.distinctFrames, batch: x.particles.batch }, film: x.film && { frames: x.film.frames, first: x.film.first, second: x.film.second, framesDiffer: x.film.framesDiffer, odd: x.film.odd?.map(({ png, tiles, ...o }) => o) }, still: x.still && { differ: x.still.differ, repeats: x.still.repeats, viewAfter: x.still.viewAfter, viewFollows: x.still.viewFollows, viewChanged: x.still.viewChanged, viewContent: x.still.viewContent }, readback: x.readback, alpha: x.alpha };
   if (check === 'post') return { stack: x.stack, size: x.size, costMs: x.costMs, mask: x.mask && { pixels: x.mask.pixels, share: x.mask.share, hidden: x.mask.hidden, objects: x.mask.objects }, looks: Object.fromEntries(Object.entries(x.looks ?? {}).map(([k, { png, ...l }]) => [k, l])) };
   if (check === 'coverage') return { shots: x.shots, sequenceHash: x.sequenceHash, restoredInReverse: x.restoredInReverse };
   if (check === 'budget') { const { mode, ua, origin, ...b } = x; return b; }
@@ -365,12 +367,13 @@ cells: for (const runtime of RUNTIMES) for (const backend of BACKENDS) {
         // ---- a load that isn't clean: log it, rerun once, classify (classify.mjs)
         const failed = { load, kind: first.row.kind, digest: first.row.digest, differ: first.row.differ, verdicts: Object.entries(first.row.verdicts).filter(([, v]) => !v).map(([k]) => k), gpuLoad: first.row.gpuLoad, underLoad: first.row.underLoad, errors: first.row.errors };
         const oddFrames = first.e.film?.odd ?? [];
-        const keep = [...new Set([...oddFrames.map((o) => o.frame), ...(first.e.film?.framesDiffer ?? []).slice(0, 4)])];
+        const { keep, leftOut } = framesToKeep(oddFrames, first.e.film?.framesDiffer ?? []);
         const tag = `${cell}-${check}-load${load}`;
         for (const k of first.row.differ) if (first.e.images[k]) savePng(path.join(oddDir, `${tag}-failed-${k}.png`), first.e.images[k]);
         for (const o of oddFrames) if (o.png) savePng(path.join(oddDir, `${tag}-failed-${o.export}-frame${o.frame}.png`), o.png);
         failed.oddFrames = oddFrames.map(({ png, ...o }) => o);
-        log(`${cell} ${check}: load ${load} ${failed.verdicts.length ? `fails ${failed.verdicts.join(', ')}` : 'differs'} (${first.row.kind}); the GPU was ${first.row.underLoad.why}; rerunning once`);
+        if (keep.length) failed.keptFrames = { frames: keep, leftOut };
+        log(`${cell} ${check}: load ${load} ${failed.verdicts.length ? `fails ${failed.verdicts.join(', ')}` : 'differs'} (${first.row.kind}); the GPU was ${first.row.underLoad.why}; rerunning once${keep.length ? `, keeping film frames ${keep.join(', ')}${leftOut ? ` (${leftOut} more differ, no images kept of them)` : ''}` : ''}`);
         const again = await one(`${query}${keep.length ? `&keepFrames=${keep.join(',')}` : ''}`, `rerun of load ${load}`);
         res.loads.push(again.row);
         // the differing pixels: the failed load's images against the rerun's, item by item and frame by frame
