@@ -40,13 +40,13 @@ render target instead and copies it out:
 | `read(slot)` | `copyTextureToBuffer` into one of a ring of 3 `MAP_READ` buffers (rows padded to 256 bytes: 1366 wide pads, 1080p and 4K don't), then `mapAsync`. A slot is idle, mapping or being taken; only an idle one can be read into or picked by `readNow` |
 | `take(slot, out)` | Waits for the map, copies the rows out tightly packed, unmaps (also when the copy throws), and only then frees the slot. `readNow(out)` reads and takes one idle slot (stills). `release()` mid-export (a cancel) leaves no unhandled rejection: a pending map rejects into its `take` only |
 | Rows and alpha | Rows top-down (a texture's order); `topDown` says so on both readbacks (WebGL's is `false`), `toImageRGBA(bytes, w, h, { topDown })` flips only WebGL's, and the export's job carries `topDown` for the shell's writer (`ExportSettings.topDown`). Colours are premultiplied on both backends (`premultiplied`): a red quad at opacity 0.5 over nothing reads back `[127, 0, 0, 128]` on each (the playground's alpha check), so `toImageRGBA` and the shell's ProRes 4444 unpremultiply treat them the same |
-| One target per renderer | In three r187 a second output target on a renderer never receives an output draw: it reads back zeros, even with the first one disposed, though `setRenderTarget` draws and clears land in it. `readbackFor` keeps one `GPUReadback` per renderer and resizes its one target for each size (`setSize`, refused while frames are outstanding); resizing works at every size and back. A new or resized target is checked with a probe (an empty scene with a white background through the output path, its middle pixel read back) before its first draw, and throws rather than export transparent black frames |
+| One target per renderer | three (r187 and r188) leaves an output target set as the render target after a draw, so a second output target receives nothing until that is put back: its draws go into the first (AB-L-0435, measured with three alone on both versions). `draw(fn)` puts it back now, and one target is still all it needs. `readbackFor` keeps one `GPUReadback` per renderer and resizes its one target for each size (`setSize`, refused while frames are outstanding); resizing works at every size and back. A new or resized target is checked with a probe (an empty scene with a white background through the output path, its middle pixel read back) before its first draw, and throws rather than export transparent black frames |
 | In `exportTake` | `await rb.draw(() => host.frameAt(step, α))`, read frame n, take n − 1 (`lag` up to 2 fits the ring of 3), `host.advanceNodeFrame()` per frame as `frameAt` does. `backend` is in the result and the shell's page timings |
 
-In Chromium a WebGPU canvas still at the browser's default 300×150 when an output target was drawn on its renderer
-stopped following resizes (`toDataURL` kept giving 300×150). A view with a real size kept drawing after any number of
-stills. The playground's still check gives the view a size first, and checks that the view follows a resize after the
-stills.
+Until AB-T-0751 a still on WebGPU stopped the view it was taken from, whatever its size: the same cause, since the view's
+draws went into the readback's target. In Chromium the canvas went blank on r187 and froze on r188; in WKWebView it froze
+on both. The playground's still check gives the view a size first, and checks that the view follows a resize after the
+stills; it compares the size, not the picture.
 
 Tests: `node --test test/` (the frame plan, the loop against a stand-in renderer and sink, the mix shift;
 `test/readback.test.mjs`: WebGPU's row order, padding and ring against a stand-in device that keeps WebGPU's rules,

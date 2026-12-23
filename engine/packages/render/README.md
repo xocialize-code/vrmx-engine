@@ -88,7 +88,7 @@ WebKit compiles a WebGPU pipeline the first time a draw needs it, and a draw wai
 Metal cache cleared) the sample cafe with Mira and Hana took 8.7 s to its first frame; the studio measured 10–12 s for its
 models, 0.13–0.18 s cached. `warmUp(object, { camera, draw })` does two things:
 1. `renderer.compileAsync` through the host's own copy of the view camera (its world transform and projection; compileAsync
-   frustum-culls) with every layer enabled; on WebGL through the post stack, for the composer's input buffer. r187's compileAsync skips what the
+   frustum-culls) with every layer enabled; on WebGL through the post stack, for the composer's input buffer. three's compileAsync skips what the
    camera's layers exclude, as `render` does, so "put it on a hidden layer and compile" compiles nothing on WebGPU. A model
    not in the host's scene yet compiles with the scene's lights and environment.
 2. On WebGPU, one draw nobody sees, into a throwaway target made like three's framebuffer target (or through the post

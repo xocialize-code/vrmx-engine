@@ -27,8 +27,8 @@ native.sin(1);                       // the engine's own, captured when the modu
   changed (they stayed identical across runtimes). Record the `dmath` version in saved shots and snapshots, and treat
   a version bump as a replay-breaking change.
 - Not covered, so still engine-dependent: `sinh`, `cosh`, `tanh`, `asinh`, `acosh`, `atanh`, `expm1`, `log1p`, `log2`,
-  `log10`. None is called inside a simulation step by three r187, three-vrm 3.5.5, postprocessing 6.39 or navcat 0.4
-  (counted 2026-11-17). Add one here, with tests, before simulation code uses it.
+  `log10`. None is called inside a simulation step by three r188, three-vrm 3.5.5, postprocessing 6.39 or navcat 0.4
+  (counted 2026-11-17 on r187; r188's `ceilPowerOfTwo` and `floorPowerOfTwo` call `log2`, from environment-map code only). Add one here, with tests, before simulation code uses it.
 - Trig arguments above about 1.6e6 (2^20·π/2) use a three-step Cody–Waite reduction, not Payne–Hanek: still
   deterministic, but less accurate.
 

@@ -74,8 +74,8 @@ function fakeGPU() {
     /**
      * Draws frame n's image (n counts renders) into the output target, or the canvas; the readback's probe scene draws
      * white without counting. A target resized since its texture was made gets a texture of the new size. A "dead"
-     * target (secondTargetsDead: r187's second output target) receives nothing. As in three, a draw into the output
-     * target leaves it set as the render target, where later draws then go.
+     * target (secondTargetsDead: a second output target while the first is still set, AB-L-0435) receives nothing. As in
+     * three, a draw into the output target leaves it set as the render target, where later draws then go.
      */
     render(scene) {
       const probe = scene?.name === 'readback-probe';
@@ -187,7 +187,7 @@ test('readbackFor: one WebGPU readback per renderer, its one output target resiz
   assert.ok(a instanceof GPUReadback);
   const target = a.target;
   assert.equal(readbackFor(host, 640, 360), a, 'another size: the same readback');
-  assert.equal(a.target, target, 'and the same target, resized (r187 draws nothing into a second output target)');
+  assert.equal(a.target, target, 'and the same target, resized (one target per renderer)');
   assert.deepEqual([a.target.width, a.target.height, a.width, a.height, a.bytesPerRow], [640, 360, 640, 360, 2560]);
   assert.equal(r.log.targets, 1, 'one target ever made on this renderer');
   assert.notEqual(readbackFor(other, 1920, 1080), a, 'another renderer, its own');
@@ -202,7 +202,7 @@ test('readbackFor: one WebGPU readback per renderer, its one output target resiz
   assert.notEqual(readbackFor({ renderer: gl }, 8, 8), g);
 });
 
-test('a target that receives no output draw (r187\'s second output target) throws at the probe instead of reading empty frames', async () => {
+test('a target that receives no output draw (a second output target while the first is still set) throws at the probe instead of reading empty frames', async () => {
   const r = fakeGPU();
   r.secondTargetsDead = true;
   const first = new GPUReadback(r, 8, 4);

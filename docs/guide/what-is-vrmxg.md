@@ -62,7 +62,7 @@ Guides for the creator and the editor are not written yet: both apps are still c
 | Part | What |
 |---|---|
 | Rendering | three.js r188. WebGPU where the page has it, WebGL as a tested fallback |
-| Characters | `@pixiv/three-vrm` 3.5.5, vendored, with MToon materials on both renderers |
+| Characters | `@pixiv/three-vrm`: the loader vendored at 3.5.5, with MToon materials on both renderers (WebGPU's from 3.7.0) |
 | Physics | Rapier's deterministic build, behind the engine's adapter |
 | Navigation, particles | navcat and three.quarks, each behind a deterministic adapter |
 | Apps | Vue 3 and Vite, with the engine kept outside Vue |

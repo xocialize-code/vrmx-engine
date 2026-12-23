@@ -329,7 +329,7 @@ export class RenderHost {
    * cafe with Mira and Hana makes the first frame take 8.7 s in a fresh WKWebView (the studio measured 10–12 s for its
    * models; 0.13–0.18 s once cached), and a frame that meets an uncompiled pipeline waits for it. Two steps:
    *   1. `renderer.compileAsync`: every material's pipeline, compiled in parallel without drawing or blocking the page.
-   *      In r187 it skips what the camera's layers exclude (as render does), so a model kept on a hidden layer would
+   *      It skips what the camera's layers exclude (as render does), so a model kept on a hidden layer would
    *      compile nothing: it compiles through the host's own copy of the view camera (its world transform and
    *      projection; compileAsync frustum-culls) with every layer enabled. A model not yet in the host's scene compiles
    *      with the scene's lights and environment (compileAsync's target scene). On WebGL through the post stack it
@@ -382,9 +382,10 @@ export class RenderHost {
   }
 
   /**
-   * warmUp's compile camera: one per host (r187 keys render objects by camera, so a fresh one per call would leave a
-   * set per mesh behind), given the view camera's world transform and projection (a Camera node's three camera is a
-   * child of the node, and compileAsync frustum-culls) and every layer.
+   * warmUp's compile camera: one per host, reused by every call (three r187 and r188 key render objects by object,
+   * material, render context and lights, not by camera, so its draws meet what it compiled), given the
+   * view camera's world transform and projection (a Camera node's three camera is a child of the node, and compileAsync
+   * frustum-culls) and every layer.
    */
   _lensFor(view) {
     if (!this._lens || this._lens.constructor !== view.constructor) this._lens = view.clone(false);

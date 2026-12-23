@@ -14,7 +14,7 @@
 //
 // AB-A-0335: WebGPU without the post stack goes this way too. There three draws a frame with tone mapping into its
 // framebuffer target and tone-maps that whole target on its way to the canvas, so the aids drawn after the frame were
-// tone-mapped with it (`toneMapped: false` does nothing on r187's WebGPURenderer): the selection outline's #ff9a1f
+// tone-mapped with it (`toneMapped: false` does nothing on three's WebGPURenderer, r188 included): the selection outline's #ff9a1f
 // reached the canvas as #f19221 under Neutral (acceptance/m6/aids-tonemap.mjs). So the frame is drawn into a linear
 // half-float target (multisampled as the canvas would be), and this pass gives it the renderer's tone mapping and sRGB
 // output (three's own renderOutput, as its output pass would) before laying the aids over it untouched.
