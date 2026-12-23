@@ -83,7 +83,7 @@ export class Playground {
 
   /**
    * The render host on the chosen backend. WebGL is the M3 playground exactly: the pmndrs post stack and troika's
-   * speech bubbles. WebGPU (M4 W0) draws the scene and its characters (the patched MToonNodeMaterial) through the TSL
+   * speech bubbles. WebGPU (M4 W0) draws the scene and its characters (three-vrm's MToonNodeMaterial) through the TSL
    * post stack (M4 W1), without bubbles (troika's shaders are WebGL's; the captions still show every line).
    */
   async _makeHost({ preserveDrawingBuffer, backend }) {

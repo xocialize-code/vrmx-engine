@@ -1,16 +1,13 @@
 // M4 W0 (AB-T-0572) in Node: the backend choice, the query switch, and one test per WebGPU gotcha W0 covers
 // (AB-T-0554's gotcha 1, the node frame per offline frame, and gotcha 6, the warm-up renderer), plus the room
-// environment's PMREM, the drawing-buffer size and the three-vrm patch. Node has no WebGPU, so the renderer is a
-// stand-in for three/webgpu's that keeps the parts the host touches; the canary tests read three r187 itself, so a
+// environment's PMREM, the drawing-buffer size and three-vrm's MToonNodeMaterial. Node has no WebGPU, so the renderer is a
+// stand-in for three/webgpu's that keeps the parts the host touches; the canary tests read three r188 itself, so a
 // three upgrade that moves what the workarounds lean on fails here. Real WebGPU: the playground (apps/playground,
 // ?renderer=webgpu) in Chromium and WKWebView.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import os from 'node:os';
-import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { installPortableMath } from '@vrmxg/dmath';
 import { m0Registry } from '@vrmxg/registry/m0';
@@ -171,7 +168,7 @@ test('AB-A-0335: warmUp compiles through a camera with every layer on, then draw
   calls.length = 0;
   await host.warmUp(undefined, { draw: false });
   assert.deepEqual(calls.map((c) => [c.kind, c.object === host.scene, c.targetScene]), [['compile', true, null]]);
-  assert.equal(calls[0].lens, compile.lens, 'one compile camera per host (r187 keys render objects by camera)');
+  assert.equal(calls[0].lens, compile.lens, 'one compile camera per host (three keys render objects by camera)');
   const standIn = new RenderHost({ renderer: { setPixelRatio() {}, shadowMap: {}, render() {}, dispose() {} } });
   assert.deepEqual(await standIn.warmUp(), { ms: 0, skipped: true });
   host.lost = { api: 'WebGPU', reason: null, message: 'gone' };
@@ -362,15 +359,18 @@ test('gotcha 1 on WebGL is a no-op, and a WebGPURenderer without the private nod
   assert.throws(() => host.advanceNodeFrame(), /nodeFrame\.update is gone/);
 });
 
-test('canary: three r187 still advances nodeFrame only in its own rAF loop, through the private renderer._nodes', async () => {
+test('canary: three r188 still advances nodeFrame by itself only in its own rAF loop, and the host can through renderer._nodes', async () => {
   const require = createRequire(import.meta.url);
   const threeDir = require.resolve('three').replace(/build\/three\.cjs$/, '');
   const pkg = JSON.parse(fs.readFileSync(`${threeDir}package.json`, 'utf8'));
-  assert.equal(pkg.version, '0.187.0', 'three moved: recheck AB-T-0554 gotchas 1 and 6 (and every gotcha test) before bumping');
+  assert.equal(pkg.version, '0.188.0', 'three moved: recheck AB-T-0554 gotchas 1 and 6 (and every gotcha test) before bumping');
   const src = (p) => fs.readFileSync(`${threeDir}${p}`, 'utf8');
   const renderer = src('src/renderers/common/Renderer.js'), animation = src('src/renderers/common/Animation.js');
   assert.match(renderer, /this\._nodes = new NodeManager\(/, 'the host reaches renderer._nodes.nodeFrame');
-  assert.match(animation, /requestAnimationFrame\( update \)[\s\S]*this\.nodes\.nodeFrame\.update\(\)/, 'only the rAF loop advances nodeFrame');
+  assert.match(animation, /requestAnimationFrame\( update \)[\s\S]*frameAutoUpdate === true \) \{\s*this\.updateFrame\(\)/, 'by itself, only the rAF loop advances nodeFrame');
+  // r188's public call for an offline frame (mrdoob/three.js#35621): advanceNodeFrame can move to it. It also resets
+  // renderer.info and resolves timestamps, which the host's own call doesn't
+  assert.match(renderer, /\n\tupdateFrame\( deltaTime \) \{/);
   const { NodeFrame } = await import('three/webgpu');
   const nf = new NodeFrame(); const id = nf.frameId; nf.update();
   assert.equal(nf.frameId, id + 1);
@@ -436,23 +436,21 @@ test('M4 W1: create({ post: { loadCube } }) makes the backend\'s own stack (TSL 
   assert.equal(stand.post, null);
 });
 
-// ---------------------------------------------------------------- the three-vrm patch
+// ---------------------------------------------------------------- three-vrm's MToonNodeMaterial
 
-test('the three-vrm patch is applied on install: MToonNodeMaterial loads on r187 and carries the load fix and five fidelity fixes', async () => {
+test('three-vrm\'s MToonNodeMaterial loads and carries the fixes the engine used to patch in (AB-D-0274; upstream since 3.7.0)', async () => {
   const require = createRequire(import.meta.url);
-  const file = require.resolve('@pixiv/three-vrm/nodes').replace(/index\.cjs$/, 'index.module.js'); // resolves the CJS path; read the ES module beside it
-  const text = fs.readFileSync(file, 'utf8');
-  assert.equal((text.match(/VRMXG patch/g) ?? []).length, 18, 'AB-T-0553\'s six lines and patch 5\'s twelve (AB-T-0586)');
-  for (const n of [1, 2, 3, 4, 5]) assert.match(text, new RegExp(`VRMXG patch ${n}`), `fix ${n}`);
-  // stock 3.5.5 fails to link on r187 (transformedNormalView is gone): importing at all proves the load fix
-  const { MToonNodeMaterial } = await import('@pixiv/three-vrm/nodes');
-  const m = new MToonNodeMaterial();
-  assert.equal(m.isMToonNodeMaterial, true);
-  const { PATCHES, inspect } = await import('../../../../scripts/patch-three-vrm.mjs');
-  assert.deepEqual(PATCHES.map((p) => inspect(p).state), ['patched', 'patched']);
+  const cjs = require.resolve('@pixiv/three-vrm/nodes'); // the CommonJS build; the ES module is beside it
+  const text = fs.readFileSync(cjs.replace(/index\.cjs$/, 'index.module.js'), 'utf8');
+  // if a release changes one of these lines, compare the WebGL and WebGPU stills again before loosening it
+  assert.match(text, /matcapUV\.mul\(vec2\d*\(1, -1\)\)/, 'matcap U not mirrored (pixiv/three-vrm#1904)');
+  assert.match(text, /const viewDir = positionView\.normalize\(\)/, 'the rim\'s view direction per fragment (#1905)');
+  assert.match(text, /mix\(vec3\(1\), BRDF_Lambert\(\{ diffuseColor: irradiance \}\), rimLightingMix\)/, 'ambient light in the rim lighting mix (#1906)');
+  assert.match(text, /refUVAnimationMaskTexture\)\.context\([^\n]*\)\.b;/, 'the UV-animation mask reads B (#1907)');
+  for (const { MToonNodeMaterial } of [await import('@pixiv/three-vrm/nodes'), require(cjs)]) assert.equal(new MToonNodeMaterial().isMToonNodeMaterial, true);
 });
 
-// ---------------------------------------------------------------- patch 5: shadows in the toon shading (AB-T-0586)
+// ---------------------------------------------------------------- MToon's shadows in the toon shading (AB-T-0586, pixiv/three-vrm#1912)
 
 /** MToonLightingModel.direct with a stand-in light node; what it hands getDiffuse (lightColor, and shading's inputs). */
 async function directWith(lightNode, lightColor, context = {}) {
@@ -465,11 +463,11 @@ async function directWith(lightNode, lightColor, context = {}) {
   return { lightColor: call.lightColor, shadow: inputs(call.shading).shadow };
 }
 
-test('patch 5: a shadowed MToon fragment keeps the full light and takes the shadow into its toon shading (shade colour, as GLSL)', async () => {
+test('MToonNodeMaterial: a shadowed MToon fragment keeps the full light and takes the shadow into its toon shading (shade colour, as GLSL)', async () => {
   const { float, vec3, uniform } = await import('three/tsl');
   const base = uniform(vec3(1, 0.9, 0.8)), shadowNode = float(0.25), shadowed = base.mul(shadowNode);
   const calls = [];
-  // a light whose colour three (r187) has multiplied by the receiving object's shadow; setupDirect adds its attenuation
+  // a light whose colour three has multiplied by the receiving object's shadow; setupDirect adds its attenuation
   const lightNode = { shadowNode, baseColorNode: base, colorNode: shadowed, setupDirect() { const c = this.colorNode.mul(0.5); calls.push({ colorNode: this.colorNode, lightColor: c }); return { lightColor: c }; } };
   const r = await directWith(lightNode, shadowed.mul(0.5));
   assert.equal(calls.length, 1);
@@ -479,7 +477,7 @@ test('patch 5: a shadowed MToon fragment keeps the full light and takes the shad
   assert.equal(lightNode.colorNode, shadowed, 'the light node is left as three set it');
 });
 
-test('patch 5: a light that casts no shadow on this object (or a custom getShadow pass) is left as it was', async () => {
+test('MToonNodeMaterial: a light that casts no shadow on this object (or a custom getShadow pass) is left as it was', async () => {
   const { float, vec3, uniform } = await import('three/tsl');
   const base = uniform(vec3(1, 1, 1));
   let called = 0;
@@ -494,91 +492,4 @@ test('patch 5: a light that casts no shadow on this object (or a custom getShado
   const custom = await directWith({ shadowNode: float(0.5), baseColorNode: base, colorNode: shadowed, setupDirect }, shadowed, { getShadow: () => shadowed });
   assert.equal(custom.lightColor, shadowed, 'a pass with its own getShadow keeps three\'s colour');
   assert.equal(called, 0);
-});
-
-test('patch-three-vrm: --require-patched fails a stock install (CI proves the install patched); a changed file fails --check', async () => {
-  const { run, sha256 } = await import('../../../../scripts/patch-three-vrm.mjs');
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'vrmxg-patch-'));
-  const dir = path.join(base, 'node_modules', 'pkg');
-  fs.mkdirSync(path.join(dir, 'lib'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ version: '1.0.0' }));
-  const stock = 'a\nb\nc\n', patched = 'a\nB\nc\n';
-  fs.writeFileSync(path.join(base, 'p.patch'), '--- a/f\n+++ b/f\n@@ -1,3 +1,3 @@\n a\n-b\n+B\n c\n');
-  fs.writeFileSync(path.join(dir, 'lib/f.js'), stock);
-  const patches = [{ name: 'p', patch: path.join(base, 'p.patch'), pkg: 'pkg', version: '1.0.0', file: 'lib/f.js', stock: sha256(stock), patched: sha256(patched) }];
-  const quiet = { base, patches, log: () => {}, error: () => {} };
-  assert.equal(run({ ...quiet, check: true }), 0, '--check accepts stock (the patch applies)');
-  assert.equal(run({ ...quiet, check: true, requirePatched: true }), 1, '--require-patched does not');
-  assert.equal(fs.readFileSync(path.join(dir, 'lib/f.js'), 'utf8'), stock, '--check changes nothing');
-  assert.equal(run(quiet), 0);
-  assert.equal(fs.readFileSync(path.join(dir, 'lib/f.js'), 'utf8'), patched);
-  assert.equal(run({ ...quiet, check: true, requirePatched: true }), 0);
-  assert.equal(run(quiet), 0, 'applying again is a no-op');
-  fs.writeFileSync(path.join(dir, 'lib/f.js'), 'a\nX\nc\n');
-  assert.equal(run({ ...quiet, check: true }), 1, 'a file that is neither stock nor patched');
-  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ version: '1.0.1' }));
-  assert.equal(run({ ...quiet, check: true }), 1, 'another version');
-  fs.rmSync(base, { recursive: true });
-});
-
-test('patch-three-vrm updates a file patched by an earlier patch: undoes it back to stock, then applies the current one', async () => {
-  const { run, sha256, reverseUnifiedDiff, applyUnifiedDiff } = await import('../../../../scripts/patch-three-vrm.mjs');
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'vrmxg-patch-'));
-  const dir = path.join(base, 'node_modules', 'pkg');
-  fs.mkdirSync(path.join(dir, 'lib'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ version: '1.0.0' }));
-  const stock = 'a\nb\nc\nd\n', old = 'a\nB\nc\nd\n', now = 'a\nB\nc\nD\nE\n';
-  const oldDiff = '--- a/f\n+++ b/f\n@@ -1,3 +1,3 @@\n a\n-b\n+B\n c\n';
-  fs.writeFileSync(path.join(base, 'old.patch'), oldDiff);
-  fs.writeFileSync(path.join(base, 'now.patch'), '--- a/f\n+++ b/f\n@@ -1,4 +1,5 @@\n a\n-b\n+B\n c\n-d\n+D\n+E\n');
-  assert.equal(applyUnifiedDiff(old, reverseUnifiedDiff(oldDiff)), stock, 'a reversed diff undoes it');
-  fs.writeFileSync(path.join(dir, 'lib/f.js'), old);
-  const patches = [{ name: 'p', patch: path.join(base, 'now.patch'), pkg: 'pkg', version: '1.0.0', file: 'lib/f.js', stock: sha256(stock), patched: sha256(now), previous: [{ patched: sha256(old), patch: path.join(base, 'old.patch') }] }];
-  const quiet = { base, patches, log: () => {}, error: () => {} };
-  assert.equal(run({ ...quiet, check: true }), 1, '--check fails an earlier patch (the install needs to update it)');
-  assert.equal(fs.readFileSync(path.join(dir, 'lib/f.js'), 'utf8'), old, '--check changes nothing');
-  assert.equal(run(quiet), 0);
-  assert.equal(fs.readFileSync(path.join(dir, 'lib/f.js'), 'utf8'), now);
-  assert.equal(run({ ...quiet, check: true, requirePatched: true }), 0);
-  fs.rmSync(base, { recursive: true });
-});
-
-test('patch-three-vrm: the earlier three-vrm patch undoes to the stock hash the current one starts from', async () => {
-  const { PATCHES, reverseUnifiedDiff, applyUnifiedDiff, patchText, sha256 } = await import('../../../../scripts/patch-three-vrm.mjs');
-  const p = PATCHES[0];
-  const root = fileURLToPath(new URL('../../../../', import.meta.url));
-  const installed = fs.readFileSync(path.join(root, 'node_modules', p.pkg, p.file), 'utf8');
-  assert.equal(sha256(installed), p.patched, 'the install is on the current patch');
-  for (const prev of p.previous) {
-    // the current file, back to stock, then forward under the earlier patch, must give that patch's recorded hash
-    const stock = applyUnifiedDiff(installed, reverseUnifiedDiff(fs.readFileSync(path.join(root, p.patch), 'utf8')));
-    assert.equal(sha256(stock), p.stock);
-    const earlier = applyUnifiedDiff(stock, fs.readFileSync(path.join(root, prev.patch), 'utf8'));
-    assert.equal(sha256(earlier), prev.patched);
-    assert.equal(sha256(patchText(p, applyUnifiedDiff(earlier, reverseUnifiedDiff(fs.readFileSync(path.join(root, prev.patch), 'utf8'))))), p.patched);
-  }
-});
-
-test('patch-three-vrm runs as a script through a symlink with a space and # in its path (import.meta.main)', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vrmxg patch #'));
-  const link = path.join(dir, 'patch three-vrm#.mjs');
-  fs.symlinkSync(fileURLToPath(new URL('../../../../scripts/patch-three-vrm.mjs', import.meta.url)), link);
-  const r = spawnSync(process.execPath, [link, '--check', '--require-patched'], { encoding: 'utf8' });
-  fs.rmSync(dir, { recursive: true });
-  assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /index\.module\.js is patched/, 'it ran (the old argv[1] comparison would exit 0 having done nothing)');
-  assert.match(r.stdout, /index\.cjs is patched/);
-});
-
-test('three-vrm\'s CommonJS nodes build (stock, unpatched) is stubbed out: require() throws instead of drawing wrong', () => {
-  const require = createRequire(import.meta.url);
-  assert.throws(() => require('@pixiv/three-vrm/nodes'), /VRMXG disables the CommonJS build/);
-});
-
-test('patch-three-vrm applies hunks exactly and refuses a file that changed', async () => {
-  const { applyUnifiedDiff } = await import('../../../../scripts/patch-three-vrm.mjs');
-  const diff = '--- a/f\n+++ b/f\n@@ -2,2 +2,2 @@\n b\n-c\n+C\n';
-  assert.equal(applyUnifiedDiff('a\nb\nc\nd\n', diff), 'a\nb\nC\nd\n');
-  assert.throws(() => applyUnifiedDiff('a\nb\nx\nd\n', diff), /line 3 differs/);
-  assert.throws(() => applyUnifiedDiff('a\nB\nc\nd\n', diff), /line 2 differs/);
 });

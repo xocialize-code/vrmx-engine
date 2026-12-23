@@ -303,8 +303,7 @@ git-ignored; `runtimeSources` in `@vrmxg/bundle/node`): every source file its bu
 its page, its config, this package's Vite plugin, and the lock files of the two installs it takes packages from (this
 workspace's `package-lock.json`, and vrmxa-core's own `package.json` and `package-lock.json`, where sql.js comes from).
 **What the stamp doesn't cover:** the contents of `node_modules` (a package is seen only through its lock file, so a
-reinstall at the same versions, or a package edited by hand in `node_modules`, goes unnoticed; the three-vrm patch is
-applied there on install and is covered by CI's `--check --require-patched`, not by the stamp), files read at build time
+reinstall at the same versions, or a package edited by hand in `node_modules`, goes unnoticed), files read at build time
 that aren't modules (an asset copied as a file is seen only through the lock file of the package it comes from), and
 the versions of Node and of the operating system the build ran on. Its runtime version carries the stamp's digest
 (`0.1.0+854dbd840f55`; the digest is of the contents only, so it is the same wherever the checkout is). `vrmxg-export`

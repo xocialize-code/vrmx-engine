@@ -1,5 +1,5 @@
 // ?mode=check-aids&post=0|1 (AB-A-0335): the edit view's aids in the colours they were given, on this page's backend.
-// three r187's WebGPURenderer draws a frame with tone mapping into its framebuffer target and tone-maps the whole target on
+// three's WebGPURenderer (r187 and r188) draws a frame with tone mapping into its framebuffer target and tone-maps the whole target on
 // its way to the canvas, so a material's `toneMapped: false` does nothing there. The editor's aids are drawn after the
 // frame with `toneMapped: false`; this checks what reaches the canvas. The cafe is opened, the espresso machine and the counter's
 // spot light are selected (the light's shape handles, the machine's outline), and the view is drawn three times: with no aids,

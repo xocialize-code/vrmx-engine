@@ -15,7 +15,7 @@
   "dependencies": {
     "@dimforge/rapier3d-deterministic-compat": "0.21.0",
     "@vrmxg/core": "0.1.0",
-    "three": "0.187.0"
+    "three": "0.188.0"
   },
   "vrmxg": { "determinism": "simulation" }
 }

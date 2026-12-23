@@ -53,10 +53,10 @@ translucency aside, AB-D-0273). The merged pass converts colour spaces where pmn
 contrast, and the LUT, run in sRGB. Patterns written in GL's uv (y up), such as the speed lines, the aberration's
 direction and grain's noise, get a flipped uv on WebGPU.
 
-| Effect | Under TSL (r187) | Why not three's node |
+| Effect | Under TSL (r188) | Why not three's node |
 |---|---|---|
-| `edges` | Custom TSL, depth + normal, characters masked. Normals come from a full-res pass with an override material, as pmndrs' `NormalPass` makes them. The character mask is a ½-res pass of layer 2 (`PassNode.setLayers` + `overrideMaterial`) | `sobel()` is luminance only and `outline()` outlines a selection. Not `material.mrtNode`: in r187 it breaks every non-MRT pass (gotcha 5, #35373, fixed for r188) |
-| `dof` | A port of pmndrs' `DepthOfFieldEffect`: CoC from the distance to the camera, the near CoC Kawase-blurred at ½ res, the far field masked by its CoC, and per field a 64-tap average and a 16-tap max (Vogel kernel). Composited by CoC × bokeh scale | three's `dof()` ports the same bokeh but blurs the far field unmasked, so in-focus edges bleed into the blur (SSIM 0.983 against 0.996 with the port). Its first frame is flat when it's newly built (gotcha 4, #35620) |
+| `edges` | Custom TSL, depth + normal, characters masked. Normals come from a full-res pass with an override material, as pmndrs' `NormalPass` makes them. The character mask is a ½-res pass of layer 2 (`PassNode.setLayers` + `overrideMaterial`) | `sobel()` is luminance only and `outline()` outlines a selection. Not `material.mrtNode`: until r188 it broke every non-MRT pass (gotcha 5, #35373). The mask could move to one now and save its pass |
+| `dof` | A port of pmndrs' `DepthOfFieldEffect`: CoC from the distance to the camera, the near CoC Kawase-blurred at ½ res, the far field masked by its CoC, and per field a 64-tap average and a 16-tap max (Vogel kernel). Composited by CoC × bokeh scale | three's `dof()` ports the same bokeh but blurs the far field unmasked, so in-focus edges bleed into the blur (SSIM 0.983 against 0.996 with the port). Until r188 its first frame was flat when newly built (gotcha 4, #35620) |
 | `bloom` | pmndrs' luminance threshold and 8-level mipmap blur (13-tap down, 9-tap tent up, radius), SCREEN-blended | `bloom()` is UnrealBloom's blur, a different look |
 | `grade` | pmndrs' hue matrix and saturation-on-average (clamped to 1), then brightness/contrast in sRGB | `hue()` and `saturation()` use other formulas |
 | `lut` | `lut3D()` on a HalfFloat 3D texture (`lutFromCubeTSL`), looked up in sRGB; `intensity` (0…1) mixes it in. `PostStack` honours it too: below 1 its LUT3DEffect blends NORMAL at that opacity, and at 1 it keeps pmndrs' SRC, so a full-strength grade draws exactly as before | (used) |
@@ -106,7 +106,8 @@ out, the anime look with grain is 0.993. What's left elsewhere is silhouettes
 
 Tests (`npm test`): spec normalisation (presets, defaults, order, unknown effects refused), structure keys, and the
 layout of viewports. `test/tsl.test.mjs` builds `TSLPostStack`'s graph against a stand-in renderer (TSL builds without
-a GPU) and has one test per r187 gotcha the stack leans on, each with a canary that reads three itself. Gotcha 1: an
+a GPU) and has one test per WebGPU gotcha the stack was built around, each with a canary that reads three itself (r188 fixed 4 and
+5 upstream; the stack still sizes at build and still draws the mask as a pass). Gotcha 1: an
 offline frame advances the node frame before the stack draws. Gotcha 4: every pass and texture is sized at build, and
 `render()`'s own cache keeps one pipeline per structure (the LRU's eviction frees every target, and the rebuild is
 sized; `dispose()` frees all). Gotcha 5: the mask is a layer pass with no material `mrtNode`. Gotcha 7: in the built

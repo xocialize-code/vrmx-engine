@@ -70,23 +70,28 @@ function fakeGPU() {
     },
     setOutputRenderTarget(rt) { this.out = rt; log.outputs.push(rt ? `${rt.width}x${rt.height}` : 'canvas'); },
     getOutputRenderTarget() { return this.out; },
+    target: null, setRenderTarget(rt) { this.target = rt; }, getRenderTarget() { return this.target; },
     /**
      * Draws frame n's image (n counts renders) into the output target, or the canvas; the readback's probe scene draws
      * white without counting. A target resized since its texture was made gets a texture of the new size. A "dead"
-     * target (secondTargetsDead: r187's second output target) receives nothing.
+     * target (secondTargetsDead: a second output target while the first is still set, AB-L-0435) receives nothing. As in
+     * three, a draw into the output target leaves it set as the render target, where later draws then go.
      */
     render(scene) {
       const probe = scene?.name === 'readback-probe';
       if (!probe) frame++;
-      const [w, h] = this.out ? [this.out.width, this.out.height] : [this.size[0] * this.ratio, this.size[1] * this.ratio];
-      if (!this.out && canvas.pixels?.length !== w * h * 4) canvas = { pixels: new Uint8Array(w * h * 4), width: w, height: h };
+      const into = this.target ?? this.out;
+      this.target = into;
+      const [w, h] = into ? [into.width, into.height] : [this.size[0] * this.ratio, this.size[1] * this.ratio];
+      if (!into && canvas.pixels?.length !== w * h * 4) canvas = { pixels: new Uint8Array(w * h * 4), width: w, height: h };
       let t = canvas;
-      if (this.out) {
-        t = data.get(this.out.texture).texture;
+      if (into) {
+        t = data.get(into.texture).texture;
         if (t.width !== w || t.height !== h) Object.assign(t, { pixels: new Uint8Array(w * h * 4), width: w, height: h });
         if (t.dead) return;
       }
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) t.pixels.set(probe ? [255, 255, 255, 255] : pixel(x, y, frame), (y * w + x) * 4);
+      if (!into) this.canvasFrame = frame;
       if (!probe) this.lastFrame = frame;
     },
     dispose() {},
@@ -129,6 +134,21 @@ test('draw() renders into the output target as if to the canvas, and puts the pr
   assert.equal(await rb.draw(async () => 7), 7, 'the draw\'s own result comes back (frameAt\'s)');
 });
 
+test('after a draw into the output target the canvas is drawn again: three leaves the target set as the render target (AB-T-0751)', async () => {
+  const r = fakeGPU(), rb = new GPUReadback(r, 4, 2);
+  r.setSize(8, 4);
+  await rb.draw(() => r.render()); // frame 1, into the target
+  r.render(); // frame 2, the view's
+  assert.equal(r.canvasFrame, 2, 'the view draws to the canvas');
+  await assert.rejects(rb.draw(() => { r.render(); throw new Error('boom'); }), /boom/);
+  r.render();
+  assert.equal(r.canvasFrame, 4, 'also after a draw that threw');
+  const other = { width: 2, height: 2 };
+  r.setRenderTarget(other);
+  await rb.draw(() => {});
+  assert.equal(r.getRenderTarget(), other, 'a render target the caller had set comes back');
+});
+
 test('the ring of 3: frame n is read into slot n % 3 and taken a frame later from its own buffer; a full slot or an empty take is refused', async () => {
   const r = fakeGPU(), w = 64, h = 2, rb = new GPUReadback(r, w, h); // 256 bytes a row: no padding
   const out = new Uint8Array(w * h * 4), got = [];
@@ -167,7 +187,7 @@ test('readbackFor: one WebGPU readback per renderer, its one output target resiz
   assert.ok(a instanceof GPUReadback);
   const target = a.target;
   assert.equal(readbackFor(host, 640, 360), a, 'another size: the same readback');
-  assert.equal(a.target, target, 'and the same target, resized (r187 draws nothing into a second output target)');
+  assert.equal(a.target, target, 'and the same target, resized (one target per renderer)');
   assert.deepEqual([a.target.width, a.target.height, a.width, a.height, a.bytesPerRow], [640, 360, 640, 360, 2560]);
   assert.equal(r.log.targets, 1, 'one target ever made on this renderer');
   assert.notEqual(readbackFor(other, 1920, 1080), a, 'another renderer, its own');
@@ -182,7 +202,7 @@ test('readbackFor: one WebGPU readback per renderer, its one output target resiz
   assert.notEqual(readbackFor({ renderer: gl }, 8, 8), g);
 });
 
-test('a target that receives no output draw (r187\'s second output target) throws at the probe instead of reading empty frames', async () => {
+test('a target that receives no output draw (a second output target while the first is still set) throws at the probe instead of reading empty frames', async () => {
   const r = fakeGPU();
   r.secondTargetsDead = true;
   const first = new GPUReadback(r, 8, 4);

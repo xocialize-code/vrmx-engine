@@ -1,4 +1,4 @@
-// AB-A-0335: do the editor's viewport aids reach the canvas in the colours they were given? three r187's WebGPURenderer
+// AB-A-0335: do the editor's viewport aids reach the canvas in the colours they were given? three's WebGPURenderer
 // tone-maps a whole frame on its way to the canvas, so `toneMapped: false` on the aids' materials does nothing there. The
 // editor's ?mode=check-aids (apps/editor/src/aidscheck.js) draws the cafe with the espresso machine's selection outline
 // and the counter spot light's shape handles, and counts the colours each aid put on the canvas. Run on WebGPU and WebGL,

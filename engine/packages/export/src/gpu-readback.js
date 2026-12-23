@@ -6,9 +6,9 @@
 //     output target gets exactly what the canvas would (spike gotcha 2)
 //   - read: copyTextureToBuffer into one of a ring of 3 MAP_READ buffers, then mapAsync; nothing waits yet
 //   - take: wait for that buffer's map, copy it out, unmap. The export loop takes frame n − 1 after reading frame n
-// ONE output target per renderer, resized for each size. In r187 a second output target on a renderer never receives
-// an output draw: it comes back zeros, even with the first disposed, though setRenderTarget draws and clears do land in
-// it (measured in Chromium, M4 W2; the spike's gotcha 3 was this). Resizing the one target works at every size and back.
+// ONE output target per renderer, resized for each size. three (r187 and r188) leaves an output target set as the render
+// target after a draw, so until that is put back (_asOutput, AB-L-0435) every later draw goes into it: the canvas gets
+// none, and neither does a second output target, which came back zeros in M4 W2 (the spike's gotcha 3 was this).
 // readbackFor() keeps one GPUReadback per renderer, and a new or resized target is checked with a probe draw (an empty
 // scene with a white background through the output path, one pixel read back) before the first real draw, so a target
 // that doesn't receive draws throws instead of exporting transparent black frames.
@@ -70,14 +70,25 @@ export class GPUReadback {
   }
 
   /**
+   * Run `fn` with this target as the renderer's output, then put back both the output and the render target. three's
+   * render() leaves an output target set as the render target too (Renderer._renderScene, r187 and r188), so every later
+   * draw meant for the canvas would go into this target and the view would stop updating (AB-T-0751).
+   */
+  async _asOutput(fn) {
+    const r = this.renderer, output = r.getOutputRenderTarget?.() ?? null;
+    const target = r.getRenderTarget?.() ?? null, face = r.getActiveCubeFace?.() ?? 0, level = r.getActiveMipmapLevel?.() ?? 0;
+    r.setOutputRenderTarget(this.target);
+    try { return await fn(); } finally { r.setOutputRenderTarget(output); r.setRenderTarget?.(target, face, level); }
+  }
+
+  /**
    * Check that the target receives output draws: an empty scene with a white background drawn through the output path,
    * its middle pixel read back. Throws if it stayed empty. draw() does this once per new or resized target.
    */
   async verify() {
-    const r = this.renderer, prev = r.getOutputRenderTarget?.() ?? null;
+    const r = this.renderer;
     const scene = (this._probe ??= Object.assign(new Scene(), { name: 'readback-probe', background: new Color(1, 1, 1) }));
-    r.setOutputRenderTarget(this.target);
-    try { r.render(scene, (this._probeCamera ??= new PerspectiveCamera())); } finally { r.setOutputRenderTarget(prev); }
+    await this._asOutput(() => r.render(scene, (this._probeCamera ??= new PerspectiveCamera())));
     const tex = this.renderer.backend.get(this.target.texture)?.texture;
     const buf = this.device.createBuffer({ size: 256, usage: MAP_READ | COPY_DST });
     try {
@@ -87,7 +98,7 @@ export class GPUReadback {
       await buf.mapAsync(MAP_MODE_READ);
       const px = new Uint8Array(buf.getMappedRange(), 0, 4), got = [...px];
       buf.unmap();
-      if (got.every((v) => v === 0)) throw new Error(`the ${this.width}×${this.height} readback target received no output draw (a probe drew white and read back [${got}]): frames read from it would be empty. A second output target on one renderer does this in three r187; readbackFor keeps one per renderer`);
+      if (got.every((v) => v === 0)) throw new Error(`the ${this.width}×${this.height} readback target received no output draw (a probe drew white and read back [${got}]): frames read from it would be empty. A draw with another output target does this until the render target is put back (AB-L-0435); readbackFor keeps one per renderer`);
     } finally { buf.destroy(); }
     this.verified = true;
   }
@@ -95,9 +106,7 @@ export class GPUReadback {
   /** Draw `fn` (a render, or host.frameAt) into the output target as if to the canvas. */
   async draw(fn) {
     if (!this.verified) await this.verify();
-    const r = this.renderer, prev = r.getOutputRenderTarget?.() ?? null;
-    r.setOutputRenderTarget(this.target);
-    try { return await fn(); } finally { r.setOutputRenderTarget(prev); }
+    return this._asOutput(fn);
   }
 
   /** Start copying the target, as the last draw left it, into ring slot `slot` (after that draw was submitted). */

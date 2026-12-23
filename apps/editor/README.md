@@ -113,7 +113,7 @@ it (`ready`). The status bar's **Renderer** readout says which backend drew. Exp
 offline hosts of the view's backend, each with that backend's post stack (pmndrs on WebGL, TSL on WebGPU) and readback
 (`readbackFor`: WebGL's pixel pack, WebGPU's output target).
 - **Check Against Scrub on WebGPU** (AB-T-0590, fixed) gave 24 of 26: frames 735 and 869, the espresso's steam, TSL
-  post on. three.quarks' WebGPU materials decode a particle's colour only when compiled for an sRGB output, and r187
+  post on. three.quarks' WebGPU materials decode a particle's colour only when compiled for an sRGB output, and three
   keeps the first compile for every later draw. An export draws frame 0 without its look, so the steam was compiled
   decoded; the scrub compiled it inside the TSL scene pass. `@vrmxg/particles/webgpu` now decodes per draw (its README).
   The check also draws one throwaway frame on its fresh host before the first row: under GPU load a fresh WebGPU host's

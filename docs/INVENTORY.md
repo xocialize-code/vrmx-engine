@@ -67,7 +67,7 @@ Also in the workspace:
 
 | What | Readers | Source of truth today | Stable? | Phase 1 |
 |---|---|---|---|---|
-| `engine/vendor/three-vrm` and `engine/patches/` (the MToon patch) | C | `CLAUDE.md`; `scripts/patch-three-vrm.mjs`; AB-D-0274 | Stable until three-vrm releases the fixes | later (contributor notes) |
+| `engine/vendor/three-vrm` | C | Its README; `CLAUDE.md` | Stable | later (contributor notes) |
 | `tools/eslint-plugin-vrmxg` (`vrmxg/deterministic`) | C | Its source and tests; AB-D-0248 | Stable | page (determinism names the rule) |
 
 ## Apps (`apps/`)
@@ -118,7 +118,6 @@ Also in the workspace:
 | `content/sample/tools/` build tools: `make-content`, `make-scenes`, `make-script-sequence`, `cast-short`, `bake-lines`, `make-short-take`, `replay-short`, `make-park`, `make-stairs`, `make-vehicle`, `make-input`, `make-take`, `make-conversation`, `make-follow-take`, `make-camera-demo`, `make-sounds`, `make-lut`, `generate-prop`, `generate-park`, `make-fonts.py`, `make-voice.py`, `kokoro_tts.py` | C S | Each file's header; `content/sample/README.md` | Stable | page names the four a short is built with; the rest later |
 | `content/sample/tools/tts-server.py`, `voice-server.py` (loopback voice stand-ins) | S G | Their headers; `content/sample/README.md` | Stable; the shell's voice replaces them in the Mac apps | later (with the tutorial) |
 | `content/sample/tools/check-licences.mjs` | C | Its header; CI | Stable | later (contributor notes) |
-| `scripts/patch-three-vrm.mjs` | C | Its header; `CLAUDE.md` | Stable | later (contributor notes) |
 | `scripts/docs-reference.mjs`, `scripts/docs-links.mjs` | C | `docs/README.md` | New in phase 1 | `docs/README.md` |
 
 ## Concepts and rules

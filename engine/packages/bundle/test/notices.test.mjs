@@ -28,7 +28,7 @@ test('the notices hold each package\'s licence text, our modules\' notices, and 
   assert.match(n.text, /^an-app 1\.0\.0: the licences of what it includes\./);
   assert.match(n.text, /Copyright © 2010-\d{4} three\.js authors/);
   assert.match(n.text, /Copyright \(C\) 1993 by Sun Microsystems, Inc\. All rights reserved\./);
-  assert.deepEqual(n.packages, ['three@0.187.0']);
+  assert.deepEqual(n.packages, ['three@0.188.0']);
   assert.deepEqual(n.included.get('assets/a.js').map((s) => s.split(' ')[0]), ['@vrmxg/dmath', 'three']);
 });
 
@@ -84,11 +84,11 @@ test('checkNotices fails when a package\'s licence text, fdlibm\'s notice or the
     fs.writeFileSync(path.join(dir, NOTICES_FILE), text);
     assert.deepEqual(checkNotices(dir, want), []);
     fs.writeFileSync(path.join(dir, NOTICES_FILE), text.replace(/Copyright © 2010-\d{4} three\.js authors/, ''));
-    assert.deepEqual(checkNotices(dir, want), ['three 0.187.0: its licence text']);
+    assert.deepEqual(checkNotices(dir, want), ['three 0.188.0: its licence text']);
     fs.writeFileSync(path.join(dir, NOTICES_FILE), text.replace(/Sun Microsystems/g, 'Someone'));
     assert.deepEqual(checkNotices(dir, want), ['fdlibm\'s notice (the port in @vrmxg/dmath)']);
-    fs.writeFileSync(path.join(dir, NOTICES_FILE), text.replace(/three 0\.187\.0/g, 'thr33'));
-    assert.deepEqual(checkNotices(dir, want), ['three 0.187.0: not listed']);
+    fs.writeFileSync(path.join(dir, NOTICES_FILE), text.replace(/three 0\.188\.0/g, 'thr33'));
+    assert.deepEqual(checkNotices(dir, want), ['three 0.188.0: not listed']);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 

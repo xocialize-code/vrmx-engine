@@ -1,5 +1,5 @@
 // M4 W1 (AB-T-0573) in Node: TSLPostStack's graph, built against a stand-in WebGPURenderer (Node has no GPU, but TSL
-// graphs, passes and render targets build without one). One test per r187 gotcha the stack leans on
+// graphs, passes and render targets build without one). One test per WebGPU gotcha the stack was built around
 // (spike-webgpu-render/README.md "Gotchas"): 1 (offline frames advance the node frame before the stack draws), 4 (every
 // pass and texture sized at build; one pipeline per structure), 5 (the character mask is a layer pass, no material
 // mrtNode), 7 (toneMapping returns a vec4), each with a canary that fails when a three upgrade moves what the
@@ -71,10 +71,12 @@ test('gotcha 4: every pass and texture is sized to the drawing buffer when the p
   assert.deepEqual([nodes.scenePass.renderTarget.width, nodes.maskPass.renderTarget.width, nodes.bloom[1].renderTarget.width], [3840, 1920, 1920]);
 });
 
-test('canary for gotcha 4: r187\'s DepthOfFieldNode still sizes itself from its input on its first frame (mrdoob/three.js#35620)', () => {
-  // the stack's DOF is a port of pmndrs' (for the look), but any node that sizes itself this way needs its input sized at build
+test('canary for gotcha 4: r188 draws dof()\'s input before it (mrdoob/three.js#35620), but its nodes still size themselves from their input', () => {
+  // r188's fix is the order: setup() registers the input, so the pass under it has run by the DOF's first updateBefore.
+  // The stack's DOF is a port of pmndrs' (for the look), whose targets the stack sizes itself, so it still sizes at build
   const dof = threeSrc('examples/jsm/tsl/display/DepthOfFieldNode.js');
-  assert.match(dof, /updateBefore\( frame \) \{[\s\S]*?const map = this\.textureNode\.value;\s*this\.setSize\( map\.image\.width, map\.image\.height \);/, 'if three fixed #35620, recheck whether pipelines still need sizing at build');
+  assert.match(dof, /updateBefore\( frame \) \{[\s\S]*?const map = this\.textureNode\.value;\s*this\.setSize\( map\.image\.width, map\.image\.height \);/, 'if three sizes it another way, recheck whether pipelines still need sizing at build');
+  assert.match(dof, /properties\.textureNode = this\.textureNode;/, 'the r188 fix for #35620 is gone');
 });
 
 test('gotcha 4: render() keeps one pipeline per structure — one that comes back is reused; values and cameras never rebuild', () => {
@@ -161,13 +163,15 @@ test('gotcha 5: the character mask is a ½-resolution pass of the character laye
   assert.equal(nodes.maskPass._resolutionScale, 0.5);
   assert.equal(nodes.maskPass.clear.getHex(), 0x000000, 'white characters on black, no background');
   assert.equal(nodes.scenePass._mrt, null, 'the scene pass has no MRT');
-  for (const m of [nodes.maskPass.overrideMaterial, nodes.normalPass.overrideMaterial]) assert.equal(m.mrtNode, null, 'no per-material MRT (it breaks every non-MRT pass in r187)');
+  for (const m of [nodes.maskPass.overrideMaterial, nodes.normalPass.overrideMaterial]) assert.equal(m.mrtNode, null, 'no per-material MRT (it broke every non-MRT pass until r188)');
   assert.equal(nodes.normalPass.clear.getHex(), 0x7777ff, 'pmndrs\' NormalPass clear colour');
 });
 
-test('canary for gotcha 5: r187 has no MRTNode.isCompatible, so a material mrtNode would still break non-MRT passes (#35373, fixed for r188)', () => {
-  const mrt = threeSrc('src/nodes/core/MRTNode.js');
-  assert.doesNotMatch(mrt, /isCompatible/, 'three has the r188 fix: the mask could move to a material mrtNode (one scene pass less)');
+test('canary for gotcha 5: r188 draws a material with an mrtNode in a pass without an MRT (#35373), so the mask could move to one', () => {
+  // the fix: the target's own texture always gets the material's output, whatever the material's MRT names
+  // (spike-webgpu-render/repros/2-mrtnode-no-mrt.html passes on r188). Moving the mask would save a ½-resolution pass
+  const material = threeSrc('src/materials/nodes/NodeMaterial.js');
+  assert.match(material, /mrt\( \{ \[ renderTarget\.texture\.name \]: output \} \)/, 'the r188 fix for #35373 is gone');
 });
 
 test('gotcha 5\'s pass draws without the scene\'s background, environment and fog, and puts them back', () => {
@@ -188,7 +192,7 @@ test('gotcha 5\'s pass draws without the scene\'s background, environment and fo
   assert.deepEqual([scene.background, scene.environment, scene.fog], ['sky', 'room', 'fog']);
 });
 
-test('canary for gotcha 7: r187\'s toneMapping() returns a vec4 whatever it is given', () => {
+test('canary for gotcha 7: r188\'s toneMapping() returns a vec4 whatever it is given', () => {
   const tm = threeSrc('src/nodes/display/ToneMappingNode.js');
   assert.match(tm, /outputNode = vec4\( toneMappingFn\( colorNode\.rgb, this\.exposureNode \), colorNode\.a \)/);
 });

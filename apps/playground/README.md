@@ -32,7 +32,7 @@ with WebGPU where the page has it; `?renderer=webgl` forces WebGL. Every check m
 either backend (`acceptance/matrix.mjs` runs them all on both). The Renderer readout says which backend drew. The host is made asynchronously, so the controls
 that need the world stay disabled until it and the scene are there; a forced `?renderer=webgpu` where WebGPU fails shows
 the error and leaves them disabled (`backends-chromium.mjs` checks that too).
-- **On WebGPU** the cafe and its characters render (Mira and Hana with the patched `MToonNodeMaterial`), with shadows
+- **On WebGPU** the cafe and its characters render (Mira and Hana with three-vrm's `MToonNodeMaterial`), with shadows
   and the room environment. Since M4 W2, particles too (three.quarks/webgpu's batch renderer, from the host), and
   readback: `frameHash()` (now a promise on both backends), stills and exports.
 - **Post on WebGPU (M4 W1):** the host makes the backend's own post stack (`post: { loadCube }`): pmndrs on WebGL,
@@ -226,9 +226,9 @@ apps/playground/scripts/frames-wkwebview.sh          # WKWebView, scheme and loo
 - **Stills match the canvas** pixel for pixel on both backends: 230,400 of 230,400 pixels at 640×360 (a flipped still
   would differ in 160,114). The view kept drawing at its own size after the stills.
 - **Every size reads back** on both backends after a 640×360 still on the same renderer: 1080p, 4K and 1366×768 all
-  have content. The first version of the WebGPU readback made a second output target for the second size, and in three
-  r187 a second output target on a renderer never receives an output draw: every 4K WebGPU read was zeros (PR #7
-  review). Now one target per renderer is resized for each size, and a probe checks each new or resized target. An
+  have content. The first version of the WebGPU readback made a second output target for the second size, and three
+  leaves the first one set as the render target, so the second never received a draw: every 4K WebGPU read was zeros (PR #7
+  review; the cause is AB-L-0435). Now one target per renderer is resized for each size, and a probe checks each new or resized target. An
   export after a still on the same host matches a fresh host's frames.
 - **Alpha is premultiplied on both backends:** the half-transparent red reads back `[127, 0, 0, 128]` on WebGPU and
   WebGL, in Chromium and WKWebView, and `toImageRGBA` gives `[253, 0, 0, 128]`.
