@@ -5,13 +5,15 @@
 //   joints      the manifest's hinge / slider / fixed joints, each holding a body to the frame or another body,
 //               with limits and a position motor whose target each state sets
 //   states      motor targets, shown meshes, morph weights, a `play` / `loop` animation stepped on the simulation
-//               clock, the sensors that are on; the item starts in its scene's `state` or its first
+//               clock, the sensors that are on; the item starts in its scene's `state` or its first. A part that
+//               already is where `play` leaves it stays there (VRMX-I §7.1, AB-A-0424): of two doors only the one that
+//               was opened moves, and a chest that goes from closed to locked keeps its lid shut
 //   verbs       offered by state; `perform` raises `verb`, then moves to `to` (raising `stateChanged`); `enterState`
 //               moves to a state directly (scene connections, the game)
 //   sensors     raise `entered` / `exited` with the sensor's name when a character enters or leaves (VRMX-I §5.1)
 //   vehicle     a `vehicle` item drives on raycast wheels, steered by its driver's seat (M3 W8, vehicle.js)
 // Item state (current state, animation times) is part of the world snapshot; bodies and joints are in Rapier's.
-import { AnimationMixer, LoopRepeat } from 'three';
+import { AnimationClip, AnimationMixer, LoopRepeat, PropertyBinding } from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Node } from '@vrmxg/core';
 import { Vehicle } from './vehicle.js';
@@ -40,6 +42,7 @@ export class ItemNode extends Node {
     this.mixer = new AnimationMixer(this.model);
     this.clips = new Map(it.animations.map((c) => [c.name, c]));
     this.anim = { play: null, loop: null };
+    /** What `play` moves when some parts stay: "name|tracks" → clip. */ this.partial = new Map();
     this.buildPhysics(it.plan);
     /** @type {Vehicle | null} */ this.vehicle = this.manifest.type === 'vehicle' && this.physics ? new Vehicle(this) : null;
     const start = this.props.state ?? this.states[0]?.name ?? null;
@@ -133,8 +136,8 @@ export class ItemNode extends Node {
       if (j?.def.motor) this.physics.world.setMotorTarget(j.handle, target, j.def.motor.stiffness ?? 40, j.def.motor.damping ?? 8);
     }
     for (const [sensor, h] of this.sensorHandles) this.physics.world.setColliderEnabled(h, !s.sensors || s.sensors.includes(sensor));
-    const playClip = s.play ? this.clips.get(s.play) : null;
-    this.anim = { play: playClip ? { name: s.play, t: instant ? playClip.duration : 0 } : null, loop: s.loop && this.clips.has(s.loop) ? { name: s.loop, t: 0 } : null };
+    const playClip = s.play ? this.clips.get(s.play) : null, stay = playClip && !instant ? this.staying(playClip) : [];
+    this.anim = { play: playClip ? { name: s.play, t: instant ? playClip.duration : 0, ...(stay.length ? { stay } : {}) } : null, loop: s.loop && this.clips.has(s.loop) ? { name: s.loop, t: 0 } : null };
     this.applyLook();
     this.pose();
   }
@@ -152,6 +155,33 @@ export class ItemNode extends Node {
     });
   }
 
+  /**
+   * The tracks of a clip (by index) whose part already is where the clip leaves it, so it doesn't move (VRMX-I §7.1).
+   * One that ends where it began, such as a bell's swing, always plays.
+   */
+  staying(clip) {
+    const now = [], same = (a, b) => { const turn = a.length === 4 && a.reduce((n, v, i) => n + v * b[i], 0) < 0 ? -1 : 1; return a.every((v, i) => Math.abs(v - turn * b[i]) < 1e-5); };
+    return clip.tracks.flatMap((track, i) => {
+      const size = track.getValueSize(), end = Array.from(track.values.slice(-size)), start = Array.from(track.values.slice(0, size));
+      if (same(start, end)) return [];
+      now.length = 0; new PropertyBinding(this.model, track.name).getValue(now, 0);
+      return now.length === size && same(now, end) ? [i] : [];
+    });
+  }
+
+  /** The clip an animation of the state plays: the item's own, or with the parts that stay held at its end. */
+  clipOf({ name, stay }) {
+    const clip = this.clips.get(name);
+    if (!stay) return clip;
+    const key = `${name}|${stay}`;
+    if (!this.partial.has(key)) this.partial.set(key, new AnimationClip(key, clip.duration, clip.tracks.map((t, i) => {
+      if (!stay.includes(i)) return t;
+      const Track = /** @type {any} */ (t.constructor);
+      return new Track(t.name, [0], t.values.slice(-t.getValueSize()));
+    })));
+    return this.partial.get(key);
+  }
+
   /** The item's own animations at their current times (stepped on the simulation clock, never by wall time). */
   pose() {
     if (!this.anim.play && !this.anim.loop) return;
@@ -159,7 +189,7 @@ export class ItemNode extends Node {
     for (const which of ['play', 'loop']) {
       const a = this.anim[which];
       if (!a) continue;
-      const action = this.mixer.clipAction(this.clips.get(a.name));
+      const action = this.mixer.clipAction(this.clipOf(a));
       action.setLoop(LoopRepeat, Infinity); action.clampWhenFinished = true;
       action.play(); action.paused = true; action.weight = 1; action.time = a.t;
     }

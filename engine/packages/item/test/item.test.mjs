@@ -2,7 +2,7 @@
 // Skips without vrmx-specification and vrmx-core beside the repository.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Quaternion } from 'three';
+import { AnimationClip, Quaternion, QuaternionKeyframeTrack, Vector3 } from 'three';
 import { installPortableMath } from '@vrmxg/dmath';
 import { m0Registry } from '@vrmxg/registry/m0';
 import { SceneTree, Behaviour } from '@vrmxg/core';
@@ -158,6 +158,36 @@ test('the chest\'s lid and the switch\'s lever move by their own animations, kin
   tree.run(30);
   assert.equal(sw.current, 'on');
   assert.equal(sw.part(lit).visible, true, `${lit} shown when on`);
+});
+
+test('a part that already is where a state\'s animation leaves it stays there; the others move, and a swing plays every time (VRMX-I §7.1)', { skip: SKIP }, async () => {
+  const doc = [item('chest', 'items/chest.vrmxi')], turn = (deg) => new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), (deg * Math.PI) / 180).toArray();
+  // the lid and the item itself as two doors that open one by one, their states' clips made here
+  const two = async () => {
+    const { tree } = await world(doc), chest = tree.find('chest'), other = chest.part('Lid pivot').children[0], track = (n, ...at) => new QuaternionKeyframeTrack(`${n.name}.quaternion`, at.map((_, i) => i * 0.5), at.flatMap(turn));
+    const lid = chest.part('Lid pivot'), clip = (name, ...tracks) => { const c = new AnimationClip(name, -1, tracks); chest.clips.set(name, c); return name; };
+    chest.states = [
+      { name: 'shut', play: clip('Shut', track(lid, 80, 0), track(other, 30, 0)) }, { name: 'a', play: clip('A', track(lid, 0, 80), track(other, 30, 0)) },
+      { name: 'both', play: clip('Both', track(lid, 0, 80), track(other, 0, 30)) }, { name: 'locked', play: 'Shut' }, { name: 'rung', play: clip('Ring', track(other, 0, 20, 0)) },
+    ];
+    lid.quaternion.identity(); other.quaternion.identity(); chest.current = 'shut'; chest.applyState('shut', { instant: true });
+    const at = (o) => (2 * Math.acos(Math.min(1, Math.abs(o.quaternion.w))) * 180) / Math.PI;
+    /** How far each goes on the way to a state, and where it ends. */
+    const go = (state) => { chest.enterState({ state }); const most = [0, 0], least = [180, 180]; for (let k = 0; k < 40; k++) { tree.step(); [lid, other].forEach((o, i) => { most[i] = Math.max(most[i], at(o)); least[i] = Math.min(least[i], at(o)); }); } return { most: most.map(Math.round), least: least.map(Math.round), end: [lid, other].map((o) => Math.round(at(o))) }; };
+    return { tree, chest, go };
+  };
+  const { go } = await two();
+  assert.deepEqual(go('a'), { most: [80, 0], least: [3, 0], end: [80, 0] }, 'only the lid opens');
+  assert.deepEqual(go('both'), { most: [80, 30], least: [80, 1], end: [80, 30] }, 'the lid stays open while the other opens');
+  assert.deepEqual(go('a').least, [80, 0]);
+  assert.deepEqual(go('shut').most[1], 0, 'the other stays shut while the lid shuts');
+  assert.deepEqual(go('locked').most, [0, 0], 'the same clip again moves nothing');
+  assert.equal(go('rung').most[1], 20, 'a swing ends where it began, and plays');
+  // and it is in the snapshot: restored on the way, the part that stays still stays
+  const A = await two(), B = await two();
+  A.go('a'); A.chest.enterState({ state: 'both' }); A.tree.run(10); const snap = captureWorld(A.tree);
+  restoreWorld(B.tree, snap); assert.deepEqual(B.chest.anim.play.stay, [0]);
+  assert.equal(compareRuns(recordRun(A.tree, 40), recordRun(B.tree, 40)), null);
 });
 
 test('a sensor reports a character entering and leaving by its name; other bodies and the item\'s own parts don\'t count', { skip: SKIP || (available('spec') ? false : 'needs spec.vrm') }, async () => {
