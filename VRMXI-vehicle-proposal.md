@@ -1,5 +1,9 @@
 # Proposal for the VRMXI review: the `vehicle` type (VRMXI 0.1 → 0.2)
 
+> **In the draft since 2026-12-24:** [VRMX-I](https://github.com/xocialize-code/vrmx-specification/blob/main/vrmx-i/VRMX-I.md) §8.4,
+> decision I30, with its schema, the checker's rows and fixtures (AB-A-0433). Read and change it there. §8.4 was held against
+> this engine's code the same day and says what it does. What follows is the text it came from, kept as it was.
+
 *From VRMXG M3 W8 (AB-T-0547), 2026-11-19. For the open VRMXI review (xocialize-code/vrmxa-spec#1, branch
 `claude/vrmxi-draft-4198c8`). VRMXG implements this today: `engine/packages/item/src/vehicle.js`, the sample's
 `items/cart.vrmxi` (which the draft's checker accepts as it stands), acceptance check 19.*
