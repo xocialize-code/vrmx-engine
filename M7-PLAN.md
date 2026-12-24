@@ -4,6 +4,14 @@
 0715; decision AB-D-0309). The operator took the recommended position on each decision as it stands, and none of the
 optional items in "In or out" is in M7.
 
+**Changed 2026-12-24 (AB-A-0427, decision AB-D-0349, the operator's of 2026-12-23): W0 and W2 are not built here.** The 3D
+Builder in VRMX Studio makes building pieces (walls with openings and frames, stairs, railings, arches, columns, roofs)
+and props, with their collision shapes, as ordinary `.vrmxi` items, which this engine loads as they are. So AB-T-0677 and
+AB-T-0676 are closed, and points 1 and 3 below fall away with them. **Open, and the operator's to decide:** where the
+pieces for W1, W6 and W7 come from. W1 placed and re-made generated pieces, so it is a different piece of work with
+finished items: placing them on a grid. The bookshop (W6) and an agent's room (W7) need a set of pieces that may be in
+this public repository. W3 (decimation), W4 (the `LOD` node) and W5 (the overlap check) need neither and stand as they are.
+
 *M7 builds on M6 (done 2026-11-27 by the operator's call: [acceptance/](acceptance/README.md), "Result: M6's
 acceptance", receipts AB-R-1200 to 1211), which made games others can build. They can build them only in the places we
 already have: the cafe, its back room and the park. M6 left a new set out as content work outside the plan (its
