@@ -6,23 +6,23 @@
  "build": {
   "game": "morning-rush",
   "files": 117,
-  "bytes": 26268872,
-  "digest": "689c41cac7b79e20740561577079a2d4bc7767795129762dfed80bc8227fd429",
-  "manifest": "d596a646e6c37ba9001f1dd1bc8f4a231b02d3bed887e6d5764df1aca35e0d61",
-  "runtime": "vrmxg-game 0.1.0+01c4bb509d4b"
+  "bytes": 26699013,
+  "digest": "030842c7de4c58ca3b349eda69e9a25a451ace498b16d1a7cc2f316b97ce8c6f",
+  "manifest": "bc6365c9e42fb84bfaa233beb61e08acf846302462c4f51820273b0df831b239",
+  "runtime": "vrmxg-game 0.1.0+1746f458f167"
  },
  "sessions": {
   "win": {
-   "steps": 6298,
+   "steps": 6303,
    "scenes": [
     "game/title.vrmxs",
     "game/level.vrmxs",
     "game/won.vrmxs"
    ],
    "final": {
-    "step": 6298,
+    "step": 6303,
     "scene": "game/title.vrmxs",
-    "hash": "4381da0665630266"
+    "hash": "5ce3c915d09aac52"
    },
    "seen": {
     "hud": {
@@ -47,11 +47,11 @@
      ]
     },
     "checkpoint": {
-     "step": 2227,
+     "step": 2219,
      "checkpoints": {
       "first-order": {
        "id": "cp-first",
-       "requested": 2214
+       "requested": 2213
       }
      }
     },
@@ -59,7 +59,7 @@
    },
    "tasks": [
     {
-     "step": 6,
+     "step": 14,
      "task": "in game/title.vrmxs"
     },
     {
@@ -99,39 +99,39 @@
      "task": "reading (order-1)"
     },
     {
-     "step": 1621,
+     "step": 1620,
      "task": "choose latte"
     },
     {
-     "step": 1622,
+     "step": 1621,
      "task": "listening (order-1)"
     },
     {
-     "step": 1738,
+     "step": 1737,
      "task": "wait by the counter"
     },
     {
-     "step": 1830,
+     "step": 1829,
      "task": "wait by the counter (there)"
     },
     {
-     "step": 1981,
+     "step": 1980,
      "task": "fetch table 1's order"
     },
     {
-     "step": 2026,
+     "step": 2025,
      "task": "fetch table 1's order: interact"
     },
     {
-     "step": 2027,
+     "step": 2026,
      "task": "carry table 1's order"
     },
     {
-     "step": 2215,
+     "step": 2214,
      "task": "wait by the counter"
     },
     {
-     "step": 2309,
+     "step": 2308,
      "task": "wait by the counter (there)"
     },
     {
@@ -246,16 +246,16 @@
    "log": "acceptance/results/m5-rush/win.json"
   },
   "lose": {
-   "steps": 4819,
+   "steps": 4818,
    "scenes": [
     "game/title.vrmxs",
     "game/level.vrmxs",
     "game/lost.vrmxs"
    ],
    "final": {
-    "step": 4819,
+    "step": 4818,
     "scene": "game/title.vrmxs",
-    "hash": "7827a18e8b107a1c"
+    "hash": "043f101e9a1ec0bf"
    },
    "seen": {
     "hud": {
@@ -266,7 +266,7 @@
     "carry": null,
     "choice": null,
     "checkpoint": {
-     "step": 2216,
+     "step": 2215,
      "checkpoints": {
       "first-order": {
        "id": "cp-first",
@@ -278,7 +278,7 @@
    },
    "tasks": [
     {
-     "step": 6,
+     "step": 7,
      "task": "in game/title.vrmxs"
     },
     {
@@ -411,41 +411,41 @@
  },
  "nodeReplays": {
   "win": {
-   "steps": 6298,
+   "steps": 6303,
    "final": {
-    "step": 6298,
+    "step": 6303,
     "scene": "game/title.vrmxs",
-    "hash": "4381da0665630266"
+    "hash": "5ce3c915d09aac52"
    }
   },
   "lose": {
-   "steps": 4819,
+   "steps": 4818,
    "final": {
-    "step": 4819,
+    "step": 4818,
     "scene": "game/title.vrmxs",
-    "hash": "7827a18e8b107a1c"
+    "hash": "043f101e9a1ec0bf"
    }
   }
  },
  "appReplays": {
   "win-webgpu": {
    "backend": "webgpu",
-   "steps": 6298,
+   "steps": 6303,
    "final": {
-    "step": 6298,
+    "step": 6303,
     "scene": "game/title.vrmxs",
-    "hash": "4381da0665630266"
+    "hash": "5ce3c915d09aac52"
    },
    "frames": {
-    "frames": 6308,
-    "seconds": 106.3124,
-    "fps": 59.33456492375302,
-    "mean": 16.853582752060873,
+    "frames": 6309,
+    "seconds": 106.4625,
+    "fps": 59.26030292356464,
+    "mean": 16.87470280551593,
     "p50": 16.69999999999709,
-    "p95": 16.70000000001164,
+    "p95": 16.79999999998836,
     "p99": 16.80000000000291,
-    "max": 433.3000000000002,
-    "over25": 14,
+    "max": 466.6999999999998,
+    "over25": 13,
     "over34": 12,
     "width": 1280,
     "height": 720
@@ -454,23 +454,23 @@
   },
   "win-webgl": {
    "backend": "webgl",
-   "steps": 6298,
+   "steps": 6303,
    "final": {
-    "step": 6298,
+    "step": 6303,
     "scene": "game/title.vrmxs",
-    "hash": "4381da0665630266"
+    "hash": "5ce3c915d09aac52"
    },
    "frames": {
-    "frames": 6302,
-    "seconds": 106.3125,
-    "fps": 59.27807172251617,
-    "mean": 16.8696445572834,
+    "frames": 6305,
+    "seconds": 106.529,
+    "fps": 59.185761623595454,
+    "mean": 16.895955590800952,
     "p50": 16.69999999999709,
     "p95": 16.70000000001164,
     "p99": 16.80000000000291,
-    "max": 466.7000000000007,
+    "max": 483.39999999999964,
     "over25": 15,
-    "over34": 13,
+    "over34": 14,
     "width": 1280,
     "height": 720
    },
@@ -478,21 +478,21 @@
   },
   "lose-webgpu": {
    "backend": "webgpu",
-   "steps": 4819,
+   "steps": 4818,
    "final": {
-    "step": 4819,
+    "step": 4818,
     "scene": "game/title.vrmxs",
-    "hash": "7827a18e8b107a1c"
+    "hash": "043f101e9a1ec0bf"
    },
    "frames": {
-    "frames": 4827,
-    "seconds": 81.6468,
-    "fps": 59.1205044165846,
-    "mean": 16.914605344934742,
+    "frames": 4823,
+    "seconds": 81.69669999999999,
+    "fps": 59.03543227572228,
+    "mean": 16.938979888036492,
     "p50": 16.69999999999709,
     "p95": 16.799999999995634,
     "p99": 16.80000000000291,
-    "max": 449.89999999999964,
+    "max": 466.60000000000036,
     "over25": 14,
     "over34": 12,
     "width": 1280,
@@ -502,23 +502,23 @@
   },
   "lose-webgl": {
    "backend": "webgl",
-   "steps": 4819,
+   "steps": 4818,
    "final": {
-    "step": 4819,
+    "step": 4818,
     "scene": "game/title.vrmxs",
-    "hash": "7827a18e8b107a1c"
+    "hash": "043f101e9a1ec0bf"
    },
    "frames": {
-    "frames": 4824,
-    "seconds": 81.6968,
-    "fps": 59.04760039560913,
-    "mean": 16.93548922056385,
+    "frames": 4821,
+    "seconds": 81.7134,
+    "fps": 58.99889124672331,
+    "mean": 16.949471064094585,
     "p50": 16.69999999999709,
-    "p95": 16.799999999995634,
+    "p95": 16.70000000001164,
     "p99": 16.80000000000291,
-    "max": 466.6999999999998,
-    "over25": 15,
-    "over34": 12,
+    "max": 450,
+    "over25": 14,
+    "over34": 14,
     "width": 1280,
     "height": 720
    },
@@ -529,52 +529,52 @@
   {
    "name": "the sample game exports with the game app as its runtime (vrmxg-export --game game/game.json)",
    "ok": true,
-   "detail": "117 files, 26.3 MB, digest 689c41cac7b79e20"
+   "detail": "117 files, 26.7 MB, digest 030842c7de4c58ca"
   },
   {
    "name": "win: played from the title menu to the won ending, its dialogue choices recorded",
    "ok": true,
-   "detail": "scenes game/title.vrmxs → game/level.vrmxs → game/won.vrmxs; 6298 steps; choices ready, latte, iced-tea, green-tea; ending line \"Hana: Not one mistake. Best morning rush ever, Mira!\""
+   "detail": "scenes game/title.vrmxs → game/level.vrmxs → game/won.vrmxs; 6303 steps; choices ready, latte, iced-tea, green-tea; ending line \"Hana: Not one mistake. Best morning rush ever, Mira!\""
   },
   {
    "name": "win: the HUD showed the goal, score and clock; the tray was carried on the upper body; the checkpoint was taken",
    "ok": true,
-   "detail": "HUD {\"goal\":\"Goal: Serve the three regulars\",\"score\":\"Score 0\",\"clock\":\"Until ten o'clock 4:00\"}; carrying {\"carrying\":[\"Order for table 1\"],\"layers\":[\"upperBody\"],\"hud\":\"Order for table 1\"}; checkpoint {\"step\":2227,\"checkpoints\":{\"first-order\":{\"id\":\"cp-first\",\"requested\":2214}}}; the first question {\"line\":\"Aoi: Morning! Something warm and milky, please. Not too strong.\",\"choices\":[\"1A latte, then.\",\"2A double espresso?\"]}"
+   "detail": "HUD {\"goal\":\"Goal: Serve the three regulars\",\"score\":\"Score 0\",\"clock\":\"Until ten o'clock 4:00\"}; carrying {\"carrying\":[\"Order for table 1\"],\"layers\":[\"upperBody\"],\"hud\":\"Order for table 1\"}; checkpoint {\"step\":2219,\"checkpoints\":{\"first-order\":{\"id\":\"cp-first\",\"requested\":2213}}}; the first question {\"line\":\"Aoi: Morning! Something warm and milky, please. Not too strong.\",\"choices\":[\"1A latte, then.\",\"2A double espresso?\"]}"
   },
   {
    "name": "lose: played from the title menu to the lost ending, its dialogue choices recorded",
    "ok": true,
-   "detail": "scenes game/title.vrmxs → game/level.vrmxs → game/lost.vrmxs; 4819 steps; choices ready, espresso, chocolate; ending line \"Hana: Two orders wrong. Let's call it a morning, and try again tomorrow.\""
+   "detail": "scenes game/title.vrmxs → game/level.vrmxs → game/lost.vrmxs; 4818 steps; choices ready, espresso, chocolate; ending line \"Hana: Two orders wrong. Let's call it a morning, and try again tomorrow.\""
   },
   {
    "name": "win: the session played in Chromium replays in Node to the same hash after every step",
    "ok": true,
-   "detail": "6298 steps, final 4381da0665630266 at step 6298"
+   "detail": "6303 steps, final 5ce3c915d09aac52 at step 6303"
   },
   {
    "name": "lose: the session played in Chromium replays in Node to the same hash after every step",
    "ok": true,
-   "detail": "4819 steps, final 7827a18e8b107a1c at step 4819"
+   "detail": "4818 steps, final 043f101e9a1ec0bf at step 4818"
   },
   {
    "name": "win: the game app replays the log drawn on WebGPU to the same hash after every step",
    "ok": true,
-   "detail": "6298 steps on webgpu, final 4381da0665630266; 6308 frames, p99 16.8 ms"
+   "detail": "6303 steps on webgpu, final 5ce3c915d09aac52; 6309 frames, p99 16.8 ms"
   },
   {
    "name": "win: the game app replays the log drawn on WebGL to the same hash after every step",
    "ok": true,
-   "detail": "6298 steps on webgl, final 4381da0665630266; 6302 frames, p99 16.8 ms"
+   "detail": "6303 steps on webgl, final 5ce3c915d09aac52; 6305 frames, p99 16.8 ms"
   },
   {
    "name": "lose: the game app replays the log drawn on WebGPU to the same hash after every step",
    "ok": true,
-   "detail": "4819 steps on webgpu, final 7827a18e8b107a1c; 4827 frames, p99 16.8 ms"
+   "detail": "4818 steps on webgpu, final 043f101e9a1ec0bf; 4823 frames, p99 16.8 ms"
   },
   {
    "name": "lose: the game app replays the log drawn on WebGL to the same hash after every step",
    "ok": true,
-   "detail": "4819 steps on webgl, final 7827a18e8b107a1c; 4824 frames, p99 16.8 ms"
+   "detail": "4818 steps on webgl, final 043f101e9a1ec0bf; 4821 frames, p99 16.8 ms"
   },
   {
    "name": "no errors in the pages",
