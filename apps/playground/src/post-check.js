@@ -127,14 +127,13 @@ export async function postCheck(pg, { frames = [300, 301, 302, 303, 304], still 
     await setLook('none');
     const mask = await translucencyMask(host, () => { host.advanceNodeFrame(); host.render(0.5, false); }, () => last);
     // the cost of a frame (median of 20) without post and with the anime preset, GPU work included
-    const gl = host.renderer.isWebGLRenderer ? host.renderer.getContext() : null, device = host.renderer.backend?.device;
     const cost = async (look) => {
       await setLook(look); host.advanceNodeFrame(); draw(0.5, false);
       const ms = [];
       for (let i = 0; i < 20; i++) {
         const t0 = performance.now();
         host.advanceNodeFrame(); draw(0.5, false);
-        if (gl) gl.finish(); else await device.queue.onSubmittedWorkDone();
+        await host.finish();
         ms.push(performance.now() - t0);
       }
       ms.sort((x, y) => x - y);

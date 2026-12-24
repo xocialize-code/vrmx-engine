@@ -511,13 +511,20 @@ export class RenderHost {
 
   /**
    * Wait for the GPU to finish the work submitted so far (M4 W3: timings that include the GPU, on either backend):
-   * `gl.finish()` on WebGL, `device.queue.onSubmittedWorkDone()` on WebGPU (which adds its own round trip). Resolves at
-   * once on a stand-in renderer that has neither.
+   * one pixel of the canvas read back on WebGL, `device.queue.onSubmittedWorkDone()` on WebGPU (which adds its own round
+   * trip). `gl.finish()` isn't enough: Chrome sends the work off and returns at once (AB-A-0425: 5.7 ms where the frame
+   * took 305). Resolves at once on a stand-in renderer that has neither.
    * @returns {Promise<void>}
    */
   async finish() {
     const r = this.renderer;
-    if (r.isWebGLRenderer) { r.getContext().finish(); return; }
+    if (r.isWebGLRenderer) {
+      const gl = r.getContext(), back = r.getRenderTarget(), face = r.getActiveCubeFace(), level = r.getActiveMipmapLevel();
+      r.setRenderTarget(null); // the canvas: a pass's own target may hold numbers that can't be read as bytes
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      r.setRenderTarget(back, face, level);
+      return;
+    }
     const device = r.backend?.device;
     if (device) await device.queue.onSubmittedWorkDone();
   }

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { Vector3 } from 'three';
+import { LinearFilter, Vector3 } from 'three';
 import { installPortableMath } from '@vrmxg/dmath';
 import { m0Registry } from '@vrmxg/registry/m0';
 import { parse } from '@vrmxg/scene';
@@ -153,6 +153,12 @@ test('lights, shadows and the Environment follow their nodes and props', () => {
   assert.equal(host.scene.fog?.near, 5);
   assert.equal(r.toneMappingExposure, 1.2);
   assert.ok(host.scene.background?.isDataTexture, 'gradient sky');
+  // an equirectangular texture's row 0 is straight down (AB-A-0423): the horizon's colour up to the middle, then up to the top's
+  const { data, width, height } = host.scene.background.image, row = (y) => [...data.slice(y * width * 4, y * width * 4 + 3)], near = (x, y) => x.every((v, i) => Math.abs(v - y[i]) <= 1);
+  assert.deepEqual(row(0), [0xdf, 0xe7, 0xef], 'the horizon below'); assert.deepEqual(row(height / 2 - 1), [0xdf, 0xe7, 0xef]);
+  assert.ok(near(row(height - 1), [0x6f, 0x9b, 0xd1]), `the top colour overhead, as it is written (${row(height - 1)})`);
+  assert.ok(row(Math.round(height * 0.75))[0] < 0xdf - 20 && row(Math.round(height * 0.75))[0] > 0x6f + 20, 'and a blend between');
+  assert.equal(host.scene.background.magFilter, LinearFilter, 'no steps');
   assert.ok(host.scene.children.some((o) => o.name === 'environment:ground' && o.visible && o.receiveShadow));
   // prop edits apply on the next frame; a removed light takes its view with it
   w.tree.find('sun').props.intensity = 4; w.tree.find('env').props.fog = 'none';
@@ -191,4 +197,12 @@ test('attaching another tree rebuilds its views and wires (and drops the old tre
   assert.ok(a.tree.find('sun').object3d.children.every((o) => !o.isLight), 'the old tree keeps no light objects');
   assert.equal(a.tree.services.get('physics').world.onRay, null, 'the old world\'s ray tap is off');
   assert.equal(host.debug.counts().sensors, 2);
+});
+
+test('finish() waits by reading a pixel of the canvas back, and leaves the pass\'s target as it was (AB-A-0425)', async () => {
+  const did = [], gl = { RGBA: 1, UNSIGNED_BYTE: 2, finish: () => did.push('finish'), readPixels: (x, y, w, h) => did.push(`read ${w}x${h}`) };
+  const renderer = Object.assign(new FakeRenderer(), { isWebGLRenderer: true, target: 'pass', getContext: () => gl, getRenderTarget() { return this.target; }, getActiveCubeFace: () => 0, getActiveMipmapLevel: () => 0, setRenderTarget(t) { this.target = t; did.push(`target ${t}`); } });
+  await RenderHost.prototype.finish.call({ renderer });
+  assert.deepEqual(did, ['target null', 'read 1x1', 'target pass']);
+  await RenderHost.prototype.finish.call({ renderer: new FakeRenderer() }); // a stand-in: at once
 });

@@ -4,7 +4,7 @@
 // all marked `userData.presentation` so interpolation and snapshots skip them. Props are re-applied when
 // they change. Nothing here writes to a node.
 import {
-  AmbientLight, Color, DataTexture, DirectionalLight, EquirectangularReflectionMapping, Fog, FogExp2, Mesh,
+  AmbientLight, Color, DataTexture, DirectionalLight, EquirectangularReflectionMapping, LinearFilter, Fog, FogExp2, Mesh,
   MeshStandardMaterial, Object3D, PlaneGeometry, PointLight, SRGBColorSpace, SpotLight,
   NeutralToneMapping, AgXToneMapping, ACESFilmicToneMapping, NoToneMapping,
 } from 'three';
@@ -76,17 +76,21 @@ class LightView {
   dispose() { this.light.shadow?.map?.dispose(); this.light.removeFromParent(); this.target?.removeFromParent(); this.light.dispose(); }
 }
 
-/** A vertical gradient as an equirectangular background: top colour overhead, horizon colour from the horizon down. */
+/**
+ * A vertical gradient as an equirectangular background: the top colour overhead, the horizon colour from the horizon
+ * down. Row 0 of such a texture is straight down (v = 0), and its bytes are sRGB, as its colour space says; the blend
+ * between the two is in linear light. Rows are interpolated, or each would show as a step of its own.
+ */
 function gradientTexture(top, horizon) {
-  const h = 64, data = new Uint8Array(h * 4), a = new Color(top), b = new Color(horizon);
+  const h = 256, data = new Uint8Array(h * 4), a = new Color(top), b = new Color(horizon), c = new Color(), out = { r: 0, g: 0, b: 0 };
   for (let y = 0; y < h; y++) {
-    const v = y / (h - 1);                    // 0 = top row
-    const t = Math.min(1, v * 2);             // the upper half blends top → horizon
-    const c = a.clone().lerp(b, t);
-    data.set([Math.round(c.r * 255), Math.round(c.g * 255), Math.round(c.b * 255), 255], y * 4);
+    const up = Math.max(0, ((y + 0.5) / h) * 2 - 1);   // 0 at the horizon and below it, 1 overhead
+    c.copy(b).lerp(a, up).getRGB(out, SRGBColorSpace);
+    data.set([Math.round(out.r * 255), Math.round(out.g * 255), Math.round(out.b * 255), 255], y * 4);
   }
   const tex = new DataTexture(data, 1, h);
-  tex.flipY = false; tex.mapping = EquirectangularReflectionMapping; tex.colorSpace = SRGBColorSpace; tex.needsUpdate = true;
+  tex.flipY = false; tex.magFilter = tex.minFilter = LinearFilter; tex.generateMipmaps = false;
+  tex.mapping = EquirectangularReflectionMapping; tex.colorSpace = SRGBColorSpace; tex.needsUpdate = true;
   return tex;
 }
 

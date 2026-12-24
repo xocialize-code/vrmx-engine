@@ -60,7 +60,7 @@ const withParticles = async (host) => { await host.loadParticleRenderer(particle
 const offlineHost = (backend, post) => RenderHost.create({ canvas: document.createElement('canvas'), backend, dprCap: 1, post }).then(withParticles);
 const dropHost = (host) => { host.dispose(); host.renderer.forceContextLoss?.(); };
 /** Wait until the GPU has done what was submitted (timings that must include it). */
-const gpuDone = async (host) => { if (host.renderer.isWebGPURenderer) await host.renderer.backend.device.queue.onSubmittedWorkDone(); else host.renderer.getContext().finish(); };
+const gpuDone = (host) => host.finish();
 
 /**
  * Check 13 drawn: every step a frame, read back and hashed; the world hashed at every step as check 13 does headless.
