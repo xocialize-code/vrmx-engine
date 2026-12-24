@@ -423,7 +423,12 @@ export class CharacterNode extends Node {
     else [x, y, z, yaw] = seat.from;
     this.ctrl.seat = null;
     this.placeAt(x, y, z, yaw);
-    if (this.collider !== undefined) this.physics.world.setColliderEnabled(this.collider, true);
+    if (this.collider !== undefined) {
+      // the body goes there first: left in the seat for a step, the capsule would push away what she sat in (AB-A-0429)
+      this.object3d.getWorldPosition(_v); this.object3d.getWorldQuaternion(_qa);
+      this.physics.world.placeBody(this.body, _v.toArray(), _qa.toArray());
+      this.physics.world.setColliderEnabled(this.collider, true);
+    }
     if (seat.tags.length) this.setEquippedTags([...this.equipped].filter((t) => !seat.tags.includes(t)));
     this.graph.act('stand');
   }

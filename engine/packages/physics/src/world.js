@@ -233,6 +233,8 @@ export class PhysicsWorld {
   setKinematicPose(handle, p, rot) { const b = this.world.getRigidBody(handle); b.setNextKinematicTranslation(v(p)); b.setNextKinematicRotation(q(rot)); }
   /** Teleport (any body type). */
   setPose(handle, p, rot) { const b = this.world.getRigidBody(handle); b.setTranslation(v(p), true); b.setRotation(q(rot), true); }
+  /** Teleport a kinematic body, its colliders with it at once (setPose leaves them behind until the next step). */
+  placeBody(handle, p, rot) { this.setPose(handle, p, rot); this.setKinematicPose(handle, p, rot); this.world.propagateModifiedBodyPositionsToColliders(); }
   /** A body's velocities: linear (m/s) and angular (rad/s), world space. */
   bodyMotion(handle) { const b = this.world.getRigidBody(handle); return { lv: arr3(b.linvel()), av: arr3(b.angvel()) }; }
   setMotion(handle, lv, av) { const b = this.world.getRigidBody(handle); b.setLinvel(v(lv), true); b.setAngvel(v(av), true); }
