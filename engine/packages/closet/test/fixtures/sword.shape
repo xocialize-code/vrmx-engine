@@ -1,0 +1,8 @@
+# The sword that grip.test.mjs puts into her hand, made with VRMX Studio's 3D Builder:
+#   build3d build sword.shape -o sword-right.glb, and with --set hand=left for the other
+param hand = "right" in ["right", "left"] "Hand"
+part blade = box([3.6cm, 70cm, 6mm]).turn(z: -90).at([45cm, 2cm, 0]), color: "#b9bec6", metal: 1
+part guard = box([2cm, 4cm, 16cm]).at([9.6cm, 2cm, 0]), color: "#8a6a2f"
+part grip = cylinder(1.4cm, 17cm, sides: 16).turn(z: -90).at([1cm, 2cm, 0]), color: "#4a2f22"
+part pommel = sphere(2cm, sides: 16).at([-8.6cm, 2cm, 0]), color: "#8a6a2f"
+item "Test sword", held: hand, grip: [1cm, 2cm, 0], out: hand, mass: 1.2kg, tags: "weapon:sword", author: "Xocialize LLC"

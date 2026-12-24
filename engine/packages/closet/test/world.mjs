@@ -18,8 +18,8 @@ installPortableMath();
 export const OK = available('core', 'coreAnim', 'spec', 'full');
 export const SKIP = OK ? false : 'needs vrmx-specification\'s spec.vrm and vrmx-core beside this repository';
 const beside = (file) => import(PATHS.core.replace(/index\.js$/, file));
-export const [R, core, closetLib, outfit, glb, png, sheet, heldLib] = OK
-  ? await Promise.all([loadRapier(), vrmxaCore(), beside('closet/index.js'), beside('outfit/index.js'), beside('glb.js'), beside('edit/png.js'), beside('vrmxw.js'), beside('held/index.js')])
+export const [R, core, closetLib, outfit, glb, png, sheet] = OK
+  ? await Promise.all([loadRapier(), vrmxaCore(), beside('closet/index.js'), beside('outfit/index.js'), beside('glb.js'), beside('edit/png.js'), beside('vrmxw.js')])
   : [];
 export const spec = OK ? read('spec') : null;
 export const anims = OK ? await testAnimations(core, { actions: true }) : null;

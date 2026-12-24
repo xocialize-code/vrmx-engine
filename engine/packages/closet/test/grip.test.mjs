@@ -1,6 +1,6 @@
 // How the hand closes on what is held (VRMX-W §8.2, AB-A-0415): the fingers an item names take its rotations over any
 // animation, while it is worn in a state that has them, and open when it is stowed or taken off. With the
-// specification's fixture (held-grip.vrmxw) and swords vrmx-core makes here from parts.
+// specification's fixture (held-grip.vrmxw) and a sword for either hand from VRMX Studio's 3D Builder (fixtures/).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import path from 'node:path';
 import { Quaternion, Vector3 } from 'three';
 import { gripOf, gripsOf } from '@vrmxg/character';
 import { captureWorld, restoreWorld, recordRun, compareRuns } from '@vrmxg/snapshot';
-import { SKIP, FIXTURE_SWORD, uuid, core, closetLib, sheet, heldLib, spec, anims, META, mira, world } from './world.mjs';
+import { SKIP, FIXTURE_SWORD, uuid, core, closetLib, sheet, spec, anims, mira, world } from './world.mjs';
 
 const GRIP = path.join(import.meta.dirname, '../../../../../vrmx-specification/fixtures/items/held-grip.vrmxw');
 const skip = SKIP || (!fs.existsSync(GRIP) && 'needs vrmx-specification\'s held-grip.vrmxw');
@@ -56,11 +56,10 @@ test('the hand closes on an item worn from the start, over the walk, and opens w
   assert.ok(closed(await world(await core.writeBundle(b))));
 });
 
-test('held with a sword made from parts: the finger tips come round the grip, in either hand', { skip }, async () => {
-  const meta = { ...META, name: 'Sword' };
+test('held with a sword the 3D Builder fitted to her: the finger tips come round the grip, in either hand', { skip }, async () => {
   for (const side of ['right', 'left']) {
-    const { item: made } = await heldLib.makeHeld(spec, heldLib.newHeld('knight'), { hand: side, meta });
-    const w = await world(await withItems({ id: made.manifest.id, bytes: await sheet.writeItem(made) }));
+    const bytes = new Uint8Array(fs.readFileSync(path.join(import.meta.dirname, `fixtures/sword-${side}.vrmxw`))), made = { manifest: JSON.parse(new TextDecoder().decode(core.readZip(bytes).find((e) => e.name === 'vrmxw.json').data)) };
+    const w = await world(await withItems({ id: made.manifest.id, bytes }));
     const h = w.mira.vrm.humanoid, at = (b) => h.getRawBoneNode(b).getWorldPosition(new Vector3());
     const reach = () => { w.mira.object3d.updateWorldMatrix(true, true); return ['Index', 'Middle', 'Ring', 'Little'].map((f) => at(`${side}${f}Distal`).distanceTo(at(`${side}Hand`))); };
     steps(w, 1); const flat = reach();
