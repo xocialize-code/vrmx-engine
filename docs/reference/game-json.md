@@ -128,6 +128,13 @@ What it reads from the sample project's file is what goes into a build's manifes
           { "key": "KeyC" },
           { "gamepadButton": 3 }
         ]
+      },
+      "interact_next": {
+        "type": "button",
+        "bindings": [
+          { "key": "KeyQ" },
+          { "gamepadButton": 1 }
+        ]
       }
     }
   },
@@ -163,7 +170,8 @@ the whole project, and an export.
   "jump": { "type": "button", "bindings": [{ "key": "Space" }, { "gamepadButton": 0 }] },
   "run": { "type": "button", "bindings": [{ "key": "ShiftLeft" }, { "key": "ShiftRight" }, { "gamepadButton": 10 }] },
   "interact": { "type": "button", "bindings": [{ "key": "KeyE" }, { "mouseButton": 0 }, { "gamepadButton": 2 }] },
-  "camera_next": { "type": "button", "bindings": [{ "key": "KeyC" }, { "gamepadButton": 3 }] }
+  "camera_next": { "type": "button", "bindings": [{ "key": "KeyC" }, { "gamepadButton": 3 }] },
+  "interact_next": { "type": "button", "bindings": [{ "key": "KeyQ" }, { "gamepadButton": 1 }] }
  } },
  "include": ["input/walk-in.json"]
 }
