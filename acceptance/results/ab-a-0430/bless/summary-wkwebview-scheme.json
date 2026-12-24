@@ -1,0 +1,472 @@
+{
+ "task": "AB-T-0575",
+ "started": "2026-12-24T21:48:13.335Z",
+ "commit": "a703a3f",
+ "machine": {
+  "model": "Mac17,14",
+  "chip": "Apple M5 Max",
+  "macOS": "27.4 (26D5036l)"
+ },
+ "cells": {
+  "wkwebview-scheme-webgpu": {
+   "acceptance": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": "bfcea8c57d5b7abb",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "backends": {
+    "ok": true,
+    "pinned": true,
+    "loads": 3,
+    "digest": "57a646d0a1dcc76b",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "frames": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "e71fabf680072219",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "post": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "4216c20af0862b79",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "coverage": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "7fdb804752df6ec4",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "editor": {
+    "ok": false,
+    "pinned": true,
+    "loads": 3,
+    "digest": "e34162b0195c533e",
+    "canonical": null,
+    "allLoadsMatch": false,
+    "incidents": 0
+   }
+  },
+  "wkwebview-scheme-webgl": {
+   "acceptance": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": "bfcea8c57d5b7abb",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "backends": {
+    "ok": true,
+    "pinned": true,
+    "loads": 3,
+    "digest": "22711150302d7ac8",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "frames": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "8ba2d8197221a29c",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "post": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "990e4224457143f6",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "coverage": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "687424725d4ae197",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "editor": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "d901068ba556fb23",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   }
+  }
+ },
+ "incidents": [],
+ "failures": [
+  {
+   "cell": "wkwebview-scheme-webgpu",
+   "check": "editor",
+   "load": 2,
+   "why": "the rerun differs too",
+   "failed": {
+    "load": 2,
+    "kind": "pixels",
+    "digest": "459bac2f1b410a77",
+    "differ": [
+     "digest"
+    ],
+    "verdicts": [],
+    "gpuLoad": {
+     "samples": 12,
+     "gpuUtil": {
+      "min": 36,
+      "median": 44,
+      "max": 80
+     },
+     "seen": {
+      "python:python": 0,
+      "browser:Microsoft Edge": 11.1,
+      "browser:msedge_crashpad_handler": 0,
+      "browser:Microsoft Edge Helper (Aperitif)": 3.9,
+      "browser:Microsoft Edge Helper (Aperitif Renderer)": 4.8,
+      "node:node": 115.7,
+      "webkit:com.apple.WebKit.WebContent": 152.2,
+      "webkit:com.apple.WebKit.GPU": 128.3,
+      "harness:CinematicsSpike": 4.5,
+      "chromium:Google Chrome for Testing": 9.9,
+      "chromium:chrome_crashpad_handler": 0,
+      "chromium:Google Chrome for Testing Helper (GPU)": 1224.4,
+      "chromium:Google Chrome for Testing Helper": 0.5,
+      "chromium:Google Chrome for Testing Helper (Renderer)": 89.1
+     },
+     "first": {
+      "at": 1798149115639,
+      "gpuUtil": 45,
+      "processes": [
+       "harness:CinematicsSpike 2.1%",
+       "webkit:com.apple.WebKit.GPU 58.9%",
+       "webkit:com.apple.WebKit.WebContent 94.7%"
+      ],
+      "otherGpuHelpers": 0
+     },
+     "last": {
+      "at": 1798149148671,
+      "gpuUtil": 44,
+      "processes": [
+       "browser:Microsoft Edge 4.7%",
+       "browser:Microsoft Edge Helper (Aperitif Renderer) 3.1%",
+       "harness:CinematicsSpike 1.1%",
+       "webkit:com.apple.WebKit.GPU 104%",
+       "webkit:com.apple.WebKit.WebContent 130%",
+       "node:node 103.4%",
+       "node:node 112.7%",
+       "node:node 111.4%",
+       "node:node 115.7%"
+      ],
+      "otherGpuHelpers": 0
+     }
+    },
+    "underLoad": {
+     "loaded": true,
+     "why": "chromium:Google Chrome for Testing 9.9%, chromium:Google Chrome for Testing Helper (GPU) 1224.4%, chromium:Google Chrome for Testing Helper (Renderer) 89.1%, browser:Microsoft Edge 11.1%"
+    },
+    "errors": [],
+    "oddFrames": [],
+    "pixels": {},
+    "rerun": {
+     "kind": "pixels",
+     "ok": true,
+     "digest": "459bac2f1b410a77",
+     "match": false,
+     "gpuLoad": {
+      "samples": 13,
+      "gpuUtil": {
+       "min": 33,
+       "median": 44,
+       "max": 76
+      },
+      "seen": {
+       "python:python": 0,
+       "browser:Microsoft Edge": 11.1,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 3.9,
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 106.7,
+       "node:node": 116.9,
+       "webkit:com.apple.WebKit.WebContent": 130,
+       "webkit:com.apple.WebKit.GPU": 110.1,
+       "harness:CinematicsSpike": 12.6
+      },
+      "first": {
+       "at": 1798149136647,
+       "gpuUtil": 44,
+       "processes": [
+        "harness:CinematicsSpike 2%",
+        "webkit:com.apple.WebKit.GPU 52.7%",
+        "webkit:com.apple.WebKit.WebContent 100.2%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798149172660,
+       "gpuUtil": 76,
+       "processes": [
+        "harness:CinematicsSpike 1.1%",
+        "webkit:com.apple.WebKit.GPU 110.1%",
+        "webkit:com.apple.WebKit.WebContent 121%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     }
+    }
+   }
+  }
+ ],
+ "gpuLock": [
+  {
+   "cell": "wkwebview-scheme-webgpu",
+   "waitedMs": 0
+  },
+  {
+   "cell": "wkwebview-scheme-webgl",
+   "waitedMs": 1
+  }
+ ],
+ "dirtyFiles": [],
+ "dirty": false,
+ "compare": {
+  "webgpu": {
+   "exit": 1,
+   "passed": 3,
+   "of": 20,
+   "failed": [
+    "1. The cafe runs in the playground in WKWebView (scheme, loopback) and Chromium",
+    "2. Walk, run and jump by keyboard, mouse and gamepad, with VRMXA slots, speed blend and root motion",
+    "3. A 10 s recorded run hashes identically at every step everywhere; a snapshot at 300 re-simulates to 600 identically",
+    "6. Debug draw shows colliders, sensors, rays and the character capsules",
+    "7. Audio: the run with sound hashes as without; the offline mix renders identically twice",
+    "8. The take with items: sword into the closet, cupboard, stool, switch; identical everywhere, snapshot across the equip",
+    "10. Tracks and cinematic cameras: AnimationPlayer + CameraBrain blends identical everywhere, snapshot mid-blend",
+    "11. Post: the anime stack renders everywhere; 4K matches 1080p (SSIM ≥ 0.98 without grain); costs and four viewports measured",
+    "12. Sequences: the morning sequence identical everywhere; scrubbing lands on the straight play's world",
+    "13. Particles: steam, dust and sparks identical everywhere at every step; snapshot mid-effect",
+    "14. Navigation and NPC brains: Hana serves Mira on the navmesh, identical everywhere; snapshot mid-order",
+    "15. Save games: saved at 720, loaded into a fresh world, the same per-step hashes to the end everywhere as the unbroken run",
+    "16. Morning at the cafe: the 45 s film identical everywhere; lines, steam and served land on the cut; snapshot mid-film",
+    "17. A recorded conversation replays with no model, identical everywhere; a save halfway continues to the same end",
+    "18. Ragdolls: knocked down the stairs, both characters fall, lie still and get up, identical everywhere; a snapshot mid-fall",
+    "19. Vehicles: Mira gets in the cart, drives a recorded route and gets out; replays identically everywhere; a snapshot mid-drive",
+    "20. Split screen: two players move two characters with their own cameras; both players' recording replays identically everywhere"
+   ]
+  },
+  "webgl": {
+   "exit": 1,
+   "passed": 3,
+   "of": 20,
+   "failed": [
+    "1. The cafe runs in the playground in WKWebView (scheme, loopback) and Chromium",
+    "2. Walk, run and jump by keyboard, mouse and gamepad, with VRMXA slots, speed blend and root motion",
+    "3. A 10 s recorded run hashes identically at every step everywhere; a snapshot at 300 re-simulates to 600 identically",
+    "6. Debug draw shows colliders, sensors, rays and the character capsules",
+    "7. Audio: the run with sound hashes as without; the offline mix renders identically twice",
+    "8. The take with items: sword into the closet, cupboard, stool, switch; identical everywhere, snapshot across the equip",
+    "10. Tracks and cinematic cameras: AnimationPlayer + CameraBrain blends identical everywhere, snapshot mid-blend",
+    "11. Post: the anime stack renders everywhere; 4K matches 1080p (SSIM ≥ 0.98 without grain); costs and four viewports measured",
+    "12. Sequences: the morning sequence identical everywhere; scrubbing lands on the straight play's world",
+    "13. Particles: steam, dust and sparks identical everywhere at every step; snapshot mid-effect",
+    "14. Navigation and NPC brains: Hana serves Mira on the navmesh, identical everywhere; snapshot mid-order",
+    "15. Save games: saved at 720, loaded into a fresh world, the same per-step hashes to the end everywhere as the unbroken run",
+    "16. Morning at the cafe: the 45 s film identical everywhere; lines, steam and served land on the cut; snapshot mid-film",
+    "17. A recorded conversation replays with no model, identical everywhere; a save halfway continues to the same end",
+    "18. Ragdolls: knocked down the stairs, both characters fall, lie still and get up, identical everywhere; a snapshot mid-fall",
+    "19. Vehicles: Mira gets in the cart, drives a recorded route and gets out; replays identically everywhere; a snapshot mid-drive",
+    "20. Split screen: two players move two characters with their own cameras; both players' recording replays identically everywhere"
+   ]
+  }
+ },
+ "simulationIndependentOfBackend": {
+  "node": "fa0bcd0b61060cf2",
+  "finals": {
+   "wkwebview-scheme-webgpu": "fa0bcd0b61060cf2",
+   "wkwebview-scheme-webgl": "fa0bcd0b61060cf2"
+  },
+  "same": true
+ },
+ "ssim": {
+  "wkwebview-scheme": {
+   "anime": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9608,
+    "ssimQuarter": 0.9932,
+    "meanMaxChannel": 2.493,
+    "over8": 0.01303,
+    "max": 169,
+    "masked": 0.00017,
+    "ssimMasked": 0.9608,
+    "ssimQuarterMasked": 0.9933,
+    "meanMaxChannelMasked": 2.493,
+    "over8Masked": 0.01302
+   },
+   "animeLut": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9958,
+    "ssimQuarter": 0.9958,
+    "meanMaxChannel": 0.658,
+    "over8": 0.01276,
+    "max": 178,
+    "masked": 0.00017,
+    "ssimMasked": 0.9958,
+    "ssimQuarterMasked": 0.9959,
+    "meanMaxChannelMasked": 0.658,
+    "over8Masked": 0.01275
+   },
+   "animeLut85": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9958,
+    "ssimQuarter": 0.9959,
+    "meanMaxChannel": 0.636,
+    "over8": 0.01276,
+    "max": 176,
+    "masked": 0.00017,
+    "ssimMasked": 0.9958,
+    "ssimQuarterMasked": 0.9959,
+    "meanMaxChannelMasked": 0.636,
+    "over8Masked": 0.01275
+   },
+   "animeNoGrain": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.996,
+    "ssimQuarter": 0.996,
+    "meanMaxChannel": 0.546,
+    "over8": 0.01269,
+    "max": 166,
+    "masked": 0.00017,
+    "ssimMasked": 0.996,
+    "ssimQuarterMasked": 0.996,
+    "meanMaxChannelMasked": 0.546,
+    "over8Masked": 0.01269
+   },
+   "animeOverlays": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9961,
+    "ssimQuarter": 0.9961,
+    "meanMaxChannel": 0.501,
+    "over8": 0.01191,
+    "max": 165,
+    "masked": 0.00017,
+    "ssimMasked": 0.9961,
+    "ssimQuarterMasked": 0.9962,
+    "meanMaxChannelMasked": 0.501,
+    "over8Masked": 0.01191
+   },
+   "animeShallow": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9951,
+    "ssimQuarter": 0.9974,
+    "meanMaxChannel": 0.731,
+    "over8": 0.0296,
+    "max": 137,
+    "masked": 0.00017,
+    "ssimMasked": 0.9951,
+    "ssimQuarterMasked": 0.9974,
+    "meanMaxChannelMasked": 0.731,
+    "over8Masked": 0.0296
+   },
+   "clean": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9971,
+    "ssimQuarter": 0.9997,
+    "meanMaxChannel": 0.155,
+    "over8": 0.00296,
+    "max": 160,
+    "masked": 0.00017,
+    "ssimMasked": 0.9971,
+    "ssimQuarterMasked": 0.9997,
+    "meanMaxChannelMasked": 0.154,
+    "over8Masked": 0.00295
+   },
+   "none": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9939,
+    "ssimQuarter": 0.997,
+    "meanMaxChannel": 0.408,
+    "over8": 0.00784,
+    "max": 160,
+    "masked": 0.00017,
+    "ssimMasked": 0.994,
+    "ssimQuarterMasked": 0.997,
+    "meanMaxChannelMasked": 0.407,
+    "over8Masked": 0.00783
+   }
+  }
+ },
+ "ssimVerdict": {
+  "tolerance": 0.98,
+  "maxMasked": 0.01,
+  "below": [],
+  "errors": [],
+  "ok": true
+ },
+ "ended": "2026-12-24T21:56:28.052Z",
+ "stopped": null,
+ "unpinned": [],
+ "ok": false,
+ "runtimes": [
+  "wkwebview-scheme"
+ ],
+ "backends": [
+  "webgpu",
+  "webgl"
+ ],
+ "checks": [
+  "acceptance",
+  "backends",
+  "frames",
+  "post",
+  "coverage",
+  "editor"
+ ]
+}

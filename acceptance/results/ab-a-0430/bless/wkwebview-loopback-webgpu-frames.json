@@ -1,0 +1,578 @@
+{
+ "cell": "wkwebview-loopback-webgpu",
+ "runtime": "wkwebview-loopback",
+ "backend": "webgpu",
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+ "started": "2026-12-24T22:08:56.775Z",
+ "checks": {
+  "frames": {
+   "query": "mode=frames&renderer=webgpu",
+   "canonical": null,
+   "pinned": true,
+   "loads": [
+    {
+     "load": 1,
+     "label": "load 1",
+     "ok": true,
+     "digest": "e71fabf680072219",
+     "match": true,
+     "differ": [],
+     "verdicts": {
+      "particlesSameAsHeadless": true,
+      "particlesDrawnByHost": true,
+      "particlesDistinctFrames": true,
+      "restoredSame": true,
+      "filmTwiceIdentical": true,
+      "stillMatchesCanvas": true,
+      "viewDrawsAfterStill": true,
+      "readbackHasContent": true,
+      "exportAfterStillSame": true,
+      "alphaPremultiplied": true,
+      "noErrors": true,
+      "backend": true,
+      "notTimedOut": true
+     },
+     "ms": 40039,
+     "wall": {
+      "start": 1798150152114,
+      "end": 1798150192153
+     },
+     "gpuLoad": {
+      "samples": 14,
+      "gpuUtil": {
+       "min": 0,
+       "median": 41,
+       "max": 45
+      },
+      "seen": {
+       "python:python": 0,
+       "browser:Microsoft Edge": 0.7,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 0,
+       "node:node": 0.3,
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 0.3,
+       "webkit:com.apple.WebKit.WebContent": 124.1,
+       "webkit:com.apple.WebKit.GPU": 60.7,
+       "harness:CinematicsSpike": 3.5
+      },
+      "first": {
+       "at": 1798150152114,
+       "gpuUtil": 0,
+       "processes": [],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798150191179,
+       "gpuUtil": 45,
+       "processes": [
+        "harness:CinematicsSpike 3.5%",
+        "webkit:com.apple.WebKit.GPU 25.9%",
+        "webkit:com.apple.WebKit.WebContent 89%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     },
+     "underLoad": {
+      "loaded": false,
+      "why": "quiet"
+     },
+     "errors": [],
+     "timedOut": false,
+     "particles": {
+      "final": "d6a425cf50f6a906",
+      "distinctFrames": 361,
+      "batch": {
+       "batches": 3,
+       "particles": 1149,
+       "renderer": "three.quarks/webgpu"
+      }
+     },
+     "film": {
+      "frames": 1080,
+      "first": {
+       "audioBytes": 8640044,
+       "audioHash": "b74db210",
+       "backend": "webgpu",
+       "check": null,
+       "digest": "3140b8596e43bd77",
+       "distinct": 1080,
+       "fps": [
+        24,
+        1
+       ],
+       "frames": 1080,
+       "framesPerSecond": 115.64,
+       "height": 1080,
+       "ms": {
+        "audio": 790.66,
+        "begin": 251.2,
+        "end": 0.04,
+        "readback": 3207.92,
+        "render": 2528.14,
+        "total": 9339.2,
+        "wait": 0.88
+       },
+       "perFrameMs": {
+        "readback": 2.97,
+        "render": 2.34,
+        "total": 8.65,
+        "wait": 0
+       },
+       "seconds": 45,
+       "steamDrawn": true,
+       "steps": 2700,
+       "width": 1920,
+       "worldDigest": "e6894a614746299c"
+      },
+      "second": {
+       "audioBytes": 8640044,
+       "audioHash": "b74db210",
+       "backend": "webgpu",
+       "check": null,
+       "digest": "3140b8596e43bd77",
+       "distinct": 1080,
+       "fps": [
+        24,
+        1
+       ],
+       "frames": 1080,
+       "framesPerSecond": 112.05,
+       "height": 1080,
+       "ms": {
+        "audio": 810.42,
+        "begin": 343.24,
+        "end": 0.04,
+        "readback": 3249.82,
+        "render": 2689.64,
+        "total": 9638.6,
+        "wait": 1.38
+       },
+       "perFrameMs": {
+        "readback": 3.01,
+        "render": 2.49,
+        "total": 8.92,
+        "wait": 0
+       },
+       "seconds": 45,
+       "steamDrawn": true,
+       "steps": 2700,
+       "width": 1920,
+       "worldDigest": "e6894a614746299c"
+      },
+      "framesDiffer": []
+     },
+     "still": {
+      "differ": 0,
+      "repeats": true,
+      "viewAfter": [
+       1280,
+       720
+      ],
+      "viewFollows": true,
+      "viewChanged": 0.9697,
+      "viewContent": 1
+     },
+     "readback": {
+      "4k": {
+       "afterFrameMs": {
+        "median": 7.7,
+        "min": 7.08,
+        "n": 30,
+        "p95": 11.7
+       },
+       "content": 1,
+       "exportLoopMs": {
+        "median": 8.3,
+        "min": 6.78,
+        "n": 30,
+        "p95": 9.26
+       },
+       "hash": "88f56e5e3830535d",
+       "renderMs": {
+        "median": 3.76,
+        "min": 2.3,
+        "n": 30,
+        "p95": 5.66
+       }
+      },
+      "1080p": {
+       "afterFrameMs": {
+        "median": 2.06,
+        "min": 1.94,
+        "n": 30,
+        "p95": 2.2
+       },
+       "content": 1,
+       "exportLoopMs": {
+        "median": 1.96,
+        "min": 1.8,
+        "n": 30,
+        "p95": 3.24
+       },
+       "hash": "58d132fa0787677d",
+       "renderMs": {
+        "median": 2.26,
+        "min": 1.5,
+        "n": 30,
+        "p95": 2.86
+       }
+      },
+      "1366x768": {
+       "afterFrameMs": {
+        "median": 1.3,
+        "min": 1.14,
+        "n": 30,
+        "p95": 1.64
+       },
+       "content": 1,
+       "exportLoopMs": {
+        "median": 1.2,
+        "min": 1.1,
+        "n": 30,
+        "p95": 2.62
+       },
+       "hash": "d4f6d6c373bd7a34",
+       "renderMs": {
+        "median": 1.82,
+        "min": 1.24,
+        "n": 30,
+        "p95": 2.86
+       }
+      },
+      "still640": {
+       "content": 1
+      }
+     },
+     "alpha": {
+      "clearCorner": [
+       127,
+       0,
+       0,
+       128
+      ],
+      "raw": [
+       127,
+       0,
+       0,
+       128
+      ],
+      "toImageRGBA": [
+       253,
+       0,
+       0,
+       128
+      ]
+     },
+     "kind": "clean"
+    },
+    {
+     "load": 2,
+     "label": "load 2",
+     "ok": true,
+     "digest": "e71fabf680072219",
+     "match": true,
+     "differ": [],
+     "verdicts": {
+      "particlesSameAsHeadless": true,
+      "particlesDrawnByHost": true,
+      "particlesDistinctFrames": true,
+      "restoredSame": true,
+      "filmTwiceIdentical": true,
+      "stillMatchesCanvas": true,
+      "viewDrawsAfterStill": true,
+      "readbackHasContent": true,
+      "exportAfterStillSame": true,
+      "alphaPremultiplied": true,
+      "noErrors": true,
+      "backend": true,
+      "notTimedOut": true
+     },
+     "ms": 39481,
+     "wall": {
+      "start": 1798150192154,
+      "end": 1798150231635
+     },
+     "gpuLoad": {
+      "samples": 18,
+      "gpuUtil": {
+       "min": 0,
+       "median": 41,
+       "max": 57
+      },
+      "seen": {
+       "python:python": 0,
+       "browser:Microsoft Edge": 0.7,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 0.1,
+       "node:node": 1.7,
+       "harness:CinematicsSpike": 3.5,
+       "webkit:com.apple.WebKit.GPU": 64.4,
+       "webkit:com.apple.WebKit.WebContent": 142.7,
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 0.3
+      },
+      "first": {
+       "at": 1798150179179,
+       "gpuUtil": 39,
+       "processes": [
+        "harness:CinematicsSpike 2.4%",
+        "webkit:com.apple.WebKit.GPU 57.6%",
+        "webkit:com.apple.WebKit.WebContent 91.1%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798150230197,
+       "gpuUtil": 44,
+       "processes": [
+        "node:node 1.7%",
+        "harness:CinematicsSpike 2%",
+        "webkit:com.apple.WebKit.GPU 20.9%",
+        "webkit:com.apple.WebKit.WebContent 120.9%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     },
+     "underLoad": {
+      "loaded": false,
+      "why": "quiet"
+     },
+     "errors": [],
+     "timedOut": false,
+     "particles": {
+      "final": "d6a425cf50f6a906",
+      "distinctFrames": 361,
+      "batch": {
+       "batches": 3,
+       "particles": 1149,
+       "renderer": "three.quarks/webgpu"
+      }
+     },
+     "film": {
+      "frames": 1080,
+      "first": {
+       "audioBytes": 8640044,
+       "audioHash": "b74db210",
+       "backend": "webgpu",
+       "check": null,
+       "digest": "3140b8596e43bd77",
+       "distinct": 1080,
+       "fps": [
+        24,
+        1
+       ],
+       "frames": 1080,
+       "framesPerSecond": 114.74,
+       "height": 1080,
+       "ms": {
+        "audio": 794.94,
+        "begin": 256.16,
+        "end": 0.04,
+        "readback": 3311.76,
+        "render": 2496.56,
+        "total": 9412.82,
+        "wait": 0.98
+       },
+       "perFrameMs": {
+        "readback": 3.07,
+        "render": 2.31,
+        "total": 8.72,
+        "wait": 0
+       },
+       "seconds": 45,
+       "steamDrawn": true,
+       "steps": 2700,
+       "width": 1920,
+       "worldDigest": "e6894a614746299c"
+      },
+      "second": {
+       "audioBytes": 8640044,
+       "audioHash": "b74db210",
+       "backend": "webgpu",
+       "check": null,
+       "digest": "3140b8596e43bd77",
+       "distinct": 1080,
+       "fps": [
+        24,
+        1
+       ],
+       "frames": 1080,
+       "framesPerSecond": 116.54,
+       "height": 1080,
+       "ms": {
+        "audio": 769.66,
+        "begin": 256.48,
+        "end": 0.04,
+        "readback": 3294.72,
+        "render": 2420.56,
+        "total": 9266.9,
+        "wait": 0.78
+       },
+       "perFrameMs": {
+        "readback": 3.05,
+        "render": 2.24,
+        "total": 8.58,
+        "wait": 0
+       },
+       "seconds": 45,
+       "steamDrawn": true,
+       "steps": 2700,
+       "width": 1920,
+       "worldDigest": "e6894a614746299c"
+      },
+      "framesDiffer": []
+     },
+     "still": {
+      "differ": 0,
+      "repeats": true,
+      "viewAfter": [
+       1280,
+       720
+      ],
+      "viewFollows": true,
+      "viewChanged": 0.9697,
+      "viewContent": 1
+     },
+     "readback": {
+      "4k": {
+       "afterFrameMs": {
+        "median": 8.14,
+        "min": 7.8,
+        "n": 30,
+        "p95": 9.52
+       },
+       "content": 1,
+       "exportLoopMs": {
+        "median": 8.58,
+        "min": 7.14,
+        "n": 30,
+        "p95": 9.88
+       },
+       "hash": "88f56e5e3830535d",
+       "renderMs": {
+        "median": 4.44,
+        "min": 2.74,
+        "n": 30,
+        "p95": 5.82
+       }
+      },
+      "1080p": {
+       "afterFrameMs": {
+        "median": 2.04,
+        "min": 1.92,
+        "n": 30,
+        "p95": 2.3
+       },
+       "content": 1,
+       "exportLoopMs": {
+        "median": 1.9,
+        "min": 1.8,
+        "n": 30,
+        "p95": 3.36
+       },
+       "hash": "58d132fa0787677d",
+       "renderMs": {
+        "median": 1.98,
+        "min": 1.44,
+        "n": 30,
+        "p95": 2.42
+       }
+      },
+      "1366x768": {
+       "afterFrameMs": {
+        "median": 1.24,
+        "min": 1.16,
+        "n": 30,
+        "p95": 2.42
+       },
+       "content": 1,
+       "exportLoopMs": {
+        "median": 1.22,
+        "min": 1.1,
+        "n": 30,
+        "p95": 2.54
+       },
+       "hash": "d4f6d6c373bd7a34",
+       "renderMs": {
+        "median": 1.62,
+        "min": 1.1,
+        "n": 30,
+        "p95": 2.16
+       }
+      },
+      "still640": {
+       "content": 1
+      }
+     },
+     "alpha": {
+      "clearCorner": [
+       127,
+       0,
+       0,
+       128
+      ],
+      "raw": [
+       127,
+       0,
+       0,
+       128
+      ],
+      "toImageRGBA": [
+       253,
+       0,
+       0,
+       128
+      ]
+     },
+     "kind": "clean"
+    }
+   ],
+   "incidents": [],
+   "failure": null,
+   "ok": true,
+   "allLoadsMatch": true
+  }
+ },
+ "preflight": {
+  "quiet": true,
+  "waitedMs": 15291,
+  "util": 0,
+  "why": "quiet"
+ },
+ "gpuLoad": {
+  "samples": 27,
+  "gpuUtil": {
+   "min": 0,
+   "median": 41,
+   "max": 57
+  },
+  "seen": {
+   "python:python": 0,
+   "browser:Microsoft Edge": 0.7,
+   "browser:msedge_crashpad_handler": 0,
+   "browser:Microsoft Edge Helper (Aperitif)": 0.1,
+   "node:node": 1.7,
+   "browser:Microsoft Edge Helper (Aperitif Renderer)": 0.3,
+   "webkit:com.apple.WebKit.WebContent": 142.7,
+   "webkit:com.apple.WebKit.GPU": 64.4,
+   "harness:CinematicsSpike": 3.5
+  },
+  "first": {
+   "at": 1798150152114,
+   "gpuUtil": 0,
+   "processes": [],
+   "otherGpuHelpers": 0
+  },
+  "last": {
+   "at": 1798150230197,
+   "gpuUtil": 44,
+   "processes": [
+    "node:node 1.7%",
+    "harness:CinematicsSpike 2%",
+    "webkit:com.apple.WebKit.GPU 20.9%",
+    "webkit:com.apple.WebKit.WebContent 120.9%"
+   ],
+   "otherGpuHelpers": 0
+  }
+ },
+ "ended": "2026-12-24T22:10:31.637Z"
+}

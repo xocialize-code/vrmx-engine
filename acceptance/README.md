@@ -947,6 +947,40 @@ AB-R-1073 (repro 5 on this beta). **The verify summary has `ok: false`**, for th
   first loads odd in 4 of 8 before the change and 2 of 8 after it. Over the scheme origin that is far more often than the 5 of
   138 for the export after a still in Chromium (AB-R-1322). Files: `results/ab-a-0370/control/frames.json`.
 
+### AB-A-0430: everything re-blessed for true weights and the sky the right way up (2026-12-24, M5 Max, macOS 27.4 beta)
+
+- **What changed in the engine:** a sensor weighs nothing (AB-A-0430), a character pushes what is heavier than she is with 400 N at
+  most and a lift that ends on nothing is no step (AB-A-0423, 0434), an action `interact_next` in the default map (AB-A-0431), and the
+  gradient sky is the right way up, in its own colours (AB-A-0423). The operator approved making the record again.
+- **What moved in the simulation, and why.** Stepping the cafe's recorded walk 900 steps with the engine before and after and comparing the
+  state part by part, two of 65 parts differ: the stools, loose bodies that rest up to 0.04 mm elsewhere, and the input's state, which
+  has the new action. Both are in every world hash, so all eleven `acceptance` items change in every cell and in Node:
+  `7b7c6403` → `bfcea8c5`. In longer runs what pushes or is pushed takes another course: in `brains` the guest is served 46 steps
+  sooner, in `film` 14, and the cart reaches 4.4 m/s instead of 4.2. Every one of their own checks passes as before.
+- **What moved in the pictures.** The still at step 420, drawn with both engines on the same software renderer, differs in 9 of 921,600
+  pixels, all at a stool's edge. The film, the looks and 5 of the 12 thumbnails change with the stools, with where the
+  characters are by then, and with the sky where it shows. The other 7 thumbnails came out the same.
+
+  | Cell | `backends` | `frames` | `post` | `coverage` | `editor` |
+  |---|---|---|---|---|---|
+  | Chromium, WebGPU | `5b0193fd` → `0c0313ab` | `07ccf5c4` → `cbe9ea37` | `9351021c` → `7e7b9681` | `295c7b43` → `6924d05e` | `657ee260` → `04ea44b8` |
+  | Chromium, WebGL | `6739b752` → `22711150` | `c3478339` → `9e823335` | `ba7b6e00` → `990e4224` | `382efad3` → `68742472` | `c86e00fd` → `058e5fa9` |
+  | WKWebView (both origins), WebGPU | `37611595` → `57a646d0` | `c8460a5f` → `e71fabf6` | `786bf07d` → `4216c20a` | `c63c74d0` → `7fdb8047` | `b8cb8c8d` → `459bac2f` |
+  | WKWebView (both origins), WebGL | `6739b752` → `22711150` | `2d6e03dd` → `8ba2d819` | `ba7b6e00` → `990e4224` | `382efad3` → `68742472` | `efb52075` → `d901068b` |
+
+- **The bless** ran at a703a3f, clean tree (`--bless --keep-going`, the six digest checks), one runtime after the other. 33 of 36 checks
+  agreed at once. Three WebGPU checks showed odd frames first (AB-T-0666's kind): the film over loopback and the editor's export
+  over the scheme agreed the second time, the film in Chromium the fourth. There 3 of its 11 loads on a quiet GPU had odd
+  frames, two more ran while another app used the GPU, and every clean load gave the same digest. Part of the time other sessions drew with a software
+  renderer, which loads the processor.
+- **The verify pass:** the whole matrix, budget included, in one run at the same commit: every check but the film in Chromium on WebGPU, which had
+  no new entry yet, matched in all six cells. That one was run again once it had: one odd frame in the first try's first load, clean in the second. `compare.mjs` 20/20 on each
+  backend, and the looks' SSIM verdict passes. Files: `results/ab-a-0430/`.
+- **The games' recorded sessions are new too,** played through the game app in Chromium (`m5/rush.mjs`, `m6/after-hours.mjs`): The Morning Rush
+  won in 6,303 steps (`5ce3c915d09aac52`) and lost in 4,818 (`043f101e9a1ec0bf`), After Hours won in 4,946
+  (`d1468abe81db995f`) and lost in 3,517 (`15311f624368a42f`). Each replays to the same hash after every step in Node, in Chromium and in
+  WKWebView over both origins, on WebGPU and on WebGL.
+
 ## M4's checks as they land
 
 - **Check 1, scripts** (W4, AB-T-0576): the same script gives the same sequence, byte for byte, in every runtime.

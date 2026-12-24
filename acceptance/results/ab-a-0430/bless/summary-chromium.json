@@ -1,0 +1,619 @@
+{
+ "task": "AB-T-0575",
+ "started": "2026-12-24T21:40:34.182Z",
+ "commit": "a703a3f",
+ "machine": {
+  "model": "Mac17,14",
+  "chip": "Apple M5 Max",
+  "macOS": "27.4 (26D5036l)"
+ },
+ "cells": {
+  "chromium-webgpu": {
+   "acceptance": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": "bfcea8c57d5b7abb",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "backends": {
+    "ok": true,
+    "pinned": true,
+    "loads": 3,
+    "digest": "0c0313ab88fec1ec",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "frames": {
+    "ok": true,
+    "pinned": true,
+    "loads": 4,
+    "digest": "cbe9ea378c1ace45",
+    "canonical": null,
+    "allLoadsMatch": false,
+    "incidents": 2
+   },
+   "post": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "7e7b968195f14e08",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "coverage": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "6924d05e1d9beb33",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "editor": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "04ea44b813f84f46",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   }
+  },
+  "chromium-webgl": {
+   "acceptance": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": "bfcea8c57d5b7abb",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "backends": {
+    "ok": true,
+    "pinned": true,
+    "loads": 3,
+    "digest": "22711150302d7ac8",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "frames": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "9e8233356637b567",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "post": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "990e4224457143f6",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "coverage": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "687424725d4ae197",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "editor": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "058e5fa94d86980d",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   }
+  }
+ },
+ "incidents": [
+  {
+   "cell": "chromium-webgpu",
+   "check": "frames",
+   "kind": "AB-T-0589",
+   "load": 1,
+   "why": "pixels differed while another process loaded the GPU, and the rerun is clean: AB-T-0589 (AB-D-0278)",
+   "failed": {
+    "load": 1,
+    "kind": "pixels",
+    "digest": "cbe9ea378c1ace45",
+    "differ": [],
+    "verdicts": [
+     "exportAfterStillSame"
+    ],
+    "gpuLoad": {
+     "samples": 15,
+     "gpuUtil": {
+      "min": 0,
+      "median": 38,
+      "max": 69
+     },
+     "seen": {
+      "python:python": 0,
+      "browser:Microsoft Edge": 0.4,
+      "browser:msedge_crashpad_handler": 0,
+      "browser:Microsoft Edge Helper (Aperitif)": 0.3,
+      "browser:Microsoft Edge Helper (Aperitif Renderer)": 17.3,
+      "node:node": 103.1,
+      "webkit:com.apple.WebKit.WebContent": 0,
+      "webkit:com.apple.WebKit.GPU": 0,
+      "chromium:Google Chrome for Testing": 19.5,
+      "chromium:chrome_crashpad_handler": 0,
+      "chromium:Google Chrome for Testing Helper (GPU)": 57.9,
+      "chromium:Google Chrome for Testing Helper": 5.8,
+      "chromium:Google Chrome for Testing Helper (Renderer)": 128.4
+     },
+     "first": {
+      "at": 1798148531056,
+      "gpuUtil": 0,
+      "processes": [
+       "node:node 1.9%",
+       "chromium:Google Chrome for Testing 3.3%",
+       "chromium:Google Chrome for Testing Helper 1.2%",
+       "chromium:Google Chrome for Testing Helper (Renderer) 120.1%",
+       "node:node 25.6%",
+       "node:node 27.4%",
+       "node:node 25.9%",
+       "node:node 21.5%",
+       "node:node 19.3%",
+       "node:node 28.6%",
+       "node:node 33.6%",
+       "node:node 69.5%",
+       "node:node 77.5%",
+       "node:node 82.8%"
+      ],
+      "otherGpuHelpers": 0
+     },
+     "last": {
+      "at": 1798148573113,
+      "gpuUtil": 48,
+      "processes": [
+       "browser:Microsoft Edge Helper (Aperitif Renderer) 1.3%",
+       "node:node 8.7%",
+       "chromium:Google Chrome for Testing 1.9%",
+       "chromium:Google Chrome for Testing Helper (GPU) 45.7%",
+       "node:node 99%",
+       "node:node 103.1%",
+       "chromium:Google Chrome for Testing Helper (Renderer) 128.1%"
+      ],
+      "otherGpuHelpers": 0
+     }
+    },
+    "underLoad": {
+     "loaded": true,
+     "why": "browser:Microsoft Edge Helper (Aperitif Renderer) 17.3%"
+    },
+    "errors": [],
+    "oddFrames": [],
+    "pixels": {},
+    "rerun": {
+     "kind": "clean",
+     "ok": true,
+     "digest": "cbe9ea378c1ace45",
+     "match": null,
+     "gpuLoad": {
+      "samples": 14,
+      "gpuUtil": {
+       "min": 16,
+       "median": 39,
+       "max": 51
+      },
+      "seen": {
+       "python:python": 0,
+       "browser:Microsoft Edge": 0.7,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 0.7,
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 1.6,
+       "node:node": 103.1,
+       "webkit:com.apple.WebKit.WebContent": 0,
+       "webkit:com.apple.WebKit.GPU": 0,
+       "chromium:Google Chrome for Testing": 4.6,
+       "chromium:chrome_crashpad_handler": 0,
+       "chromium:Google Chrome for Testing Helper (GPU)": 59.3,
+       "chromium:Google Chrome for Testing Helper": 2.6,
+       "chromium:Google Chrome for Testing Helper (Renderer)": 158.3
+      },
+      "first": {
+       "at": 1798148561128,
+       "gpuUtil": 40,
+       "processes": [
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1.1%",
+        "chromium:Google Chrome for Testing Helper (GPU) 56.4%",
+        "node:node 29.1%",
+        "node:node 30%",
+        "node:node 26.5%",
+        "chromium:Google Chrome for Testing Helper (Renderer) 109.2%",
+        "node:node 47.5%",
+        "node:node 42.5%",
+        "node:node 51.3%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798148600134,
+       "gpuUtil": 51,
+       "processes": [
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1.3%",
+        "node:node 7.4%",
+        "chromium:Google Chrome for Testing 4.6%",
+        "chromium:Google Chrome for Testing Helper (GPU) 33.3%",
+        "chromium:Google Chrome for Testing Helper 2.6%",
+        "chromium:Google Chrome for Testing Helper (Renderer) 107%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "cell": "chromium-webgpu",
+   "check": "frames",
+   "kind": "AB-T-0589",
+   "load": 2,
+   "why": "pixels differed while another process loaded the GPU, and the rerun is clean: AB-T-0589 (AB-D-0278)",
+   "failed": {
+    "load": 2,
+    "kind": "pixels",
+    "digest": "cbe9ea378c1ace45",
+    "differ": [],
+    "verdicts": [
+     "exportAfterStillSame"
+    ],
+    "gpuLoad": {
+     "samples": 14,
+     "gpuUtil": {
+      "min": 0,
+      "median": 39,
+      "max": 51
+     },
+     "seen": {
+      "python:python": 0,
+      "browser:Microsoft Edge": 1.3,
+      "browser:msedge_crashpad_handler": 0,
+      "browser:Microsoft Edge Helper (Aperitif)": 0.7,
+      "browser:Microsoft Edge Helper (Aperitif Renderer)": 33.3,
+      "node:node": 102.1,
+      "webkit:com.apple.WebKit.WebContent": 0,
+      "webkit:com.apple.WebKit.GPU": 0,
+      "chromium:Google Chrome for Testing": 5.4,
+      "chromium:chrome_crashpad_handler": 0,
+      "chromium:Google Chrome for Testing Helper (GPU)": 59.3,
+      "chromium:Google Chrome for Testing Helper": 2.6,
+      "chromium:Google Chrome for Testing Helper (Renderer)": 144.3
+     },
+     "first": {
+      "at": 1798148588126,
+      "gpuUtil": 37,
+      "processes": [
+       "browser:Microsoft Edge Helper (Aperitif Renderer) 1.6%",
+       "chromium:Google Chrome for Testing Helper (GPU) 58.9%",
+       "node:node 102.1%",
+       "chromium:Google Chrome for Testing Helper (Renderer) 112.3%"
+      ],
+      "otherGpuHelpers": 0
+     },
+     "last": {
+      "at": 1798148627127,
+      "gpuUtil": 49,
+      "processes": [
+       "browser:Microsoft Edge Helper (Aperitif Renderer) 1.7%",
+       "node:node 2.9%",
+       "chromium:Google Chrome for Testing 3.1%",
+       "chromium:Google Chrome for Testing Helper (GPU) 28%",
+       "chromium:Google Chrome for Testing Helper 1%",
+       "chromium:Google Chrome for Testing Helper (Renderer) 127.2%"
+      ],
+      "otherGpuHelpers": 0
+     }
+    },
+    "underLoad": {
+     "loaded": true,
+     "why": "browser:Microsoft Edge Helper (Aperitif Renderer) 33.3%"
+    },
+    "errors": [],
+    "oddFrames": [],
+    "pixels": {},
+    "rerun": {
+     "kind": "clean",
+     "ok": true,
+     "digest": "cbe9ea378c1ace45",
+     "match": null,
+     "gpuLoad": {
+      "samples": 14,
+      "gpuUtil": {
+       "min": 0,
+       "median": 38,
+       "max": 49
+      },
+      "seen": {
+       "python:python": 0,
+       "browser:Microsoft Edge": 1.3,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 0.4,
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 33.3,
+       "node:node": 105.9,
+       "webkit:com.apple.WebKit.WebContent": 0,
+       "webkit:com.apple.WebKit.GPU": 0,
+       "chromium:Google Chrome for Testing": 4.1,
+       "chromium:chrome_crashpad_handler": 0,
+       "chromium:Google Chrome for Testing Helper (GPU)": 57.3,
+       "chromium:Google Chrome for Testing Helper": 1.6,
+       "chromium:Google Chrome for Testing Helper (Renderer)": 139.2
+      },
+      "first": {
+       "at": 1798148615130,
+       "gpuUtil": 36,
+       "processes": [
+        "browser:Microsoft Edge 1.3%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 2.4%",
+        "chromium:Google Chrome for Testing Helper (GPU) 56.1%",
+        "chromium:Google Chrome for Testing Helper (Renderer) 111.1%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798148654136,
+       "gpuUtil": 46,
+       "processes": [
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1.3%",
+        "node:node 8.2%",
+        "chromium:Google Chrome for Testing 4.1%",
+        "chromium:Google Chrome for Testing Helper (GPU) 28.6%",
+        "chromium:Google Chrome for Testing Helper 1.5%",
+        "chromium:Google Chrome for Testing Helper (Renderer) 125.3%",
+        "node:node 100.6%",
+        "node:node 99.4%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     }
+    }
+   }
+  }
+ ],
+ "failures": [],
+ "gpuLock": [
+  {
+   "cell": "chromium-webgpu",
+   "waitedMs": 1
+  },
+  {
+   "cell": "chromium-webgl",
+   "waitedMs": 0
+  }
+ ],
+ "dirtyFiles": [],
+ "dirty": false,
+ "compare": {
+  "webgpu": {
+   "exit": 1,
+   "passed": 3,
+   "of": 20,
+   "failed": [
+    "1. The cafe runs in the playground in WKWebView (scheme, loopback) and Chromium",
+    "2. Walk, run and jump by keyboard, mouse and gamepad, with VRMXA slots, speed blend and root motion",
+    "3. A 10 s recorded run hashes identically at every step everywhere; a snapshot at 300 re-simulates to 600 identically",
+    "6. Debug draw shows colliders, sensors, rays and the character capsules",
+    "7. Audio: the run with sound hashes as without; the offline mix renders identically twice",
+    "8. The take with items: sword into the closet, cupboard, stool, switch; identical everywhere, snapshot across the equip",
+    "10. Tracks and cinematic cameras: AnimationPlayer + CameraBrain blends identical everywhere, snapshot mid-blend",
+    "11. Post: the anime stack renders everywhere; 4K matches 1080p (SSIM ≥ 0.98 without grain); costs and four viewports measured",
+    "12. Sequences: the morning sequence identical everywhere; scrubbing lands on the straight play's world",
+    "13. Particles: steam, dust and sparks identical everywhere at every step; snapshot mid-effect",
+    "14. Navigation and NPC brains: Hana serves Mira on the navmesh, identical everywhere; snapshot mid-order",
+    "15. Save games: saved at 720, loaded into a fresh world, the same per-step hashes to the end everywhere as the unbroken run",
+    "16. Morning at the cafe: the 45 s film identical everywhere; lines, steam and served land on the cut; snapshot mid-film",
+    "17. A recorded conversation replays with no model, identical everywhere; a save halfway continues to the same end",
+    "18. Ragdolls: knocked down the stairs, both characters fall, lie still and get up, identical everywhere; a snapshot mid-fall",
+    "19. Vehicles: Mira gets in the cart, drives a recorded route and gets out; replays identically everywhere; a snapshot mid-drive",
+    "20. Split screen: two players move two characters with their own cameras; both players' recording replays identically everywhere"
+   ]
+  },
+  "webgl": {
+   "exit": 1,
+   "passed": 3,
+   "of": 20,
+   "failed": [
+    "1. The cafe runs in the playground in WKWebView (scheme, loopback) and Chromium",
+    "2. Walk, run and jump by keyboard, mouse and gamepad, with VRMXA slots, speed blend and root motion",
+    "3. A 10 s recorded run hashes identically at every step everywhere; a snapshot at 300 re-simulates to 600 identically",
+    "6. Debug draw shows colliders, sensors, rays and the character capsules",
+    "7. Audio: the run with sound hashes as without; the offline mix renders identically twice",
+    "8. The take with items: sword into the closet, cupboard, stool, switch; identical everywhere, snapshot across the equip",
+    "10. Tracks and cinematic cameras: AnimationPlayer + CameraBrain blends identical everywhere, snapshot mid-blend",
+    "11. Post: the anime stack renders everywhere; 4K matches 1080p (SSIM ≥ 0.98 without grain); costs and four viewports measured",
+    "12. Sequences: the morning sequence identical everywhere; scrubbing lands on the straight play's world",
+    "13. Particles: steam, dust and sparks identical everywhere at every step; snapshot mid-effect",
+    "14. Navigation and NPC brains: Hana serves Mira on the navmesh, identical everywhere; snapshot mid-order",
+    "15. Save games: saved at 720, loaded into a fresh world, the same per-step hashes to the end everywhere as the unbroken run",
+    "16. Morning at the cafe: the 45 s film identical everywhere; lines, steam and served land on the cut; snapshot mid-film",
+    "17. A recorded conversation replays with no model, identical everywhere; a save halfway continues to the same end",
+    "18. Ragdolls: knocked down the stairs, both characters fall, lie still and get up, identical everywhere; a snapshot mid-fall",
+    "19. Vehicles: Mira gets in the cart, drives a recorded route and gets out; replays identically everywhere; a snapshot mid-drive",
+    "20. Split screen: two players move two characters with their own cameras; both players' recording replays identically everywhere"
+   ]
+  }
+ },
+ "simulationIndependentOfBackend": {
+  "node": "fa0bcd0b61060cf2",
+  "finals": {
+   "chromium-webgpu": "fa0bcd0b61060cf2",
+   "chromium-webgl": "fa0bcd0b61060cf2"
+  },
+  "same": true
+ },
+ "ssim": {
+  "chromium": {
+   "none": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9939,
+    "ssimQuarter": 0.997,
+    "meanMaxChannel": 0.408,
+    "over8": 0.00784,
+    "max": 160,
+    "masked": 0.00017,
+    "ssimMasked": 0.994,
+    "ssimQuarterMasked": 0.997,
+    "meanMaxChannelMasked": 0.407,
+    "over8Masked": 0.00783
+   },
+   "clean": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9971,
+    "ssimQuarter": 0.9997,
+    "meanMaxChannel": 0.155,
+    "over8": 0.00296,
+    "max": 160,
+    "masked": 0.00017,
+    "ssimMasked": 0.9971,
+    "ssimQuarterMasked": 0.9997,
+    "meanMaxChannelMasked": 0.154,
+    "over8Masked": 0.00295
+   },
+   "anime": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9608,
+    "ssimQuarter": 0.9932,
+    "meanMaxChannel": 2.493,
+    "over8": 0.01303,
+    "max": 169,
+    "masked": 0.00017,
+    "ssimMasked": 0.9609,
+    "ssimQuarterMasked": 0.9933,
+    "meanMaxChannelMasked": 2.493,
+    "over8Masked": 0.01302
+   },
+   "animeNoGrain": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.996,
+    "ssimQuarter": 0.996,
+    "meanMaxChannel": 0.546,
+    "over8": 0.01269,
+    "max": 166,
+    "masked": 0.00017,
+    "ssimMasked": 0.996,
+    "ssimQuarterMasked": 0.996,
+    "meanMaxChannelMasked": 0.546,
+    "over8Masked": 0.01269
+   },
+   "animeLut": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9958,
+    "ssimQuarter": 0.9958,
+    "meanMaxChannel": 0.658,
+    "over8": 0.01276,
+    "max": 178,
+    "masked": 0.00017,
+    "ssimMasked": 0.9958,
+    "ssimQuarterMasked": 0.9959,
+    "meanMaxChannelMasked": 0.658,
+    "over8Masked": 0.01275
+   },
+   "animeLut85": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9958,
+    "ssimQuarter": 0.9959,
+    "meanMaxChannel": 0.636,
+    "over8": 0.01276,
+    "max": 176,
+    "masked": 0.00017,
+    "ssimMasked": 0.9958,
+    "ssimQuarterMasked": 0.9959,
+    "meanMaxChannelMasked": 0.636,
+    "over8Masked": 0.01275
+   },
+   "animeOverlays": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9961,
+    "ssimQuarter": 0.9961,
+    "meanMaxChannel": 0.501,
+    "over8": 0.01191,
+    "max": 165,
+    "masked": 0.00017,
+    "ssimMasked": 0.9962,
+    "ssimQuarterMasked": 0.9962,
+    "meanMaxChannelMasked": 0.501,
+    "over8Masked": 0.01191
+   },
+   "animeShallow": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9951,
+    "ssimQuarter": 0.9974,
+    "meanMaxChannel": 0.731,
+    "over8": 0.0296,
+    "max": 137,
+    "masked": 0.00017,
+    "ssimMasked": 0.9951,
+    "ssimQuarterMasked": 0.9974,
+    "meanMaxChannelMasked": 0.731,
+    "over8Masked": 0.0296
+   }
+  }
+ },
+ "ssimVerdict": {
+  "tolerance": 0.98,
+  "maxMasked": 0.01,
+  "below": [],
+  "errors": [],
+  "ok": true
+ },
+ "ended": "2026-12-24T21:48:13.123Z",
+ "stopped": null,
+ "unpinned": [],
+ "ok": false,
+ "runtimes": [
+  "chromium"
+ ],
+ "backends": [
+  "webgpu",
+  "webgl"
+ ],
+ "checks": [
+  "acceptance",
+  "backends",
+  "frames",
+  "post",
+  "coverage",
+  "editor"
+ ]
+}
