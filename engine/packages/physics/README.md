@@ -31,7 +31,8 @@ const snap = physics.snapshot();               // Rapier bytes + physics behavio
 - **One Rapier build per project**: the deterministic one. Snapshots carry the build and version and refuse to restore
   into another.
 - **The spike's gotchas are handled:** sensors get `KINEMATIC_FIXED` (and `KINEMATIC_KINEMATIC`) so kinematic bodies
-  trigger them; queries exclude sensors by default.
+  trigger them; queries exclude sensors by default. A sensor weighs nothing (AB-A-0430): with Rapier's default density a
+  mug of 0.35 kg weighed 3 kg with its reach zone, and balanced half a metre up.
 - **Box `size` is full extents** (as glTF's KHR shapes); capsule `height` is total, caps included (as Godot).
 - **Contact events cost only when used**: a RigidBody's colliders report collisions only once something listens to its
   `contact` signal (a data connection or `on('contact')`).
@@ -40,6 +41,10 @@ const snap = physics.snapshot();               // Rapier bytes + physics behavio
   two fixes found in W3. Rapier 0.21's controller lets a capsule sink into box, convex and round-box colliders (not
   trimeshes) until it sticks, in all three builds; one downward ray keeps the capsule 5 mm above its own offset (22
   stalls in 600 steps at 0 mm, none at 5 mm). Controllers aren't in Rapier snapshots, so `restore()` rebuilds them.
+  Two more of ours: a body heavier than the character's `mass` (70 kg) is pushed with at most `push` newtons (400), since
+  Rapier brings whatever she walks into to her own speed, a parked van too (AB-A-0434); and a step up that ends with
+  nothing under her is worked out again without steps, since Rapier now and then takes a thin door she already touches
+  for one and lifts her beside it (AB-A-0423).
 - **Kinematic bodies never sleep**: asleep, Rapier ignores their next pose and their collider stays behind.
 - **Restored worlds compute what the original did**: shape dimensions read back from a collider are rounded to f32
   (a collider created in this session caches the description's f64 numbers; one from a snapshot reads f32).

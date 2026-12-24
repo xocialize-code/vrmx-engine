@@ -78,7 +78,7 @@ export class PhysicsWorld {
    * @param {number} body handle of the body it moves with
    * @param {ShapeSpec & { p?: number[], q?: number[], sensor?: boolean, friction?: number, restitution?: number, mass?: number, layer?: string, events?: boolean, ragdoll?: boolean }} spec
    *   p / q: pose relative to the body; ragdoll: a ragdoll's part (Layers.ragdollGroups: it touches the world, never
-   *   another ragdoll part)
+   *   another ragdoll part). A sensor weighs nothing unless `mass` says so: it is a place, not a thing
    * @returns {number} collider handle
    */
   createCollider(body, spec) {
@@ -92,6 +92,7 @@ export class PhysicsWorld {
     d.setCollisionGroups(spec.ragdoll ? this.layers.ragdollGroups(spec.layer) : this.layers.groups(spec.layer));
     if (spec.sensor) {
       d.setSensor(true);
+      if (spec.mass === undefined) d.setDensity(0); // Rapier's default of 1 kg/m³ would count towards the body it is on (AB-A-0430)
       // Sensors don't see kinematic bodies unless KINEMATIC_FIXED is on (spike gotcha 2).
       d.setActiveCollisionTypes(R.ActiveCollisionTypes.DEFAULT | R.ActiveCollisionTypes.KINEMATIC_FIXED | R.ActiveCollisionTypes.KINEMATIC_KINEMATIC);
     }
@@ -267,10 +268,17 @@ export class PhysicsWorld {
    * A kinematic character controller (Rapier's KinematicCharacterController): slides along walls, climbs
    * slopes up to `maxSlope`, steps up to `stepHeight`, snaps down to the ground, pushes dynamic bodies.
    * Sensors never block it (spike gotcha 1).
-   * @param {{ offset?: number, groundMargin?: number, maxSlope?: number, minSlide?: number, stepHeight?: number, stepWidth?: number, snap?: number, mass?: number, layers?: string[] }} [opts] angles in radians
+   *
+   * Two things are ours, not Rapier's:
+   *   push   Rapier gives what the character walks into the speed it walks at, however heavy it is: a parked van of
+   *          900 kg went along at walking pace. Here a body heavier than the character's own `mass` gets at most `push`
+   *          newtons (AB-A-0434). Lighter ones, a crate or the leaf of a swing door, go along as Rapier has it.
+   *   steps  Rapier sometimes takes a thin wall it already touches for a step and lifts the character beside it, where
+   *          nothing holds it up. A lift that ends on nothing is worked out again without steps (AB-A-0423).
+   * @param {{ offset?: number, groundMargin?: number, maxSlope?: number, minSlide?: number, stepHeight?: number, stepWidth?: number, snap?: number, mass?: number, push?: number, layers?: string[] }} [opts] angles in radians
    * @returns {{ move: (collider: number, desired: number[]) => { movement: number[], grounded: boolean }, free: () => void, rebuild: () => void }}
    */
-  createCharacterController({ offset = 0.02, groundMargin = 0.005, maxSlope = 0.7853981633974483, minSlide = 0.5235987755982988, stepHeight = 0.35, stepWidth = 0.2, snap = 0.3, mass = 70, layers } = {}) {
+  createCharacterController({ offset = 0.02, groundMargin = 0.005, maxSlope = 0.7853981633974483, minSlide = 0.5235987755982988, stepHeight = 0.35, stepWidth = 0.2, snap = 0.3, mass = 70, push = 400, layers } = {}) {
     const R = this.R;
     // Rapier's controllers live outside the world and aren't in its snapshots: build one now and again
     // whenever restore() replaces the world.
@@ -280,7 +288,7 @@ export class PhysicsWorld {
       k.setMinSlopeSlideAngle(minSlide);
       k.enableAutostep(stepHeight, stepWidth, true);
       k.enableSnapToGround(snap);
-      k.setApplyImpulsesToDynamicBodies(true);
+      k.setApplyImpulsesToDynamicBodies(false); // move() switches it on for the bodies it touches
       k.setCharacterMass(mass);
       return k;
     };
@@ -290,8 +298,13 @@ export class PhysicsWorld {
     const handle = {
       rebuild: () => { kcc = build(); },
       move: (collider, desired) => {
-        const c = this.world.getCollider(collider);
-        kcc.computeColliderMovement(c, v(desired), R.QueryFilterFlags.EXCLUDE_SENSORS, groups);
+        const c = this.world.getCollider(collider), compute = () => kcc.computeColliderMovement(c, v(desired), R.QueryFilterFlags.EXCLUDE_SENSORS, groups);
+        compute();
+        const up = kcc.computedMovement().y;
+        const lifted = desired[1] <= 0 && up > 2 * offset && !this.holdsUp(c, kcc.computedMovement(), 2 * offset + groundMargin, groups);
+        if (lifted) { kcc.disableAutostep(); compute(); }
+        this.pushTouched(kcc, compute, mass, push);
+        if (lifted) kcc.enableAutostep(stepHeight, stepWidth, true);
         const m = arr3(kcc.computedMovement());
         let grounded = kcc.computedGrounded();
         // Rapier 0.21's controller lets a capsule sink into box, convex and round-box colliders (not
@@ -320,6 +333,37 @@ export class PhysicsWorld {
     };
     this.controllers.add(handle);
     return handle;
+  }
+
+  /** Is there anything within `reach` under a collider once it has moved by `by`? */
+  holdsUp(c, by, reach, groups) {
+    const t = c.translation();
+    return !!this.world.castShape({ x: t.x + by.x, y: t.y + by.y, z: t.z + by.z }, c.rotation(), { x: 0, y: -1, z: 0 }, c.shape, 0, reach, true, this.R.QueryFilterFlags.EXCLUDE_SENSORS, groups, c, c.parent());
+  }
+
+  /**
+   * Push the dynamic bodies a character controller has just walked into. Rapier works out what it takes to bring them to
+   * the character's speed; one heavier than the character (`mass`) gets at most `push` newtons of it.
+   */
+  pushTouched(kcc, compute, mass, push) {
+    /** @type {Map<number, { body: any, v: any, w: any }>} */ const heavy = new Map();
+    let any = false;
+    for (let i = 0, n = kcc.numComputedCollisions(); i < n; i++) {
+      const body = kcc.computedCollision(i)?.collider?.parent();
+      if (!body?.isDynamic()) continue;
+      any = true;
+      if (body.mass() > mass && !heavy.has(body.handle)) heavy.set(body.handle, { body, v: body.linvel(), w: body.angvel() });
+    }
+    if (!any) return;
+    kcc.setApplyImpulsesToDynamicBodies(true); compute(); kcc.setApplyImpulsesToDynamicBodies(false);
+    const most = push * DT;
+    for (const { body, v: v0, w: w0 } of heavy.values()) {
+      const v1 = body.linvel(), dx = v1.x - v0.x, dy = v1.y - v0.y, dz = v1.z - v0.z, impulse = body.mass() * Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (!(impulse > most)) continue;
+      const k = most / impulse, w1 = body.angvel();
+      body.setLinvel({ x: v0.x + k * dx, y: v0.y + k * dy, z: v0.z + k * dz }, true);
+      body.setAngvel({ x: w0.x + k * (w1.x - w0.x), y: w0.y + k * (w1.y - w0.y), z: w0.z + k * (w1.z - w0.z) }, true);
+    }
   }
 
   // ---------------------------------------------------------------- vehicles (M3 W8)
@@ -353,7 +397,7 @@ export class PhysicsWorld {
         c.setWheelSuspensionStiffness(i, w.stiffness ?? 30);
         c.setWheelSuspensionCompression(i, w.compression ?? 2.4);
         c.setWheelSuspensionRelaxation(i, w.relaxation ?? 3.2);
-        c.setWheelMaxSuspensionForce(i, w.maxForce ?? 6000);
+        c.setWheelMaxSuspensionForce(i, w.maxForce ?? Infinity); // the springs go by the chassis' mass and the travel is bounded: a cap of 6000 N let 5 t sink to the ground
         c.setWheelFrictionSlip(i, w.friction ?? 2.5);
         c.setWheelSideFrictionStiffness(i, w.side ?? 1);
       });

@@ -47,6 +47,20 @@ test('a car settles on its springs, drives forward, turns left and stops', () =>
   assert.ok(Math.abs(end.q[0]) < 0.05 && Math.abs(end.q[2]) < 0.05, 'on its wheels');
 });
 
+test('one spring suits every weight: a car of 300 kg and a wagon of 5 t stand equally high (VRMX-I §8.4)', () => {
+  const height = (mass) => {
+    const w = new PhysicsWorld(R), floor = w.createBody({ type: 'fixed' });
+    w.createCollider(floor, { shape: 'box', size: [200, 1, 200], p: [0, -0.5, 0] });
+    const chassis = w.createBody({ type: 'dynamic', p: [0, 0.6, 0], angularDamping: 0.5 });
+    w.createCollider(chassis, { shape: 'box', size: [1.4, 0.4, 2.4], p: [0, 0.6, 0], mass });
+    const v = w.createVehicle(chassis, { wheels: WHEELS });
+    for (let k = 0; k < 180; k++) { v.update(1 / 60, WHEELS.map(() => ({ brake: 30 }))); w.step(); }
+    return w.bodyPose(chassis).p[1];
+  };
+  const light = height(300), heavy = height(5000);
+  assert.ok(Math.abs(light - heavy) < 0.005, `${(light * 100).toFixed(1)} and ${(heavy * 100).toFixed(1)} cm`);
+});
+
 test('the drive is bit-identical twice, and from a snapshot taken mid-drive', () => {
   const run = (snapAt) => {
     const { w, chassis, v } = car(), trace = [];
