@@ -5,9 +5,16 @@
   "description": "VRMXG .vrmxs scenes: JSON Schema from the registry, canonical line-stable I/O, lint, prefab flattening, and edits with undo.",
   "type": "module",
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.js",
+    "./container": "./src/container.js",
+    "./container/node": "./src/container-node.js"
   },
-  "files": ["src"],
+  "bin": {
+    "vrmxg-scene": "./src/cli.js"
+  },
+  "files": [
+    "src"
+  ],
   "sideEffects": false,
   "scripts": {
     "test": "node --test test/"
@@ -16,5 +23,7 @@
     "@vrmxg/registry": "0.1.0",
     "ajv": "8.20.0"
   },
-  "vrmxg": { "determinism": "tooling" }
+  "vrmxg": {
+    "determinism": "tooling"
+  }
 }

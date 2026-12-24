@@ -86,7 +86,7 @@ Also in the workspace:
 
 | Format | Readers | Source of truth today | Stable? | Phase 1 |
 |---|---|---|---|---|
-| `.vrmxs` scene | A G S | `@vrmxg/scene`'s `documentSchema` over the registry; PRD §4.1 (AB-D-0246) | Stable (version 1) | generated (fields, and the JSON Schema as a file); page (the scene format) |
+| `.vrmxs` scene | A G S | `@vrmxg/scene`'s `documentSchema` over the registry; PRD §4.1 (AB-D-0246). As one file: `container.js`, VRMX-S 0.1 | Stable (version 1) | generated (fields, and the JSON Schema as a file); page (the scene format) |
 | The `sequence` block of a `.vrmxs` (shots, markers, tracks, cast) | S A | `engine/packages/sequence/README.md`, `engine/packages/tracks/README.md`; `checkSequence` | Stable. It has no JSON Schema: it is checked by code | page (the scene format, in outline); a generated reference needs a schema first (phase 2) |
 | The Fountain subset (`.fountain`) | S A | `@vrmxg/script`: `src/parse.js`, `src/vocab.js`, its README (AB-D-0275) | Stable | generated |
 | `shorts.json` (`vrmxg-shorts`) | S A | `apps/creator/src/shorts.js` | Stable (version 1) | generated |

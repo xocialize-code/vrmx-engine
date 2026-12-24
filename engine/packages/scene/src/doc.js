@@ -52,7 +52,11 @@ export function serialize(doc) {
   return `{\n${parts.join(',\n')}\n}\n`;
 }
 
-export const parse = (text) => JSON.parse(text);
+/** A scene document from its text. A scene in its container is a ZIP (container.js) and is told apart by its first bytes. */
+export const parse = (text) => {
+  if (text.startsWith('PK')) throw new Error('this scene is packed into one file: open it with openScene, or unpack it into the project (vrmxg-scene unpack)');
+  return JSON.parse(text);
+};
 
 // ---------------------------------------------------------------- validation
 

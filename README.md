@@ -38,7 +38,7 @@ npm run check        # lint (incl. the determinism rule), typecheck, every packa
 |---|---|
 | `engine/packages/dmath` | Portable maths, bit-identical in V8 and JSC (simulation) |
 | `engine/packages/registry` | Node types, props, signals, actions, behaviours |
-| `engine/packages/scene` | `.vrmxs` schema, canonical I/O, lint, prefab flattening, undoable edits |
+| `engine/packages/scene` | `.vrmxs` schema, canonical I/O, lint, prefab flattening, undoable edits; a scene as one file (`openScene`, `packScene`, the command `vrmxg-scene`) |
 | `engine/packages/core` | Node tree, lifecycle, signals, behaviours, state machines, 60 Hz clock, RNG streams, timers, tweens (simulation) |
 | `engine/packages/physics` | Rapier (deterministic) adapter, RigidBody / Collider / Area nodes, hinge, queries, layers, snapshots, debug lines (simulation) |
 | `engine/packages/character` | VRMXA / VRM characters: locomotion graph on VRMXA slots, controller, look-at, expressions, attachments, snapshot-able state (simulation) |

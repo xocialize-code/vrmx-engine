@@ -7,3 +7,4 @@ export { flatten, mergeOverride } from './instance.js';
 export { overrideEntries, overrideFields, fieldValue, rawField, prefabNodes, withOverride, withoutOverride, applyToPrefab, setOnNode, prefabUsers, overridesText } from './overrides.js'; // M5 W6 (AB-T-0603)
 export { createEditor } from './edit.js';
 export { changedLines } from './linediff.js';
+export { openScene, packScene, isContainer, SceneFileError } from './container.js'; // a scene as one file (VRMX-S 0.1)

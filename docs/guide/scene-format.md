@@ -113,7 +113,22 @@ the build and its vocabulary are in [The Fountain subset](../reference/fountain)
 The `sequence` block is checked by code (`@vrmxg/sequence`'s `checkSequence`), not yet by a schema, so it has no
 generated reference page. `engine/packages/sequence/README.md` and `engine/packages/tracks/README.md` describe it in full.
 
+## A scene as one file
+
+In a project, a scene is a document and its files lie beside it. To give a scene to somebody, pack it: one `.vrmxs` that
+holds the document and every file it uses, each once, with a checksum. It is the container of the VRMX specification
+([VRMX-S](https://github.com/xocialize-code/vrmx-specification/blob/main/vrmx-s/VRMX-S.md), a draft), and VRMX Studio opens it.
+
+```sh
+node engine/packages/scene/src/cli.js pack project/cafe.vrmxs out/cafe.vrmxs --name "Corner café" --author "You" --license https://vrm.dev/licenses/1.0/
+node engine/packages/scene/src/cli.js unpack out/cafe.vrmxs another-project
+```
+
+Both forms are called `.vrmxs`; the first bytes tell them apart. From code, `openScene(bytes, core)` gives the document, its
+prefabs and a `resolve` for the engine's services, and `packScene(doc, { read, core })` makes the file (`@vrmxg/scene/container`). A file that is
+missing, changed or added makes the whole scene one that is refused, with the reason. Behaviours are named in it and never
+carried, and a sequence stays in its project. The editor doesn't open a packed scene: unpack it into a project first.
+
 ## Not built yet
 
-- A packed form: one file holding a scene and its assets, for sharing.
 - A specification of the project file (the input map, services that start with the project, physics layers).

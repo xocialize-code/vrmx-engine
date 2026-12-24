@@ -7,14 +7,14 @@ order: 5
 # The format family
 
 VRMXG is built around a family of formats. Two of them, for characters and wearables, exist outside the engine and are
-specified in the VRMX specification, and so are items. Scenes are the engine's own.
+specified in the VRMX specification, and so are items. Scenes began as the engine's own, and their one-file form is drafted there too.
 
 | Format | Letter | What it holds | Specified in |
 |---|---|---|---|
 | `.vrmxa` | A, avatar | A character: appearance, a closet of things to wear, animation sets, voice, persona | The VRMX specification (a separate project) |
 | `.vrmxw` | W, wearable | Something a character wears or holds, fitted to the base model. It may carry states and animations, and a world form: how it lies in a scene before anyone wears it | The VRMX specification |
 | `.vrmxi` | I, item | A game item that isn't worn: a door, a container, a switch, a seat, a vehicle, a pickup. A model with colliders, joints, sensors, states and the verbs a character can do to it | A draft in the VRMX specification |
-| `.vrmxs` | S, scene | A scene: a saved tree of nodes. Sets, prefabs and sequences are all scenes | This engine: [The scene format](./scene-format) |
+| `.vrmxs` | S, scene | A scene: a saved tree of nodes. Sets, prefabs and sequences are all scenes | This engine: [The scene format](./scene-format); as one file, a draft in the VRMX specification |
 
 Geometry that is none of these (a set, a prop) is plain glTF, a `.glb` file.
 
