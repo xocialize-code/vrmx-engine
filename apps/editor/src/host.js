@@ -1364,7 +1364,7 @@ export class EditorHost {
     const f = player && w.interact.prompts().find((p) => p.actor === player.id);
     if (!f) return null;
     const item = w.tree.find(f.item);
-    return { key: 'E', text: `${f.prompt ?? f.verb} ${item?.name ?? f.item}` };
+    return { key: 'E', text: `${f.prompt ?? f.verb} ${item?.name ?? f.item}`, next: f.more?.length ? { key: 'Q', text: f.more[0].prompt } : null };
   }
 
   /** What is being said in the play world: the voice service's captions at this frame's blend. */

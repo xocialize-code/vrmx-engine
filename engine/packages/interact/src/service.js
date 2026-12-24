@@ -3,6 +3,9 @@
 //   focus    the item it is facing: a forward ray from its chest first, then any item offering a verb it can reach:
 //            inside the verb's `reach` sensor, or within `range` (1.5 m) of the item and facing it (VRMXI §8)
 //   prompt   kept as data (prompts()) for the app to draw; `focusChanged` on the character when it changes
+//   more     what else that item offers her there (VRMX-I §8: a torch that can be lit and taken). The `interact_next`
+//            action goes on to the next of them, round and round; it stays chosen until she turns to another item, can't
+//            reach it any more or has done something with it, and then the item's first is offered again
 //   do       on the `interact` action, the focused verb: the character turns to the item (or goes to its `at` node),
 //            plays the verb's animation slot, and the item does it; `sit` seats it on the nearest free seat point
 //            (moving or interacting again stands it up; in a vehicle's seat moving drives, and interact gets out once it
@@ -26,7 +29,7 @@ export class InteractService {
     this.tree = tree;
     this.range = range; this.rayLength = rayLength; this.chest = chest; this.facing = facing;
     /** @type {Set<string>} */ this.extra = new Set();
-    /** actor id → { item, verb, prompt } */ this.focus = new Map();
+    /** actor id → { item, verb, prompt }, with { more: [{ verb, prompt }], chosen? } when the item offers more than one */ this.focus = new Map();
   }
 
   addActor(id) { this.extra.add(id); }
@@ -35,8 +38,11 @@ export class InteractService {
     return this.tree.all().filter((n) => n.type === 'Character' && n.graph && (this.extra.has(n.id) || n.behaviours.some((b) => b.name === 'player')));
   }
 
-  /** What each actor could do now, for the app's prompt: [{ actor, item, verb, prompt }]. */
-  prompts() { return [...this.focus].map(([actor, f]) => ({ actor, ...f })); }
+  /**
+   * What each actor could do now, for the app's prompt: [{ actor, item, verb, prompt, more? }]. `more` is there when the
+   * item offers other things too: [{ verb, prompt }], the next one first.
+   */
+  prompts() { return [...this.focus].map(([actor, { chosen, ...f }]) => ({ actor, ...f })); }
 
   /** An actor's action-name prefix: its player behaviour's player (split screen, M3 W9); '' for player 1 and NPCs. */
   prefixOf(actor) { const n = actor.behaviours.find((b) => b.name === 'player')?.params.player ?? 1; return n > 1 ? `p${n}.` : ''; }
@@ -60,7 +66,8 @@ export class InteractService {
         this.setFocus(actor, null);
         continue;
       }
-      const f = actor.busy ? null : this.findFocus(actor);
+      let f = actor.busy ? null : this.findFocus(actor);
+      if (f?.more && input?.pressed(`${pre}interact_next`)) f = { ...this.offer(f.item, [...f.more, { verb: f.verb, prompt: f.prompt }]), chosen: true };
       this.setFocus(actor, f);
       if (pressed && f) this.run(actor, this.tree.find(f.item), f.verb);
     }
@@ -68,9 +75,16 @@ export class InteractService {
 
   setFocus(actor, f) {
     const was = this.focus.get(actor.id) ?? null;
-    if ((was?.item ?? null) === (f?.item ?? null) && (was?.verb ?? null) === (f?.verb ?? null) && (was?.prompt ?? null) === (f?.prompt ?? null)) return;
+    const more = (x) => (x?.more ?? []).map((v) => `${v.verb}:${v.prompt}`).join('|');
+    if ((was?.item ?? null) === (f?.item ?? null) && (was?.verb ?? null) === (f?.verb ?? null) && (was?.prompt ?? null) === (f?.prompt ?? null) && more(was) === more(f)) return;
     if (f) this.focus.set(actor.id, f); else this.focus.delete(actor.id);
     actor.emit('focusChanged', f ?? { item: null, verb: null, prompt: null });
+  }
+
+  /** A focus: the first of these verbs, and the others an item offers beside it. */
+  offer(item, verbs) {
+    const [v, ...more] = verbs.map((x) => ({ verb: x.verb, prompt: x.prompt ?? x.verb }));
+    return more.length ? { item, ...v, more } : { item, ...v };
   }
 
   /** The item and verb an actor would act on now, or null. */
@@ -78,20 +92,24 @@ export class InteractService {
     const physics = this.tree.services.get('physics');
     const p = actor.object3d.position, yaw = actor.ctrl.yaw, fx = Math.sin(yaw), fz = Math.cos(yaw);
     const items = this.tree.all().filter((n) => n.type === 'Item' && n.manifest && n.offered().length);
-    const reachable = (item) => item.offered().find((v) => this.canReach(actor, item, v, physics, p, fx, fz)) ?? null;
+    const reachable = (item) => { const vs = item.offered().filter((v) => this.canReach(actor, item, v, physics, p, fx, fz)); return vs.length ? vs : null; };
     let best = null;
     const hit = physics?.raycast([p.x, p.y + this.chest, p.z], [fx, 0, fz], this.rayLength, { excludeBody: actor.body });
-    if (hit) { const item = this.tree.find(hit.node); if (item?.type === 'Item' && item.manifest) { const v = reachable(item); if (v) best = { item, v }; } }
+    if (hit) { const item = this.tree.find(hit.node); if (item?.type === 'Item' && item.manifest) { const vs = reachable(item); if (vs) best = { item, vs }; } }
     if (!best) {
       let bestD = Infinity;
       for (const item of items) {
-        const v = reachable(item);
-        if (!v) continue;
+        const vs = reachable(item);
+        if (!vs) continue;
         const q = item.object3d.getWorldPosition(item.object3d.position.clone()), d = Math.sqrt((q.x - p.x) * (q.x - p.x) + (q.z - p.z) * (q.z - p.z));
-        if (d < bestD) { bestD = d; best = { item, v }; }
+        if (d < bestD) { bestD = d; best = { item, vs }; }
       }
     }
-    return best ? { item: best.item.id, verb: best.v.verb, prompt: best.v.prompt ?? best.v.verb } : null;
+    if (!best) return null;
+    // what she chose herself stays the one offered while she can still do it here; else the item's own order
+    const was = this.focus.get(actor.id), at = was?.chosen && was.item === best.item.id ? best.vs.findIndex((v) => v.verb === was.verb) : -1;
+    const f = this.offer(best.item.id, at > 0 ? [...best.vs.slice(at), ...best.vs.slice(0, at)] : best.vs);
+    return at >= 0 && f.more ? { ...f, chosen: true } : f;
   }
 
   canReach(actor, item, v, physics, p, fx, fz) {

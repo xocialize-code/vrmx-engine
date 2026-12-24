@@ -262,7 +262,7 @@ const slotLabel = (s) => { const e = ui.saves.find((x) => x.slot === s); return 
       <div v-if="ui.showCaptions && ui.captions.length" id="captions" class="captions" role="status" aria-live="polite">
         <p v-for="c in ui.captions" :key="c.actor" :aria-label="`${c.name}: ${c.text}`"><strong>{{ c.name }}</strong> <span v-for="(w, i) in c.words" :key="i" :class="{ said: i < c.spoken, now: i === c.word }">{{ `${w} ` }}</span></p>
       </div>
-      <p v-if="ui.prompt" id="prompt" class="prompt" role="status" :aria-label="`Press ${ui.prompt.key} to ${ui.prompt.text}`"><kbd>{{ ui.prompt.key }}</kbd> {{ ui.prompt.text }}</p>
+      <p v-if="ui.prompt" id="prompt" class="prompt" role="status" :aria-label="`Press ${ui.prompt.key} to ${ui.prompt.text}${ui.prompt.next ? `, ${ui.prompt.next.key} for ${ui.prompt.next.text}` : ''}`"><kbd>{{ ui.prompt.key }}</kbd> {{ ui.prompt.text }}<template v-if="ui.prompt.next">&ensp;<kbd>{{ ui.prompt.next.key }}</kbd> {{ ui.prompt.next.text }}</template></p>
     </main>
     <footer class="bar status">
       <fieldset class="toggles"><legend>Debug draw</legend>

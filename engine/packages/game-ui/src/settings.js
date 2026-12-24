@@ -133,7 +133,7 @@ export function volumeRows(data) {
   return VOLUME_BUSES.map((bus) => ({ bus, label: BUS_LABELS[bus], volume: data.volumes[bus].volume, percent: Math.round(data.volumes[bus].volume * 100), muted: data.volumes[bus].muted }));
 }
 
-const ACTION_LABELS = { move_x: 'Move', move_y: 'Move', look_x: 'Look', look_y: 'Look', zoom: 'Zoom', jump: 'Jump', run: 'Run', interact: 'Interact', camera_next: 'Next camera' };
+const ACTION_LABELS = { move_x: 'Move', move_y: 'Move', look_x: 'Look', look_y: 'Look', zoom: 'Zoom', jump: 'Jump', run: 'Run', interact: 'Interact', interact_next: 'Other action', camera_next: 'Next camera' };
 const DIRECTION_LABELS = { move_x: ['Move left', 'Move right'], move_y: ['Move back', 'Move forward'], look_x: ['Look left', 'Look right'], look_y: ['Look down', 'Look up'] };
 const kbSlot = (b) => b.key !== undefined || b.mouseButton !== undefined;
 const padSlot = (b) => b.gamepadButton !== undefined;

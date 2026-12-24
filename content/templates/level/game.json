@@ -149,6 +149,17 @@
       "gamepadButton": 3
      }
     ]
+   },
+   "interact_next": {
+    "type": "button",
+    "bindings": [
+     {
+      "key": "KeyQ"
+     },
+     {
+      "gamepadButton": 1
+     }
+    ]
    }
   }
  }

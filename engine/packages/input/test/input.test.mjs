@@ -107,3 +107,14 @@ test('button edges, and a recording refuses a different action map', () => {
   const i2 = installInput(other, { actions: { jump: DEFAULT_ACTIONS.jump } });
   assert.throws(() => i2.replay(rec), /different action map/);
 });
+
+test('a recording made before the map got more actions replays as it was played, the new ones untouched', () => {
+  const { camera_next, move_x, ...rest } = DEFAULT_ACTIONS, older = { camera_next, ...rest, move_x }; delete older.interact_next; // fewer, and in another order
+  const world = (actions) => { const tree = new SceneTree({ registry: m0Registry() }); return { tree, input: installInput(tree, { actions }) }; };
+  const read = (input) => [input.axis('move_x'), input.isDown('jump'), input.pressed('interact'), input.isDown('camera_next')];
+  const a = world(older), dev = a.input.addDevice(new VirtualDevice()), played = [];
+  a.input.record();
+  for (const keys of [['KeyD'], ['KeyD', 'Space'], ['KeyE'], ['KeyC'], []]) { for (const k of keys) dev.press(k); a.tree.step(); played.push(read(a.input)); for (const k of keys) dev.release(k); }
+  const b = world(DEFAULT_ACTIONS); b.input.replay(a.input.stop());
+  for (const was of played) { b.tree.step(); assert.deepEqual(read(b.input), was); assert.equal(b.input.isDown('interact_next'), false); }
+});

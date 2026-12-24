@@ -36,6 +36,9 @@ test('the HUD: every readout is text that says its value whole, nothing hidden f
   assert.equal(textOf(html, 'hud-prompt'), hud.prompt.label);
   assert.match(html, /<kbd[^>]*>E<\/kbd>/);
   assert.match(html, /id="hud-notice-n1"[^>]*>Saved</);
+  const two = hudModel(view, { prompts: [{ actor: 'mira', item: 'torch', verb: 'take', prompt: 'Take', more: [{ verb: 'use', prompt: 'Light it' }] }], names: () => 'Torch', bindings: structuredClone(DEFAULT_ACTIONS) });
+  assert.equal(textOf(await render(Hud, { model: two }), 'hud-prompt'), 'Press E or Gamepad X to Take Torch, Q or Gamepad B for Light it', 'and what else the item offers');
+  assert.equal(two.prompt.label, 'Press E or Gamepad X to Take Torch, Q or Gamepad B for Light it');
   assert.match(html, /aria-live="polite"><p id="hud-prompt"/, 'the prompt is visible text in a polite live region');
   assert.doesNotMatch(html, /aria-hidden/);
   assert.doesNotMatch(html, /<p [^>]*aria-label/, 'no names on paragraphs (ARIA doesn\'t allow them there)');

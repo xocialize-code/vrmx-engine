@@ -64,8 +64,9 @@ export class InputService {
       const f = rec.frames[i];
       if (!f) { this.axes.fill(0); this.down.fill(0); this.choices = new Map(); if (i >= rec.frames.length) this.replaying = null; }
       else {
-        for (let k = 0; k < this.axes.length; k++) this.axes[k] = f[0][k];
-        for (let k = 0; k < this.down.length; k++) this.down[k] = (f[1] >>> k) & 1;
+        this.axes.fill(0); this.down.fill(0);
+        rec.axes.forEach((n, k) => { this.axes[this._axisIndex.get(n)] = f[0][k]; });
+        rec.buttons.forEach((n, k) => { this.down[this._buttonIndex.get(n)] = (f[1] >>> k) & 1; });
         this.choices = new Map(Object.entries(f[2] ?? {}));
       }
       this._queued.clear(); // a replay is the only input: what a UI handed over meanwhile isn't part of it
@@ -165,7 +166,10 @@ export class InputService {
     // a recording made while the editor hot-reloaded the project's behaviours (M6 W2) was played by code that changed
     // part-way through: replayed from its start by one module, it wouldn't be the session it recorded
     if (Array.isArray(rec.reloaded) && rec.reloaded.length) throw Object.assign(new Error(`the recording was made across ${rec.reloaded.length === 1 ? 'a hot reload' : `${rec.reloaded.length} hot reloads`} of the project's behaviours (from step ${rec.reloaded[0].step}), so it can't be replayed exactly: play it again without reloading`), { code: 'reloaded' });
-    if (rec.axes.join('|') !== this.map.axes.join('|') || rec.buttons.join('|') !== this.map.buttons.join('|')) throw new Error('the recording was made with a different action map');
+    // by name: a map may have got more actions since. Nothing could read those then, so they stay untouched throughout;
+    // an action the recording has and the map hasn't is another game's
+    const gone = [...rec.axes.filter((n) => !this._axisIndex.has(n)), ...rec.buttons.filter((n) => !this._buttonIndex.has(n))];
+    if (gone.length) throw new Error(`the recording was made with a different action map (it has ${gone.join(', ')})`);
     this.replaying = { rec, at: 0 };
   }
   get isReplaying() { return this.replaying !== null; }

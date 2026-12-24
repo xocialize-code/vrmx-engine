@@ -18,27 +18,31 @@ export function keysFor(action) {
   return { keyboard: kb ? describeBinding(kb) : null, gamepad: gp ? describeBinding(gp) : null };
 }
 
-/** "Press E or Gamepad X to Take Key": a prompt's accessible name. */
+/** "Press E or Gamepad X to Take Key": a prompt's accessible name; with something else on offer, "…, Q for Light it". */
 export function promptLabel(p) {
-  const keys = [p.keys.keyboard, p.keys.gamepad].filter(Boolean);
-  return `${keys.length ? `Press ${keys.join(' or ')} to ` : ''}${p.text}${p.showName ? ` ${p.name}` : ''}`;
+  const names = (keys) => [keys.keyboard, keys.gamepad].filter(Boolean).join(' or '), keys = names(p.keys);
+  return `${keys ? `Press ${keys} to ` : ''}${p.text}${p.showName ? ` ${p.name}` : ''}${p.next ? `, ${names(p.next.keys)} for ${p.next.text}` : ''}`;
 }
 
 /**
  * The HUD as plain data.
  * @param {any} view the game's view (flow.view()), or null before a world exists
- * @param {{ prompts?: Array<{ actor: string, item: string, verb: string, prompt: string }>, player?: string | null,
+ * @param {{ prompts?: Array<{ actor: string, item: string, verb: string, prompt: string, more?: Array<{ verb: string, prompt: string }> }>, player?: string | null,
  *   names?: (item: string) => string | null, carrying?: Array<{ id: string, name: string }>, bindings?: Record<string, any>,
  *   notices?: Array<{ id: string, text: string }>, loading?: string | null, interact?: string }} [o]
  *   prompts: what interact.prompts() gives; player: whose prompt and inventory (default: the first prompt's actor);
  *   names: an item's display name; carrying: inventory.list(player); bindings: input.bindings(), for the prompt's keys;
- *   interact: the action the prompt is answered with ('interact')
+ *   interact: the action the prompt is answered with ('interact'); the one that goes on to the next thing an item offers
+ *   is its name with `_next`
  */
 export function hudModel(view, { prompts = [], player = null, names = () => null, carrying = [], bindings = {}, notices = [], loading = null, interact = 'interact' } = {}) {
   const p = (player ? prompts.find((x) => x.actor === player) : prompts[0]) ?? null;
   const prompt = p ? { actor: p.actor, item: p.item, name: names(p.item) ?? p.item, verb: p.verb, text: p.prompt || p.verb, keys: keysFor(bindings[interact]) } : null;
   if (prompt) {
     prompt.showName = !!prompt.name && !prompt.text.toLowerCase().includes(String(prompt.name).toLowerCase()); // "Open door" names it already
+    // what else the item offers, if a key is there to go on to it (@vrmxg/interact: interact_next)
+    const next = p.more?.[0], keys = keysFor(bindings[`${interact}_next`]);
+    prompt.next = next && (keys.keyboard || keys.gamepad) ? { verb: next.verb, text: next.prompt || next.verb, keys } : null;
     prompt.action = `${prompt.text}${prompt.showName ? ` ${prompt.name}` : ''}`; // what the prompt says after its keys
     prompt.label = promptLabel(prompt);
   }

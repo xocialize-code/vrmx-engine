@@ -17,7 +17,7 @@ defineProps({ model: { type: Object, required: true } });
       <li v-for="c in model.carrying" :key="c.id">{{ c.name }}</li>
     </ul>
     <div class="gu-prompt-area" aria-live="polite">
-      <p v-if="model.prompt" id="hud-prompt" class="gu-prompt"><template v-if="model.prompt.keys.keyboard || model.prompt.keys.gamepad"><span class="gu-sr">Press </span><kbd v-if="model.prompt.keys.keyboard">{{ model.prompt.keys.keyboard }}</kbd><span v-if="model.prompt.keys.keyboard && model.prompt.keys.gamepad" class="gu-sr"> or </span><kbd v-if="model.prompt.keys.gamepad" class="gu-pad"><span class="gu-sr">Gamepad </span>{{ model.prompt.keys.gamepad.replace('Gamepad ', '') }}</kbd><span class="gu-sr"> to </span></template><span class="gu-action">{{ model.prompt.action }}</span></p>
+      <p v-if="model.prompt" id="hud-prompt" class="gu-prompt"><template v-if="model.prompt.keys.keyboard || model.prompt.keys.gamepad"><span class="gu-sr">Press </span><kbd v-if="model.prompt.keys.keyboard">{{ model.prompt.keys.keyboard }}</kbd><span v-if="model.prompt.keys.keyboard && model.prompt.keys.gamepad" class="gu-sr"> or </span><kbd v-if="model.prompt.keys.gamepad" class="gu-pad"><span class="gu-sr">Gamepad </span>{{ model.prompt.keys.gamepad.replace('Gamepad ', '') }}</kbd><span class="gu-sr"> to </span></template><span class="gu-action">{{ model.prompt.action }}</span><template v-if="model.prompt.next"><span class="gu-sr">, </span><kbd v-if="model.prompt.next.keys.keyboard" class="gu-next">{{ model.prompt.next.keys.keyboard }}</kbd><span v-if="model.prompt.next.keys.keyboard && model.prompt.next.keys.gamepad" class="gu-sr"> or </span><kbd v-if="model.prompt.next.keys.gamepad" class="gu-pad" :class="{ 'gu-next': !model.prompt.next.keys.keyboard }"><span class="gu-sr">Gamepad </span>{{ model.prompt.next.keys.gamepad.replace('Gamepad ', '') }}</kbd><span class="gu-sr"> for </span><span class="gu-action gu-other">{{ model.prompt.next.text }}</span></template></p>
     </div>
     <div class="gu-status" role="status">
       <p v-if="model.outcome" id="hud-outcome" class="gu-outcome" :class="model.outcome">{{ model.outcome === 'won' ? 'You won' : 'You lost' }}</p>
@@ -42,6 +42,8 @@ defineProps({ model: { type: Object, required: true } });
 .gu-prompt { margin: 0; padding: 6px 12px; border-radius: 999px; background: rgba(12, 14, 20, 0.7); }
 .gu-prompt kbd { display: inline-block; min-width: 1.4em; margin-right: 6px; padding: 1px 6px; border-radius: 5px; background: #fff; color: #111; font: 700 13px/1.4 system-ui, sans-serif; text-align: center; text-shadow: none; }
 .gu-prompt kbd.gu-pad { border-radius: 999px; }
+.gu-prompt kbd.gu-next { margin-left: 14px; }
+.gu-prompt .gu-other { opacity: 0.8; }
 .gu-prompt kbd + .gu-action, .gu-prompt kbd + .gu-sr + .gu-action { margin-left: 2px; }
 .gu-status { position: absolute; top: 30%; left: 0; right: 0; text-align: center; }
 .gu-outcome { margin: 0; font-size: 34px; font-weight: 800; }

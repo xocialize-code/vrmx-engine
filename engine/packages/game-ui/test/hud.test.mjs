@@ -48,6 +48,12 @@ test('the prompt is the player\'s, with the keys that answer it and an accessibl
   // rebound: the prompt follows the bindings
   bindings.interact.bindings = [{ key: 'KeyF' }];
   assert.equal(hudModel(view(), { prompts, player: 'mira', bindings }).prompt.label, 'Press F to Take key');
+  // something else on offer: named with the key that goes on to it, when there is one (AB-A-0431)
+  const both = [{ actor: 'mira', item: 'torch', verb: 'take', prompt: 'Take', more: [{ verb: 'use', prompt: 'Light it' }] }], keyed = { interact: { type: 'button', bindings: [{ key: 'KeyE' }] }, interact_next: { type: 'button', bindings: [{ key: 'KeyQ' }, { gamepadButton: 1 }] } };
+  const two = hudModel(view(), { prompts: both, bindings: keyed, names: () => 'Torch' }).prompt;
+  assert.deepEqual([two.next.verb, two.next.text, two.next.keys.keyboard, two.next.keys.gamepad], ['use', 'Light it', 'Q', 'Gamepad B']);
+  assert.equal(two.label, 'Press E to Take Torch, Q or Gamepad B for Light it');
+  assert.equal(hudModel(view(), { prompts: both, bindings: { interact: keyed.interact } }).prompt.next, null, 'a game whose map has no such action doesn\'t name it');
   assert.equal(promptLabel({ text: 'Open door', name: 'door', showName: false, keys: { keyboard: null, gamepad: null } }), 'Open door');
   assert.equal(hudModel(view(), { prompts: [{ actor: 'm', item: 'door', verb: 'use', prompt: 'Open the door' }], names: () => 'Door' }).prompt.showName, false, 'a prompt that names its item says it once');
   assert.deepEqual(keysFor(undefined), { keyboard: null, gamepad: null });

@@ -372,7 +372,7 @@ export class Playground {
     const f = player && this.tree.services.get('interact')?.focus.get(player.id);
     if (!f) return null;
     const item = this.tree.find(f.item);
-    return { key: 'E', text: `${f.prompt ?? f.verb} ${item?.name ?? f.item}` };
+    return { key: 'E', text: `${f.prompt ?? f.verb} ${item?.name ?? f.item}`, next: f.more?.length ? { key: 'Q', text: f.more[0].prompt } : null };
   }
 
   /** What is being said now: [{ name, text, word, words }] (the voice service's captions, at the frame's blend). */

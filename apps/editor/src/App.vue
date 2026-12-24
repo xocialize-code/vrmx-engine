@@ -622,7 +622,7 @@ const sheetGroups = shortcutGroups();
         </div>
         <output v-if="ui.ex.game" id="export-game-result" :aria-label="ui.ex.game">{{ ui.ex.game }}</output>
       </section>
-      <p v-if="ui.prompt" id="prompt" class="prompt" role="status" :aria-label="`Press ${ui.prompt.key} to ${ui.prompt.text}`"><kbd>{{ ui.prompt.key }}</kbd> {{ ui.prompt.text }}</p>
+      <p v-if="ui.prompt" id="prompt" class="prompt" role="status" :aria-label="`Press ${ui.prompt.key} to ${ui.prompt.text}${ui.prompt.next ? `, ${ui.prompt.next.key} for ${ui.prompt.next.text}` : ''}`"><kbd>{{ ui.prompt.key }}</kbd> {{ ui.prompt.text }}<template v-if="ui.prompt.next">&ensp;<kbd>{{ ui.prompt.next.key }}</kbd> {{ ui.prompt.next.text }}</template></p>
       <div v-if="ui.captions.length" id="captions" class="captions" role="status" aria-live="polite">
         <p v-for="c in ui.captions" :key="c.actor" :aria-label="`${c.name}: ${c.text}`"><strong>{{ c.name }}</strong> <span v-for="(w, i) in c.words" :key="i" :class="{ said: i < c.spoken, now: i === c.word }">{{ `${w} ` }}</span></p>
       </div>

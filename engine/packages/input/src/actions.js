@@ -12,7 +12,8 @@
 // Button: down while any binding is down; `pressed` / `released` on the step it changes.
 
 /**
- * The default map: WASD/arrows + mouse look, Space jump, Shift run, C next camera; a standard gamepad.
+ * The default map: WASD/arrows + mouse look, Space jump, Shift run, E interact and Q for the next thing an item offers,
+ * C next camera; a standard gamepad.
  * @type {Record<string, { type: 'axis' | 'button', bindings: any[] }>}
  */
 export const DEFAULT_ACTIONS = {
@@ -25,6 +26,7 @@ export const DEFAULT_ACTIONS = {
   run: { type: 'button', bindings: [{ key: 'ShiftLeft' }, { key: 'ShiftRight' }, { gamepadButton: 10 }] },
   interact: { type: 'button', bindings: [{ key: 'KeyE' }, { mouseButton: 0 }, { gamepadButton: 2 }] },
   camera_next: { type: 'button', bindings: [{ key: 'KeyC' }, { gamepadButton: 3 }] },
+  interact_next: { type: 'button', bindings: [{ key: 'KeyQ' }, { gamepadButton: 1 }] },
 };
 
 /** The action-name prefix of player n: '' for player 1 (the actions as named), 'p2.' for player 2 and so on (M3 W9). */
@@ -32,8 +34,8 @@ export const playerPrefix = (n = 1) => (n > 1 ? `p${n}.` : '');
 
 /**
  * Two players on one keyboard and one gamepad (M3 W9, split screen): player 1 keeps the default names on the keyboard's
- * left and the mouse (WASD, Space, left Shift, E, C); player 2 is `p2.` on the arrows and the keys beside them (right
- * Shift runs, Enter interacts, right Ctrl jumps, Slash cycles the camera) and on the gamepad, whose right stick looks.
+ * left and the mouse (WASD, Space, left Shift, E, Q, C); player 2 is `p2.` on the arrows and the keys beside them (right
+ * Shift runs, Enter interacts, Quote goes on to the next thing offered, right Ctrl jumps, Slash cycles the camera) and on the gamepad, whose right stick looks.
  * A world installs it only for two players: one-player recordings keep their action lists.
  * @returns {Record<string, { type: 'axis' | 'button', bindings: any[] }>}
  */
@@ -56,6 +58,8 @@ export function twoPlayerActions() {
     'p2.run': { type: 'button', bindings: [{ key: 'ShiftRight' }, { gamepadButton: 10 }] },
     'p2.interact': { type: 'button', bindings: [{ key: 'Enter' }, { key: 'NumpadEnter' }, { gamepadButton: 2 }] },
     'p2.camera_next': { type: 'button', bindings: [{ key: 'Slash' }, { gamepadButton: 3 }] },
+    interact_next: { type: 'button', bindings: [{ key: 'KeyQ' }] },
+    'p2.interact_next': { type: 'button', bindings: [{ key: 'Quote' }, { gamepadButton: 1 }] },
   };
 }
 

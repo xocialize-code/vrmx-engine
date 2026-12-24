@@ -110,6 +110,36 @@ test('taking a key puts it in the inventory and removes it from the world', { sk
   assert.equal(w.mira.graph.state, 'take', 'the take slot plays (the equip clip until VRMXA has take)');
 });
 
+test('an item that offers several things: interact_next goes on to the next, and interact does the one shown (AB-A-0431)', { skip: SKIP }, async () => {
+  const w = await world(), key = w.tree.find('key'), take = key.verbs.find((v) => v.verb === 'take'), did = [];
+  key.verbs = [{ ...take, verb: 'use', prompt: 'Read the tag' }, take, { ...take, verb: 'talk', prompt: undefined }];
+  key.on('verb', (e) => did.push(e.verb));
+  const seen = []; w.mira.on('focusChanged', (f) => seen.push(f.verb));
+  face(w, -3.2, 0, -Math.PI / 2);
+  const shown = () => { const [p] = w.interact.prompts(); return [p.verb, ...(p.more ?? []).map((m) => m.verb)]; };
+  assert.deepEqual(w.interact.prompts(), [{ actor: 'mira', item: 'key', verb: 'use', prompt: 'Read the tag', more: [{ verb: 'take', prompt: 'Pick up' }, { verb: 'talk', prompt: 'talk' }] }], 'the first in the file, and what else there is');
+  tap(w, 'KeyQ'); assert.deepEqual(shown(), ['take', 'talk', 'use']);
+  w.tree.run(30); assert.deepEqual(shown(), ['take', 'talk', 'use'], 'it stays chosen');
+  tap(w, 'KeyQ'); tap(w, 'KeyQ'); assert.deepEqual(shown(), ['use', 'take', 'talk'], 'and round');
+  const snap = (tap(w, 'KeyQ'), captureWorld(w.tree)), B = await world(); B.tree.find('key').verbs = key.verbs;
+  restoreWorld(B.tree, snap); B.tree.run(5); assert.equal(B.interact.prompts()[0].verb, 'take', 'a save keeps what was chosen');
+  face(w, 3.2, 0, Math.PI / 2); assert.deepEqual(w.interact.prompts(), [{ actor: 'mira', item: 'stool', verb: 'sit', prompt: 'Sit' }], 'an item with one thing to do says so and no more');
+  tap(w, 'KeyQ'); assert.deepEqual(shown(), ['sit']);
+  face(w, -3.2, 0, -Math.PI / 2); assert.deepEqual(shown(), ['use', 'take', 'talk'], 'back at the key: from the first again');
+  tap(w, 'KeyE'); assert.deepEqual(did, ['use']); w.tree.run(120);
+  tap(w, 'KeyQ'); tap(w, 'KeyE');
+  assert.deepEqual(did, ['use', 'take']); assert.equal(w.tree.find('key'), null, 'and taken, though it is the second in the file');
+  assert.deepEqual(seen.slice(0, 5), ['use', 'take', 'talk', 'use', 'take']);
+});
+
+test('of what she can reach, the file\'s first is offered as she steps into its zone, unless she chose another herself', { skip: SKIP }, async () => {
+  const w = await world(), door = w.tree.find('door'), near = door.verbs.find((v) => v.verb === 'open');
+  door.verbs = [near, { verb: 'use', prompt: 'Knock', range: 9 }]; // the door's own zone before a wide one round it, as VRMX-I §8 has it
+  face(w, 0, -1, 0); assert.deepEqual(w.interact.prompts().map((p) => [p.verb, p.more]), [['use', undefined]], 'out of the small zone');
+  face(w, 0, 1.6, 0); assert.equal(w.interact.prompts()[0].verb, 'open', 'inside it');
+  tap(w, 'KeyQ'); face(w, 0, 1.65, 0); assert.equal(w.interact.prompts()[0].verb, 'use', 'hers, once she chose');
+});
+
 test('a run with interactions is identical twice, and restores from a snapshot taken while seated and after a take', { skip: SKIP }, async () => {
   const script = (w) => (step) => {
     if (step === 5) w.mira.placeAt(-3.2, 0, 0, -Math.PI / 2);

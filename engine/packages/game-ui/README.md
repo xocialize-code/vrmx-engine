@@ -105,7 +105,8 @@ fields `@vrmxg/game`'s README tables), `interact.prompts()`, `inventory.list(pla
 - the score shows when the game counts one (a counter named `score`); the other counters when this scene labels them;
 - the timers this scene declares with a label (a timer carried from another scene is data, not shown);
 - the prompt is the player's, with the key and the gamepad button that answer it, from the bindings now (a rebinding
-  redraws it).
+  redraws it). When the item offers something else too, `prompt.next` has it with the key that goes on to it
+  (`interact_next`): "E Take  Q Light it".
 
 ## A choice is a recorded input
 
