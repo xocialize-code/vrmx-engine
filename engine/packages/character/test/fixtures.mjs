@@ -11,6 +11,7 @@ export const PATHS = {
   core: fileURLToPath(new URL('vrmx-core/src/index.js', DEV)),
   coreAnim: fileURLToPath(new URL('vrmx-core/src/anim/index.js', DEV)),
   full: fileURLToPath(new URL('vrmx-core/fixtures/characters/full.vrmxa', DEV)),
+  hair: fileURLToPath(new URL('vrmx-specification/fixtures/items/hair.vrmxw', DEV)),
   vroid10: fileURLToPath(new URL('../../../../spike-determinism/web/public/models/vroid10.vrm', import.meta.url)),
 };
 export const available = (...keys) => keys.every((k) => fs.existsSync(PATHS[k]));

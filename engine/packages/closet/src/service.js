@@ -406,7 +406,8 @@ export class ClosetService {
 
   /**
    * Make what is shown match what is worn: a pinned item drawn as it is worn (its state, its revision) shows its drawn copy;
-   * every other drawn pinned item is hidden; a worn pinned item not shown that way gets a copy hung on its bone.
+   * every other drawn pinned item is hidden; a worn pinned item not shown that way gets a copy hung on its bone. Her
+   * hair is none of these: it is chosen once, in the closet's `hair`, never worn (VRMX-A §7, D4), so it stays as drawn.
    */
   async present(char) {
     const actor = this.tree.find(char);
@@ -415,7 +416,8 @@ export class ClosetService {
     const worn = (this.worn.get(char) ?? []).filter((w) => w.pinned), b = this.bundle(actor);
     // drawn into this body: what the closet said when it was drawn, for the items the body really has (a bundle's
     // avatar.vrm may be older than its closet: VRMXA §4 avatar.of)
-    const inBody = new Set(); actor.vrm.scene.traverse((o) => { const id = o.userData.vrmxaFit?.item; if (id) inBody.add(id); });
+    const { hair } = this.closet.closetOf(b);
+    const inBody = new Set(); actor.vrm.scene.traverse((o) => { const id = o.userData.vrmxaFit?.item; if (id && id !== hair) inBody.add(id); });
     const drawn = new Map([...(this.drawn.get(char) ?? [])].filter(([id]) => inBody.has(id)));
     const showDrawn = new Set(worn.filter((w) => drawn.get(w.id) === this.drawnAs(b, w.id, w.state)).map((w) => w.id));
     actor.vrm.scene.traverse((o) => { const id = o.userData.vrmxaFit?.item; if (id && inBody.has(id) && !this.isWornUnpinned(char, id)) o.visible = showDrawn.has(id); });

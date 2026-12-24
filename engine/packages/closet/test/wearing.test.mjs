@@ -8,7 +8,7 @@ import { m0Registry } from '@vrmxg/registry/m0';
 import { SceneTree } from '@vrmxg/core';
 import { captureWorld, restoreWorld, recordRun, recordRunAsync, compareRuns } from '@vrmxg/snapshot';
 import { installCloset } from '../src/index.js';
-import { SKIP, ID, TOP, FIXTURE_SWORD, SWORD, uuid, core, closetLib, glb, png, spec, garment, withHair, mira, world, land, worn, set } from './world.mjs';
+import { SKIP, ID, TOP, FIXTURE_SWORD, SWORD, uuid, core, closetLib, glb, png, sheet, spec, garment, withHair, mira, world, land, worn, set } from './world.mjs';
 import { read } from '../../character/test/fixtures.mjs';
 
 test('legwear stays on under a skirt and a dress; trousers and legwear take each other\'s place (VRMX-A D48)', { skip: SKIP }, async () => {
@@ -166,4 +166,20 @@ test('a closet library without the wearing rules is refused when the service is 
   const { itemsClash, ...older } = closetLib;
   assert.equal(typeof itemsClash, 'function');
   assert.throws(() => installCloset(new SceneTree({ registry: m0Registry(), seed: 1 }), { vrmxaCore: core, closet: older }), /needs vrmx-core's closet with itemsClash/);
+});
+
+test('her hair shows: it is chosen once, not worn, so nothing that settles what is worn hides it (VRMX-A §7, D4; AB-A-0425)', { skip: SKIP }, async () => {
+  const hair = read('hair'), { id } = (await sheet.readItem(hair)).manifest;
+  const bytes = await mira({ closet: [hair, await garment('skirt')], wear: [TOP, FIXTURE_SWORD], edit: async (b) => { await closetLib.changeHair(b, id, { redraw: false }); } });
+  const w = await world(bytes, { latency: 2 });
+  const drawn = () => { const m = []; w.mira.vrm.scene.traverse((o) => { if (o.userData.vrmxaFit?.item) m.push([o.userData.vrmxaFit.item, o.visible]); }); return m; };
+  const shown = (x) => drawn().filter(([i]) => i === x).map(([, v]) => v);
+  assert.ok(shown(id).length, 'the hair is drawn into her body');
+  assert.ok(shown(id).every(Boolean), 'and shown from the first step');
+  w.closet.setItemState(w.mira, FIXTURE_SWORD, 'held'); await worn(w);
+  assert.ok(shown(id).every(Boolean), 'still, when something she wears changes');
+  w.closet.equip(w.mira, ID.skirt); await worn(w);
+  assert.ok(shown(id).length && shown(id).every(Boolean), 'and in the body drawn anew');
+  w.closet.unequip(w.mira, FIXTURE_SWORD); await worn(w);
+  assert.ok(!shown(FIXTURE_SWORD).some(Boolean), 'what is taken off is hidden, as before');
 });
