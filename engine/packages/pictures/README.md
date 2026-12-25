@@ -33,6 +33,17 @@ there. On WebGPU a picture that names another colour space (`gAMA`, `iCCP`) was 
 glTF texture must ignore it. The one exact way in is an `<img>` uploaded to a WebGL texture, and the one exact way on is
 `ImageData`. (An `ImageBitmap` made from that `ImageData` is right on WebGPU and wrong on WebGL and a 2D canvas.)
 
+## What becomes of `ImageData`
+
+three hands an `ImageData` to WebGPU with `copyExternalImageToTexture`. WebKit reads its memory only after that call has returned. When several pictures are handed over close together, a texture can stay empty (black) or hold
+another picture, without an error. Measured in a WKWebView on macOS 27.4, with a character's hair loaded again in another color twenty times: 7 of 20 came out black, and one texture read back from the card held the rim picture's
+gray. A picture uploaded a second time was always right. With `writeTexture`, which takes the bytes at once: 0 of 20. (Found with the page covered by another window, where everything is uploaded in one go.)
+
+So the first `ImageData` this package makes also has the page's `GPUQueue` write the bytes of every `ImageData` (`writesBytes`), three's own calls among them. The bytes are the same. What is flipped, premultiplied or no
+`rgba8unorm` goes the usual way, as every other source does.
+
+## How it is used
+
 - **Who gets it:** `losesColour()` decodes one pixel and looks, once a page. When WebKit is mended, this switches itself off.
 - **Which files:** those with alpha, or a colour space of their own (`atRisk`). Solid PNGs and JPEGs take the usual way.
   A JPEG with a colour profile is not handled.

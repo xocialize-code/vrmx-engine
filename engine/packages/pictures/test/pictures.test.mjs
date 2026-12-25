@@ -2,7 +2,7 @@
 // lost. The colours themselves need a browser: acceptance/stage/pictures.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { atRisk, drawable, exactPictures, losesColour } from '../src/index.js';
+import { atRisk, drawable, exactPictures, losesColour, writesBytes } from '../src/index.js';
 
 const chunk = (type, size = 0) => { const b = Buffer.alloc(12 + size); b.writeUInt32BE(size); b.write(type, 4, 'latin1'); return b; };
 const png = (colourType, ...chunks) => { const head = chunk('IHDR', 13); head[17] = colourType; return new Uint8Array(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), head, ...chunks.map((c) => chunk(c, 9)), chunk('IDAT', 20), chunk('IEND')])); };
@@ -45,4 +45,18 @@ test('a canvas draws what it is given, an ImageData through a canvas of its own'
   const put = [];
   Object.assign(globalThis, { ImageData: FakeData, OffscreenCanvas: class { constructor(w, h) { this.width = w; this.height = h; } getContext() { return { putImageData: (d) => put.push(d) }; } } });
   try { const d = new FakeData(), c = drawable(d); assert.deepEqual([c.width, c.height, put[0] === d], [3, 2, true]); } finally { Object.assign(globalThis, was); }
+});
+
+test('an ImageData goes to a texture as its bytes, and everything else the usual way', () => {
+  const said = [];
+  class FakeData { constructor() { this.width = 3; this.height = 2; this.data = new Uint8ClampedArray(24); } }
+  class GPUQueue { copyExternalImageToTexture(from) { said.push(['copy', from.source]); } writeTexture(...a) { said.push(['write', ...a]); } }
+  const scope = { GPUQueue, ImageData: FakeData }, queue = new GPUQueue(), image = new FakeData(), bitmap = {}, texture = { format: 'rgba8unorm-srgb' }, size = { width: 3, height: 2 };
+  assert.equal(writesBytes({}), false, 'no WebGPU');
+  assert.equal(writesBytes(scope), true); assert.equal(writesBytes(scope), false, 'once');
+  queue.copyExternalImageToTexture({ source: image, flipY: false }, { texture, mipLevel: 1, origin: { x: 0, y: 0, z: 4 }, premultipliedAlpha: false }, size);
+  assert.deepEqual(said.pop(), ['write', { texture, mipLevel: 1, origin: { x: 0, y: 0, z: 4 } }, image.data, { bytesPerRow: 12, rowsPerImage: 2 }, size]);
+  for (const [from, to] of [[{ source: bitmap }, { texture }], [{ source: image, flipY: true }, { texture }], [{ source: image }, { texture, premultipliedAlpha: true }], [{ source: image }, { texture: { format: 'bgra8unorm' } }], [{ source: image, origin: { x: 1, y: 0 } }, { texture }]]) {
+    queue.copyExternalImageToTexture(from, to, size); assert.deepEqual(said.pop(), ['copy', from.source]);
+  }
 });

@@ -67,8 +67,30 @@ export function atRisk(bytes) {
   return false;
 }
 
+const WRITES = Symbol.for('vrmxg.pictures.writesBytes');
+/**
+ * WebKit's WebGPU reads an ImageData's memory after copyExternalImageToTexture has returned, and by then it may be another picture's: the texture stays empty or shows that one, and nothing says so (README.md,
+ * "What becomes of ImageData"). So an ImageData's bytes are written with writeTexture, which takes them at once. The same bytes end up in the texture; everything else goes the usual way. Once a page.
+ * @param {any} scope the browser's globals
+ */
+export function writesBytes(scope = globalThis) {
+  const queue = scope.GPUQueue?.prototype;
+  if (!queue?.writeTexture || queue[WRITES]) return false;
+  const copy = queue.copyExternalImageToTexture;
+  queue.copyExternalImageToTexture = function (from, to, size) {
+    const image = from?.source, at = from?.origin;
+    const plain = typeof scope.ImageData === 'function' && image instanceof scope.ImageData && !from.flipY && !to.premultipliedAlpha && /^rgba8unorm/.test(to.texture?.format) && !(at?.x || at?.y || at?.[0] || at?.[1]);
+    if (!plain) return copy.call(this, from, to, size);
+    const { mipLevel = 0, origin = { x: 0, y: 0, z: 0 } } = to;
+    this.writeTexture({ texture: to.texture, mipLevel, origin }, image.data, { bytesPerRow: image.width * 4, rowsPerImage: image.height }, size);
+  };
+  queue[WRITES] = true;
+  return true;
+}
+
 /** The picture's own bytes, through an <img>. */
 async function exactly(blob) {
+  writesBytes();
   const url = URL.createObjectURL(blob);
   try {
     const image = new Image();
