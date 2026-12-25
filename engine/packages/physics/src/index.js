@@ -5,6 +5,7 @@ import { PhysicsServer } from './server.js';
 import { RigidBodyNode, ColliderNode, AreaNode } from './nodes.js';
 import { HingeBehaviour } from './hinge.js';
 import { readPhysics } from './khr.js';
+import { scaledSpec, worldScale } from './scale.js';
 
 export { loadRapier, RAPIER_BUILD } from './rapier.js';
 export { PhysicsWorld } from './world.js';
@@ -14,6 +15,7 @@ export { PhysicsServer, worldPose, relativePose } from './server.js';
 export { RigidBodyNode, ColliderNode, AreaNode } from './nodes.js';
 export { HingeBehaviour } from './hinge.js';
 export { readPhysics } from './khr.js';
+export { scaledPoint, scaledSpec, worldScale } from './scale.js';
 
 /**
  * Give a SceneTree physics: registers the node classes and the hinge behaviour, and adds the
@@ -41,7 +43,8 @@ export function addAssetColliders(server, modelNode, gltf) {
   if (!colliders.length) return { added: 0, skipped };
   const body = server.addBody(modelNode, { type: 'fixed' });
   modelNode.assetBody = body;
-  for (const c of colliders) server.addCollider(modelNode, modelNode, body, { ...c.shape, p: c.p, q: c.q, sensor: c.sensor });
+  const scale = worldScale(modelNode);
+  for (const c of colliders) server.addCollider(modelNode, modelNode, body, scaledSpec({ ...c.shape, p: c.p, q: c.q, sensor: c.sensor }, scale));
   return { added: colliders.length, skipped };
 }
 

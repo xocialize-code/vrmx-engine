@@ -25,6 +25,7 @@ const snap = physics.snapshot();               // Rapier bytes + physics behavio
 | `hinge.js` | The `hinge` behaviour: a revolute joint to a fixed anchor, limits, a position motor; `open` / `close` / `toggle`; `opened` / `closed` within 5° of the target; `locked` keeps it shut |
 | `layers.js` | Named collision layers from `vrmxg.json` (`physics.layers`, `physics.collides`), up to 16 |
 | `khr.js` | Colliders from a GLB's `KHR_physics_rigid_bodies` + `KHR_implicit_shapes` (or `KHR_collision_shapes`), and `OMI_physics_*`: implicit shapes, read tolerantly; `addAssetColliders` puts them on a model node |
+| `scale.js` | Bodies have no scale of their own, so a Model's and an Item's shapes are made in the size they have in the scene (`worldScale`, `scaledSpec`, `scaledPoint`; VRMX-S §6). Taken when the body is made: a node that is scaled later keeps its shapes. At a scale of 1 nothing changes, to the last bit |
 
 ## Rules it follows
 

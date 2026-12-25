@@ -24,6 +24,7 @@ import { HalfFloatType, PCFShadowMap, PMREMGenerator, PerspectiveCamera, RGBAFor
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Interpolator } from './interpolate.js';
 import { Views } from './views.js';
+import { Overhead } from './overhead.js';
 import { renderViews } from '@vrmxg/post/views'; // three only: the post stack itself (pmndrs, TSL) loads when asked for
 import { DebugDraw } from './debug.js';
 import { resolveBackend, loadWebGPU, warmUpWebGPU, roomPMREM, isWebGPUBackend } from './backend.js';
@@ -91,6 +92,8 @@ export class RenderHost {
     this._interpolate = interpolate;
     this.views = new Views(this);
     this.debug = new DebugDraw(this);
+    /** What hangs over a place and steps aside for a camera above it (VRMX-S §6). */
+    this.overhead = new Overhead();
     this.fallbackCamera = new PerspectiveCamera(50, 16 / 9, 0.05, 500);
     this.fallbackCamera.position.set(0, 1.6, 6);
     this.tree = null;
@@ -626,12 +629,14 @@ export class RenderHost {
       const views = this.layout?.length ? this.layout.map((v) => ({ ...v, camera: /** @type {any} */ (tree.find(v.camera))?.camera })).filter((v) => v.camera) : null;
       for (const o of this.overlays) o.update(tree, views?.[0]?.camera ?? camera, alpha);
       this.time = (tree.clock.step - 1 + alpha) / 60;
+      this.overhead.hide(tree, views?.length ? views.map((v) => v.camera) : [camera]);
       if (views?.length) renderViews(this.renderer, this.scene, views);
       else if (this.post?.active) this.post.render(this.scene, camera, this.time);
       else this.renderer.render(this.scene, camera);
     } catch (e) {
       if (!this._lostBy(e)) throw e; // a lost device is said through onLost, not thrown at the frame loop
     } finally {
+      this.overhead.show();
       if (blend && this.interpolator.restore()) tree.root.object3d.updateMatrixWorld(true);
     }
     this.last.renderMs = (typeof performance !== 'undefined' ? performance.now() : 0) - t0;

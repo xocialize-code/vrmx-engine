@@ -5,5 +5,6 @@
 export { RenderHost } from './host.js';
 export { backendFromQuery, webgpuAvailable, resolveBackend, warmUpWebGPU, loadWebGPU, roomPMREM, isWebGPUBackend, loadParticleRenderer } from './backend.js';
 export { Interpolator } from './interpolate.js';
+export { Overhead, OVERHEAD } from './overhead.js';
 export { Views, EnvironmentView, SHADOW_PRESETS, TONE_MAPPINGS, DEFAULT_ENVIRONMENT } from './views.js';
 export { DebugDraw, DEBUG_COLORS, shapeLines } from './debug.js';

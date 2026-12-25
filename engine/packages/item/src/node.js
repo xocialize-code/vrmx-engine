@@ -16,6 +16,7 @@
 import { AnimationClip, AnimationMixer, LoopRepeat, PropertyBinding } from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Node } from '@vrmxg/core';
+import { scaledPoint, scaledSpec, worldScale } from '@vrmxg/physics';
 import { Vehicle } from './vehicle.js';
 
 const DEFAULT_SLOT = { open: 'use', take: 'take', use: 'use', sit: 'sit', talk: 'talk' };
@@ -61,6 +62,7 @@ export class ItemNode extends Node {
     this.sensorHandles = new Map(); // sensor name → collider handle
     this.jointHandles = new Map();
     if (!physics) return;
+    /** its scale in the scene (VRMX-S §6), or null: its shapes, joints and sensors are made in it. @type {number[] | null} */ this.scale = worldScale(this);
     const frameNeeded = plan.colliders.some((c) => c.body === null) || (this.manifest.joints ?? []).some((j) => j.to === null);
     if (frameNeeded) this.frameBody = physics.addBody(this, { type: 'fixed' });
     for (const b of plan.bodies) {
@@ -81,7 +83,7 @@ export class ItemNode extends Node {
         // A sensor with no collision filter senses characters (VRMX-I §5.1); filters by layer name are read later.
         info = { id: `${this.id}#${c.name}`, isSensor: true, emit(signal, e) { if (item.tree?.find(e.body)?.type === 'Character') item.emit(signal === 'bodyEntered' ? 'entered' : 'exited', { sensor: c.name, body: e.body }); } };
       }
-      const h = physics.addCollider(info, this, handle, { ...c.shape, p: c.p, q: c.q, sensor: c.sensor });
+      const h = physics.addCollider(info, this, handle, scaledSpec({ ...c.shape, p: c.p, q: c.q, sensor: c.sensor }, this.scale));
       if (c.sensor) this.sensorHandles.set(c.name, h);
       else if (bodyName) (solids.get(bodyName) ?? solids.set(bodyName, []).get(bodyName)).push(h);
     }
@@ -102,9 +104,9 @@ export class ItemNode extends Node {
     const a = other ? other.proxy.body : this.frameBody, b = part.proxy.body;
     // anchors in each body's own frame at rest: the frame body is the item's frame; a body's rest pose is in the plan
     const toLocal = (rest, pt) => { if (!rest) return pt; const [px, py, pz] = rest.p, [x, y, z, ww] = rest.q; const d = [pt[0] - px, pt[1] - py, pt[2] - pz]; return rotate([-x, -y, -z, ww], d); };
-    const anchorA = toLocal(other?.rest, j.anchor), anchorB = toLocal(part.rest, j.anchor);
-    const limits = j.limits ? [j.limits.min, j.limits.max] : undefined;
-    const motor = j.motor ? { target: j.motor.target ?? 0, stiffness: j.motor.stiffness ?? 40, damping: j.motor.damping ?? 8 } : undefined;
+    const anchorA = scaledPoint(toLocal(other?.rest, j.anchor), this.scale), anchorB = scaledPoint(toLocal(part.rest, j.anchor), this.scale);
+    const far = this.reachOf(j), limits = j.limits ? [j.limits.min * far, j.limits.max * far] : undefined;
+    const motor = j.motor ? { target: (j.motor.target ?? 0) * far, stiffness: j.motor.stiffness ?? 40, damping: j.motor.damping ?? 8 } : undefined;
     let h;
     // the jointed bodies don't collide with each other: a leaf touches its frame, a lid its box
     if (j.type === 'hinge') h = w.createRevolute(a, b, { anchorA, anchorB, axis: j.axis, limits, motor, contacts: false });
@@ -112,6 +114,9 @@ export class ItemNode extends Node {
     else h = w.createFixedJoint(a, b, { anchorA, anchorB, contacts: false });
     this.jointHandles.set(j.name, { handle: h, def: j });
   }
+
+  /** How much farther a joint's numbers reach in this scale: a drawer's metres, not a door's radians. */
+  reachOf(def) { return def.type === 'slider' && this.scale ? this.scale[0] : 1; }
 
   exitTree() {
     this.vehicle?.free();
@@ -133,7 +138,7 @@ export class ItemNode extends Node {
     const s = this.state(name);
     for (const [jn, target] of Object.entries(s.joints ?? {})) {
       const j = this.jointHandles.get(jn);
-      if (j?.def.motor) this.physics.world.setMotorTarget(j.handle, target, j.def.motor.stiffness ?? 40, j.def.motor.damping ?? 8);
+      if (j?.def.motor) this.physics.world.setMotorTarget(j.handle, target * this.reachOf(j.def), j.def.motor.stiffness ?? 40, j.def.motor.damping ?? 8);
     }
     for (const [sensor, h] of this.sensorHandles) this.physics.world.setColliderEnabled(h, !s.sensors || s.sensors.includes(sensor));
     const playClip = s.play ? this.clips.get(s.play) : null, stay = playClip && !instant ? this.staying(playClip) : [];

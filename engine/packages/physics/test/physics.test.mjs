@@ -161,6 +161,13 @@ test('colliders from a GLB\'s KHR_physics_rigid_bodies / OMI data, read tolerant
   const hit = physics.raycast([10, 5, 0.5], [0, -1, 0], 10);
   assert.equal(hit.node, 'set');
   assert.ok(Math.abs(hit.point[1] - 1) < 1e-6, 'table top at y = 1 (centre 0.5 + half height 0.5)');
+  // stretched in the scene, which a Model may be (VRMX-S §6): the table is 8 x 2 x 2 m there, and what stands on it is where it looks to be
+  const wide = new SceneTree({ registry: reg }), there = installPhysics(wide, R);
+  wide.instantiate({ format: 'vrmxs', version: 1, id: 'wide', nodes: [{ id: 'set', type: 'Model', transform: { p: [10, 0, 0], q: [0, Math.SQRT1_2, 0, Math.SQRT1_2], s: [4, 2, 1] }, asset: 'x' }] });
+  addAssetColliders(there, wide.find('set'), gltf); wide.step();
+  const down = (x, z) => there.raycast([x, 5, z], [0, -1, 0], 10)?.point[1] ?? null; // turned by 90 degrees, its length lies along z
+  assert.ok(Math.abs(down(10, 3.9) - 2) < 1e-5 && Math.abs(down(10.9, 0) - 2) < 1e-5, 'as long, as wide and as high as it is shown');
+  assert.equal(down(10, 4.1), null); assert.equal(down(11.1, 0), null);
 });
 
 test('removing an instance removes its bodies and colliders; debug lines cover every collider', () => {

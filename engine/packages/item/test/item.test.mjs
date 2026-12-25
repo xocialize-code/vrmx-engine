@@ -141,6 +141,21 @@ test('the door opens and closes from its verbs; the hinge moves the leaf; locked
   assert.equal(locked.perform({ verb: 'open' })?.to, 'open', 'the game unlocks it by setting its state');
 });
 
+test('an item placed larger in a scene is larger to bump into too: its shapes, its joints and where it can be reached (VRMX-S §6)', { skip: SKIP }, async () => {
+  // the same door as it is and at one and a half times its size, seen by the same rays in its own measure
+  const { tree, physics } = await world([item('door', 'items/door.vrmxi'), item('large', 'items/door.vrmxi', { transform: { p: [8, 0, 0], s: [1.5, 1.5, 1.5] } })]);
+  tree.run(30);
+  const hits = (x, k) => [[0, 1, 3], [0.3, 0.4, 3], [-0.3, 1.9, 3]].map(([a, y, z]) => { const h = physics.raycast([x + a * k, y * k, z * k], [0, 0, -1], 10 * k); return h && [+(h.distance / k).toFixed(3), h.colliderNode.split('#')[1] ?? '']; });
+  assert.ok(hits(0, 1).some(Boolean), 'the rays meet the door');
+  assert.deepEqual(hits(8, 1.5), hits(0, 1));
+  const reach = (id) => { const [h] = tree.find(id).sensorHandles.values(), c = physics.world.world.getCollider(h).shape.halfExtents; return [c.x, c.y, c.z]; };
+  reach('large').forEach((v, i) => assert.ok(Math.abs(v - reach('door')[i] * 1.5) < 1e-5));
+  const swing = (id) => { const d = tree.find(id), leaf = d.part('Leaf'); d.perform({ verb: 'open' }); tree.run(200); return { turned: 2 * Math.acos(Math.min(1, Math.abs(leaf.quaternion.w))), p: leaf.position.toArray() }; };
+  const a = swing('door'), b = swing('large');
+  assert.ok(Math.abs(a.turned - 1.6) < 0.1 && Math.abs(b.turned - 1.6) < 0.1, `both swing open (${a.turned.toFixed(2)}, ${b.turned.toFixed(2)})`);
+  a.p.forEach((v, i) => assert.ok(Math.abs(v - b.p[i]) < 0.02, 'about the hinge it hangs on')); // in the item's own measure
+});
+
 test('the chest\'s lid and the switch\'s lever move by their own animations, kinematic bodies following; shown meshes follow state', { skip: SKIP }, async () => {
   const { tree, physics } = await world([item('chest', 'items/chest.vrmxi'), item('switch', 'items/switch.vrmxi', { transform: { p: [3, 0, 0] } })]);
   tree.run(2);

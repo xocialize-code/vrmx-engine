@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { LinearFilter, Vector3 } from 'three';
+import { BoxGeometry, LinearFilter, Mesh, PerspectiveCamera, Vector3 } from 'three';
 import { installPortableMath } from '@vrmxg/dmath';
 import { m0Registry } from '@vrmxg/registry/m0';
 import { parse } from '@vrmxg/scene';
@@ -205,4 +205,31 @@ test('finish() waits by reading a pixel of the canvas back, and leaves the pass\
   await RenderHost.prototype.finish.call({ renderer });
   assert.deepEqual(did, ['target null', 'read 1x1', 'target pass']);
   await RenderHost.prototype.finish.call({ renderer: new FakeRenderer() }); // a stand-in: at once
+});
+
+test('what hangs over a place steps aside for a camera above it, for the picture only', () => {
+  const doc = { format: 'vrmxs', version: 1, id: 'over', nodes: [
+    { id: 'cam', type: 'Camera', transform: { p: [0, 1.6, 0] } },
+    { id: 'house', type: 'Node3D', transform: { p: [0, 1, 0] } },
+    { id: 'ceiling', type: 'Node3D', parent: 'house', tags: ['overhead'], transform: { p: [0, 2, 0] } },
+    { id: 'table', type: 'Node3D', parent: 'house' },
+  ] };
+  const { tree } = world(doc), r = new FakeRenderer(), host = new RenderHost({ renderer: r }), seen = [];
+  const ceiling = tree.find('ceiling').object3d, table = tree.find('table').object3d;
+  ceiling.add(new Mesh(new BoxGeometry(4, 0.2, 4))); table.add(new Mesh(new BoxGeometry(1, 0.7, 1))); // the underside is 2.9 m up
+  tree.structureVersion++; // the shapes came after the nodes
+  host.attach(tree); r.onRender = () => seen.push([ceiling.visible, table.visible]);
+  const cam = tree.find('cam').object3d, at = (/** @type {number} */ y) => { cam.position.y = y; host.render(1); };
+  at(1.6); at(2.85); at(2.95); at(9); at(1.6);
+  assert.deepEqual(seen, [[true, true], [true, true], [false, true], [false, true], [true, true]]);
+  assert.equal(ceiling.visible, true); // only while it is drawn
+  assert.deepEqual(host.overhead.above(tree, 5).map((n) => n.id), ['ceiling']);
+  tree.find('house').object3d.position.y = 11; at(9); // it moved up, over the camera
+  assert.deepEqual(seen.at(-1), [true, true]);
+  // a camera of the host's own (a studio's view) counts like the scene's; a draw that throws puts it back as well
+  host.camera = new PerspectiveCamera(); host.camera.position.y = 30; host.render(1);
+  assert.deepEqual(seen.at(-1), [false, true]);
+  r.onRender = () => { throw new Error('no'); };
+  assert.throws(() => host.render(1), /no/);
+  assert.equal(ceiling.visible, true);
 });
