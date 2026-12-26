@@ -981,6 +981,36 @@ AB-R-1073 (repro 5 on this beta). **The verify summary has `ok: false`**, for th
   (`d1468abe81db995f`) and lost in 3,517 (`15311f624368a42f`). Each replays to the same hash after every step in Node, in Chromium and in
   WKWebView over both origins, on WebGPU and on WebGL.
 
+### AB-D-0364: everything re-blessed for characters that stand on the ground and sit on their seats (2026-12-25, M5 Max, macOS 27.4 beta)
+
+- **What changed in the engine:** the body is drawn as low as the controller keeps its capsule off the ground (2.5 cm); the hips go over a seat's point and the
+  body on the seat (VRMX-I §8.2, I35); a clip can say that both hands are on one thing (VRMX-A §8.4, D54; no clip of the sample does). The operator approved making the
+  record again.
+- **What moved in the simulation, and why.** Stepping the cafe's recorded walk 900 steps with the engine before and after, no node stands anywhere else, every signal is the same, and two of 65 state
+  parts differ: the two characters. Their bones are in the state, and are 2.5 cm lower. They are in every world hash, so all eleven `acceptance` items change in every cell and in Node: `bfcea8c5` →
+  `2ef85810`. Where bones decide something, a run takes another course: in `brains` Hana answers 2 steps later and serves 22 later, in `film` 2 sooner, and in `ragdoll` Mira, who starts to fall 2.5 cm
+  lower, lies still after 114 steps instead of 214. Every one of their own checks passes as before.
+- **What moved in the pictures.** The still at step 420, drawn on the same software renderer with this engine and with the one of the last record, differs at the two characters and at one's shadow, and
+  nowhere else (69,803 of 921,600 pixels). In the pictures of the graphics card only what shows nobody stayed the same: `alpha`, the thumbnails' `sequence` and two frames of the editor's film.
+
+  | Cell | `backends` | `frames` | `post` | `coverage` | `editor` |
+  |---|---|---|---|---|---|
+  | Chromium, WebGPU | `0c0313ab` → `b2b9c7d5` | `cbe9ea37` → `95158b76` | `7e7b9681` → `67522953` | `6924d05e` → `3cb54870` | `04ea44b8` → `b54bfdec` |
+  | Chromium, WebGL | `22711150` → `1c78c542` | `9e823335` → `31e8c79c` | `990e4224` → `a1ceec22` | `68742472` → `98cbf59f` | `058e5fa9` → `f38c1482` |
+  | WKWebView (both origins), WebGPU | `57a646d0` → `0b534b51` | `e71fabf6` → `064b4886` | `4216c20a` → `ccc9e0f7` | `7fdb8047` → `339604a8` | `459bac2f` → `d0630fc7` |
+  | WKWebView (both origins), WebGL | `22711150` → `cafe6864` | `8ba2d819` → `2569cdc9` | `990e4224` → `a6eb18b5` | `68742472` → `98cbf59f` | `d901068b` → `b9dac003` |
+
+- **Chromium and WKWebView no longer agree in every WebGL picture.** In the last record all of `backends` and `post` were the same in both. Now one frame of each isn't: `frame303`, and `exportA4` with its
+  twin `exportB4`. Each browser gives its own the same every time. The cause wasn't looked for.
+- **The bless** ran at 12cbb6b, clean tree (`--bless --keep-going`, the six digest checks), one runtime after the other. 33 of 36 checks agreed at once. Three WebGPU checks showed odd frames first
+  (AB-T-0666's kind): the editor's export in Chromium and the film over the scheme agreed the second time, both odd while the person's own browser used the GPU; the film in Chromium agreed the third
+  time, and its first odd load came on a quiet GPU.
+- **The verify pass:** the whole matrix, budget included, in one run at the same commit: every check matched in all six cells, with one odd load of the editor's export in Chromium that came out clean when
+  run again. `compare.mjs` 20/20 on each backend, and the looks' SSIM verdict passes. Files: `results/ab-d-0364/`.
+- **The games' recorded sessions are new too,** played through the game app in Chromium (`m5/rush.mjs`, `m6/after-hours.mjs`): The Morning Rush won in 6,293 steps (`f13a1c79dbde2870`) and lost in 4,820
+  (`e31a050f66b92922`), After Hours won in 4,958 (`439b89327e4ad2e3`) and lost in 3,530 (`e0123c1689c050d7`). Each replays to the same hash after every step in Node, in Chromium and in WKWebView over both
+  origins, on WebGPU and on WebGL.
+
 ## M4's checks as they land
 
 - **Check 1, scripts** (W4, AB-T-0576): the same script gives the same sequence, byte for byte, in every runtime.

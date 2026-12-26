@@ -1,0 +1,318 @@
+{
+ "task": "AB-T-0575",
+ "started": "2026-12-26T06:15:32.743Z",
+ "commit": "12cbb6b",
+ "machine": {
+  "model": "Mac17,14",
+  "chip": "Apple M5 Max",
+  "macOS": "27.4 (26D5036l)"
+ },
+ "cells": {
+  "wkwebview-loopback-webgpu": {
+   "acceptance": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": "2ef85810e5cc53d4",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "backends": {
+    "ok": true,
+    "pinned": true,
+    "loads": 3,
+    "digest": "0b534b51d4f3c8f1",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "frames": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "064b4886e760b29f",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "post": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "ccc9e0f728855964",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "coverage": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "339604a834f47765",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "editor": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "d0630fc72742f9f2",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   }
+  },
+  "wkwebview-loopback-webgl": {
+   "acceptance": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": "2ef85810e5cc53d4",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "backends": {
+    "ok": true,
+    "pinned": true,
+    "loads": 3,
+    "digest": "cafe686449fd7c1f",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "frames": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "2569cdc9bae1f13e",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "post": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "a6eb18b51b4e9cdb",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "coverage": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "98cbf59f2c7af3df",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "editor": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "b9dac003b27a13e8",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   }
+  }
+ },
+ "incidents": [],
+ "failures": [],
+ "gpuLock": [
+  {
+   "cell": "wkwebview-loopback-webgpu",
+   "waitedMs": 1
+  },
+  {
+   "cell": "wkwebview-loopback-webgl",
+   "waitedMs": 0
+  }
+ ],
+ "dirtyFiles": [],
+ "dirty": false,
+ "compare": {
+  "webgpu": {
+   "exit": 0,
+   "passed": 20,
+   "of": 20,
+   "failed": []
+  },
+  "webgl": {
+   "exit": 0,
+   "passed": 20,
+   "of": 20,
+   "failed": []
+  }
+ },
+ "simulationIndependentOfBackend": {
+  "node": "683a13d6fe7994ad",
+  "finals": {
+   "wkwebview-loopback-webgpu": "683a13d6fe7994ad",
+   "wkwebview-loopback-webgl": "683a13d6fe7994ad"
+  },
+  "same": true
+ },
+ "ssim": {
+  "wkwebview-loopback": {
+   "anime": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9608,
+    "ssimQuarter": 0.9933,
+    "meanMaxChannel": 2.487,
+    "over8": 0.01285,
+    "max": 169,
+    "masked": 0.00017,
+    "ssimMasked": 0.9608,
+    "ssimQuarterMasked": 0.9933,
+    "meanMaxChannelMasked": 2.487,
+    "over8Masked": 0.01284
+   },
+   "animeLut": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9958,
+    "ssimQuarter": 0.9959,
+    "meanMaxChannel": 0.651,
+    "over8": 0.01259,
+    "max": 178,
+    "masked": 0.00017,
+    "ssimMasked": 0.9958,
+    "ssimQuarterMasked": 0.9959,
+    "meanMaxChannelMasked": 0.65,
+    "over8Masked": 0.01258
+   },
+   "animeLut85": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9958,
+    "ssimQuarter": 0.9959,
+    "meanMaxChannel": 0.631,
+    "over8": 0.01259,
+    "max": 176,
+    "masked": 0.00017,
+    "ssimMasked": 0.9958,
+    "ssimQuarterMasked": 0.996,
+    "meanMaxChannelMasked": 0.631,
+    "over8Masked": 0.01258
+   },
+   "animeNoGrain": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9961,
+    "ssimQuarter": 0.9961,
+    "meanMaxChannel": 0.541,
+    "over8": 0.01251,
+    "max": 166,
+    "masked": 0.00017,
+    "ssimMasked": 0.9961,
+    "ssimQuarterMasked": 0.9961,
+    "meanMaxChannelMasked": 0.54,
+    "over8Masked": 0.0125
+   },
+   "animeOverlays": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9962,
+    "ssimQuarter": 0.9962,
+    "meanMaxChannel": 0.496,
+    "over8": 0.01174,
+    "max": 165,
+    "masked": 0.00017,
+    "ssimMasked": 0.9962,
+    "ssimQuarterMasked": 0.9962,
+    "meanMaxChannelMasked": 0.496,
+    "over8Masked": 0.01173
+   },
+   "animeShallow": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9952,
+    "ssimQuarter": 0.9974,
+    "meanMaxChannel": 0.726,
+    "over8": 0.02931,
+    "max": 140,
+    "masked": 0.00017,
+    "ssimMasked": 0.9952,
+    "ssimQuarterMasked": 0.9974,
+    "meanMaxChannelMasked": 0.725,
+    "over8Masked": 0.0293
+   },
+   "clean": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9972,
+    "ssimQuarter": 0.9997,
+    "meanMaxChannel": 0.153,
+    "over8": 0.00286,
+    "max": 160,
+    "masked": 0.00017,
+    "ssimMasked": 0.9972,
+    "ssimQuarterMasked": 0.9997,
+    "meanMaxChannelMasked": 0.152,
+    "over8Masked": 0.00285
+   },
+   "none": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9942,
+    "ssimQuarter": 0.9972,
+    "meanMaxChannel": 0.4,
+    "over8": 0.00764,
+    "max": 163,
+    "masked": 0.00017,
+    "ssimMasked": 0.9942,
+    "ssimQuarterMasked": 0.9972,
+    "meanMaxChannelMasked": 0.399,
+    "over8Masked": 0.00763
+   }
+  }
+ },
+ "ssimVerdict": {
+  "tolerance": 0.98,
+  "maxMasked": 0.01,
+  "below": [],
+  "errors": [],
+  "ok": true
+ },
+ "ended": "2026-12-26T06:22:59.413Z",
+ "stopped": null,
+ "unpinned": [],
+ "ok": true,
+ "runtimes": [
+  "wkwebview-loopback"
+ ],
+ "backends": [
+  "webgpu",
+  "webgl"
+ ],
+ "checks": [
+  "acceptance",
+  "backends",
+  "frames",
+  "post",
+  "coverage",
+  "editor"
+ ]
+}

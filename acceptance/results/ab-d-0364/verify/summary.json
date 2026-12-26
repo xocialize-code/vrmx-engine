@@ -1,0 +1,1093 @@
+{
+ "task": "AB-T-0575",
+ "started": "2026-12-26T06:28:11.704Z",
+ "commit": "12cbb6b",
+ "machine": {
+  "model": "Mac17,14",
+  "chip": "Apple M5 Max",
+  "macOS": "27.4 (26D5036l)"
+ },
+ "cells": {
+  "chromium-webgpu": {
+   "acceptance": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": "2ef85810e5cc53d4",
+    "canonical": "2ef85810e5cc53d4",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "backends": {
+    "ok": true,
+    "pinned": true,
+    "loads": 3,
+    "digest": "b2b9c7d567f7336d",
+    "canonical": "b2b9c7d567f7336d",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "frames": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "95158b766fafaea2",
+    "canonical": "95158b766fafaea2",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "post": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "67522953732aa6fc",
+    "canonical": "67522953732aa6fc",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "coverage": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "3cb548705178bdf7",
+    "canonical": "3cb548705178bdf7",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "budget": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": null,
+    "canonical": null,
+    "allLoadsMatch": false,
+    "incidents": 0
+   },
+   "editor": {
+    "ok": true,
+    "pinned": true,
+    "loads": 3,
+    "digest": "b54bfdece9385c82",
+    "canonical": "b54bfdece9385c82",
+    "allLoadsMatch": false,
+    "incidents": 1
+   }
+  },
+  "chromium-webgl": {
+   "acceptance": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": "2ef85810e5cc53d4",
+    "canonical": "2ef85810e5cc53d4",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "backends": {
+    "ok": true,
+    "pinned": true,
+    "loads": 3,
+    "digest": "1c78c542c540582e",
+    "canonical": "1c78c542c540582e",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "frames": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "31e8c79c1e2ce361",
+    "canonical": "31e8c79c1e2ce361",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "post": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "a1ceec2295dd985f",
+    "canonical": "a1ceec2295dd985f",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "coverage": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "98cbf59f2c7af3df",
+    "canonical": "98cbf59f2c7af3df",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "budget": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": null,
+    "canonical": null,
+    "allLoadsMatch": false,
+    "incidents": 0
+   },
+   "editor": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "f38c148215587187",
+    "canonical": "f38c148215587187",
+    "allLoadsMatch": true,
+    "incidents": 0
+   }
+  },
+  "wkwebview-scheme-webgpu": {
+   "acceptance": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": "2ef85810e5cc53d4",
+    "canonical": "2ef85810e5cc53d4",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "backends": {
+    "ok": true,
+    "pinned": true,
+    "loads": 3,
+    "digest": "0b534b51d4f3c8f1",
+    "canonical": "0b534b51d4f3c8f1",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "frames": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "064b4886e760b29f",
+    "canonical": "064b4886e760b29f",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "post": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "ccc9e0f728855964",
+    "canonical": "ccc9e0f728855964",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "coverage": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "339604a834f47765",
+    "canonical": "339604a834f47765",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "editor": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "d0630fc72742f9f2",
+    "canonical": "d0630fc72742f9f2",
+    "allLoadsMatch": true,
+    "incidents": 0
+   }
+  },
+  "wkwebview-scheme-webgl": {
+   "acceptance": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": "2ef85810e5cc53d4",
+    "canonical": "2ef85810e5cc53d4",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "backends": {
+    "ok": true,
+    "pinned": true,
+    "loads": 3,
+    "digest": "cafe686449fd7c1f",
+    "canonical": "cafe686449fd7c1f",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "frames": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "2569cdc9bae1f13e",
+    "canonical": "2569cdc9bae1f13e",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "post": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "a6eb18b51b4e9cdb",
+    "canonical": "a6eb18b51b4e9cdb",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "coverage": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "98cbf59f2c7af3df",
+    "canonical": "98cbf59f2c7af3df",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "editor": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "b9dac003b27a13e8",
+    "canonical": "b9dac003b27a13e8",
+    "allLoadsMatch": true,
+    "incidents": 0
+   }
+  },
+  "wkwebview-loopback-webgpu": {
+   "acceptance": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": "2ef85810e5cc53d4",
+    "canonical": "2ef85810e5cc53d4",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "backends": {
+    "ok": true,
+    "pinned": true,
+    "loads": 3,
+    "digest": "0b534b51d4f3c8f1",
+    "canonical": "0b534b51d4f3c8f1",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "frames": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "064b4886e760b29f",
+    "canonical": "064b4886e760b29f",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "post": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "ccc9e0f728855964",
+    "canonical": "ccc9e0f728855964",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "coverage": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "339604a834f47765",
+    "canonical": "339604a834f47765",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "budget": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": null,
+    "canonical": null,
+    "allLoadsMatch": false,
+    "incidents": 0
+   },
+   "editor": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "d0630fc72742f9f2",
+    "canonical": "d0630fc72742f9f2",
+    "allLoadsMatch": true,
+    "incidents": 0
+   }
+  },
+  "wkwebview-loopback-webgl": {
+   "acceptance": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": "2ef85810e5cc53d4",
+    "canonical": "2ef85810e5cc53d4",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "backends": {
+    "ok": true,
+    "pinned": true,
+    "loads": 3,
+    "digest": "cafe686449fd7c1f",
+    "canonical": "cafe686449fd7c1f",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "frames": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "2569cdc9bae1f13e",
+    "canonical": "2569cdc9bae1f13e",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "post": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "a6eb18b51b4e9cdb",
+    "canonical": "a6eb18b51b4e9cdb",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "coverage": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "98cbf59f2c7af3df",
+    "canonical": "98cbf59f2c7af3df",
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "budget": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": null,
+    "canonical": null,
+    "allLoadsMatch": false,
+    "incidents": 0
+   },
+   "editor": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "b9dac003b27a13e8",
+    "canonical": "b9dac003b27a13e8",
+    "allLoadsMatch": true,
+    "incidents": 0
+   }
+  }
+ },
+ "incidents": [
+  {
+   "cell": "chromium-webgpu",
+   "check": "editor",
+   "kind": "AB-T-0589",
+   "load": 2,
+   "why": "pixels differed while another process loaded the GPU, and the rerun is clean: AB-T-0589 (AB-D-0278)",
+   "failed": {
+    "load": 2,
+    "kind": "pixels",
+    "digest": "7f258d64cdfd9507",
+    "differ": [
+     "digest"
+    ],
+    "verdicts": [],
+    "gpuLoad": {
+     "samples": 10,
+     "gpuUtil": {
+      "min": 30,
+      "median": 36,
+      "max": 81
+     },
+     "seen": {
+      "python:python": 0,
+      "browser:Microsoft Edge": 2.5,
+      "browser:msedge_crashpad_handler": 0,
+      "browser:Microsoft Edge Helper (Aperitif)": 1.2,
+      "browser:Microsoft Edge Helper (Aperitif Renderer)": 5.1,
+      "node:node": 14.3,
+      "webkit:com.apple.WebKit.WebContent": 0.6,
+      "webkit:com.apple.WebKit.GPU": 0,
+      "chromium:Google Chrome for Testing": 8.4,
+      "chromium:chrome_crashpad_handler": 0,
+      "chromium:Google Chrome for Testing Helper (GPU)": 101.9,
+      "chromium:Google Chrome for Testing Helper": 2.1,
+      "chromium:Google Chrome for Testing Helper (Renderer)": 165.6
+     },
+     "first": {
+      "at": 1798266652522,
+      "gpuUtil": 30,
+      "processes": [
+       "browser:Microsoft Edge Helper (Aperitif Renderer) 1%",
+       "node:node 14.3%",
+       "chromium:Google Chrome for Testing 8.4%",
+       "chromium:Google Chrome for Testing Helper (GPU) 41.9%",
+       "chromium:Google Chrome for Testing Helper 2.1%",
+       "chromium:Google Chrome for Testing Helper (Renderer) 165.6%"
+      ],
+      "otherGpuHelpers": 0
+     },
+     "last": {
+      "at": 1798266679533,
+      "gpuUtil": 81,
+      "processes": [
+       "chromium:Google Chrome for Testing Helper (GPU) 100.8%",
+       "chromium:Google Chrome for Testing Helper (Renderer) 115.4%"
+      ],
+      "otherGpuHelpers": 0
+     }
+    },
+    "underLoad": {
+     "loaded": true,
+     "why": "browser:Microsoft Edge Helper (Aperitif Renderer) 5.1%"
+    },
+    "errors": [],
+    "oddFrames": [],
+    "pixels": {},
+    "rerun": {
+     "kind": "clean",
+     "ok": true,
+     "digest": "b54bfdece9385c82",
+     "match": true,
+     "gpuLoad": {
+      "samples": 9,
+      "gpuUtil": {
+       "min": 20,
+       "median": 34,
+       "max": 81
+      },
+      "seen": {
+       "python:python": 0,
+       "browser:Microsoft Edge": 2.5,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 1.2,
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 9.3,
+       "node:node": 13.1,
+       "webkit:com.apple.WebKit.WebContent": 0.6,
+       "webkit:com.apple.WebKit.GPU": 0,
+       "chromium:Google Chrome for Testing": 5.9,
+       "chromium:chrome_crashpad_handler": 0,
+       "chromium:Google Chrome for Testing Helper (GPU)": 100.8,
+       "chromium:Google Chrome for Testing Helper": 1.3,
+       "chromium:Google Chrome for Testing Helper (Renderer)": 182.9
+      },
+      "first": {
+       "at": 1798266667530,
+       "gpuUtil": 68,
+       "processes": [
+        "node:node 6.9%",
+        "chromium:Google Chrome for Testing 5.9%",
+        "chromium:Google Chrome for Testing Helper (GPU) 19.2%",
+        "chromium:Google Chrome for Testing Helper 1.3%",
+        "chromium:Google Chrome for Testing Helper (Renderer) 146.5%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798266691540,
+       "gpuUtil": 20,
+       "processes": [
+        "node:node 13.1%",
+        "chromium:Google Chrome for Testing 3.9%",
+        "chromium:Google Chrome for Testing Helper (GPU) 10.6%",
+        "chromium:Google Chrome for Testing Helper 1%",
+        "chromium:Google Chrome for Testing Helper (Renderer) 125.9%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     }
+    }
+   }
+  }
+ ],
+ "failures": [],
+ "gpuLock": [
+  {
+   "cell": "chromium-webgpu",
+   "waitedMs": 1
+  },
+  {
+   "cell": "chromium-webgl",
+   "waitedMs": 0
+  },
+  {
+   "cell": "wkwebview-scheme-webgpu",
+   "waitedMs": 1
+  },
+  {
+   "cell": "wkwebview-scheme-webgl",
+   "waitedMs": 0
+  },
+  {
+   "cell": "wkwebview-loopback-webgpu",
+   "waitedMs": 1
+  },
+  {
+   "cell": "wkwebview-loopback-webgl",
+   "waitedMs": 1
+  }
+ ],
+ "dirtyFiles": [],
+ "dirty": false,
+ "compare": {
+  "webgpu": {
+   "exit": 0,
+   "passed": 20,
+   "of": 20,
+   "failed": []
+  },
+  "webgl": {
+   "exit": 0,
+   "passed": 20,
+   "of": 20,
+   "failed": []
+  }
+ },
+ "simulationIndependentOfBackend": {
+  "node": "683a13d6fe7994ad",
+  "finals": {
+   "chromium-webgpu": "683a13d6fe7994ad",
+   "chromium-webgl": "683a13d6fe7994ad",
+   "wkwebview-scheme-webgpu": "683a13d6fe7994ad",
+   "wkwebview-scheme-webgl": "683a13d6fe7994ad",
+   "wkwebview-loopback-webgpu": "683a13d6fe7994ad",
+   "wkwebview-loopback-webgl": "683a13d6fe7994ad"
+  },
+  "same": true
+ },
+ "ssim": {
+  "chromium": {
+   "none": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9942,
+    "ssimQuarter": 0.9972,
+    "meanMaxChannel": 0.4,
+    "over8": 0.00764,
+    "max": 163,
+    "masked": 0.00017,
+    "ssimMasked": 0.9942,
+    "ssimQuarterMasked": 0.9972,
+    "meanMaxChannelMasked": 0.399,
+    "over8Masked": 0.00763
+   },
+   "clean": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9972,
+    "ssimQuarter": 0.9997,
+    "meanMaxChannel": 0.153,
+    "over8": 0.00286,
+    "max": 160,
+    "masked": 0.00017,
+    "ssimMasked": 0.9972,
+    "ssimQuarterMasked": 0.9997,
+    "meanMaxChannelMasked": 0.152,
+    "over8Masked": 0.00285
+   },
+   "anime": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9608,
+    "ssimQuarter": 0.9933,
+    "meanMaxChannel": 2.487,
+    "over8": 0.01285,
+    "max": 169,
+    "masked": 0.00017,
+    "ssimMasked": 0.9608,
+    "ssimQuarterMasked": 0.9933,
+    "meanMaxChannelMasked": 2.487,
+    "over8Masked": 0.01284
+   },
+   "animeNoGrain": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9961,
+    "ssimQuarter": 0.9961,
+    "meanMaxChannel": 0.541,
+    "over8": 0.01251,
+    "max": 166,
+    "masked": 0.00017,
+    "ssimMasked": 0.9961,
+    "ssimQuarterMasked": 0.9961,
+    "meanMaxChannelMasked": 0.54,
+    "over8Masked": 0.0125
+   },
+   "animeLut": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9958,
+    "ssimQuarter": 0.9959,
+    "meanMaxChannel": 0.651,
+    "over8": 0.01259,
+    "max": 178,
+    "masked": 0.00017,
+    "ssimMasked": 0.9958,
+    "ssimQuarterMasked": 0.9959,
+    "meanMaxChannelMasked": 0.65,
+    "over8Masked": 0.01258
+   },
+   "animeLut85": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9958,
+    "ssimQuarter": 0.9959,
+    "meanMaxChannel": 0.631,
+    "over8": 0.01259,
+    "max": 176,
+    "masked": 0.00017,
+    "ssimMasked": 0.9958,
+    "ssimQuarterMasked": 0.996,
+    "meanMaxChannelMasked": 0.631,
+    "over8Masked": 0.01258
+   },
+   "animeOverlays": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9962,
+    "ssimQuarter": 0.9962,
+    "meanMaxChannel": 0.496,
+    "over8": 0.01174,
+    "max": 165,
+    "masked": 0.00017,
+    "ssimMasked": 0.9962,
+    "ssimQuarterMasked": 0.9962,
+    "meanMaxChannelMasked": 0.496,
+    "over8Masked": 0.01173
+   },
+   "animeShallow": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9952,
+    "ssimQuarter": 0.9974,
+    "meanMaxChannel": 0.726,
+    "over8": 0.02931,
+    "max": 140,
+    "masked": 0.00017,
+    "ssimMasked": 0.9952,
+    "ssimQuarterMasked": 0.9974,
+    "meanMaxChannelMasked": 0.725,
+    "over8Masked": 0.0293
+   }
+  },
+  "wkwebview-scheme": {
+   "anime": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9608,
+    "ssimQuarter": 0.9933,
+    "meanMaxChannel": 2.487,
+    "over8": 0.01285,
+    "max": 169,
+    "masked": 0.00017,
+    "ssimMasked": 0.9608,
+    "ssimQuarterMasked": 0.9933,
+    "meanMaxChannelMasked": 2.487,
+    "over8Masked": 0.01284
+   },
+   "animeLut": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9958,
+    "ssimQuarter": 0.9959,
+    "meanMaxChannel": 0.651,
+    "over8": 0.01259,
+    "max": 178,
+    "masked": 0.00017,
+    "ssimMasked": 0.9958,
+    "ssimQuarterMasked": 0.9959,
+    "meanMaxChannelMasked": 0.65,
+    "over8Masked": 0.01258
+   },
+   "animeLut85": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9958,
+    "ssimQuarter": 0.9959,
+    "meanMaxChannel": 0.631,
+    "over8": 0.01259,
+    "max": 176,
+    "masked": 0.00017,
+    "ssimMasked": 0.9958,
+    "ssimQuarterMasked": 0.996,
+    "meanMaxChannelMasked": 0.631,
+    "over8Masked": 0.01258
+   },
+   "animeNoGrain": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9961,
+    "ssimQuarter": 0.9961,
+    "meanMaxChannel": 0.541,
+    "over8": 0.01251,
+    "max": 166,
+    "masked": 0.00017,
+    "ssimMasked": 0.9961,
+    "ssimQuarterMasked": 0.9961,
+    "meanMaxChannelMasked": 0.54,
+    "over8Masked": 0.0125
+   },
+   "animeOverlays": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9962,
+    "ssimQuarter": 0.9962,
+    "meanMaxChannel": 0.496,
+    "over8": 0.01174,
+    "max": 165,
+    "masked": 0.00017,
+    "ssimMasked": 0.9962,
+    "ssimQuarterMasked": 0.9962,
+    "meanMaxChannelMasked": 0.496,
+    "over8Masked": 0.01173
+   },
+   "animeShallow": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9952,
+    "ssimQuarter": 0.9974,
+    "meanMaxChannel": 0.726,
+    "over8": 0.02931,
+    "max": 140,
+    "masked": 0.00017,
+    "ssimMasked": 0.9952,
+    "ssimQuarterMasked": 0.9974,
+    "meanMaxChannelMasked": 0.725,
+    "over8Masked": 0.0293
+   },
+   "clean": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9972,
+    "ssimQuarter": 0.9997,
+    "meanMaxChannel": 0.153,
+    "over8": 0.00286,
+    "max": 160,
+    "masked": 0.00017,
+    "ssimMasked": 0.9972,
+    "ssimQuarterMasked": 0.9997,
+    "meanMaxChannelMasked": 0.152,
+    "over8Masked": 0.00285
+   },
+   "none": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9942,
+    "ssimQuarter": 0.9972,
+    "meanMaxChannel": 0.4,
+    "over8": 0.00764,
+    "max": 163,
+    "masked": 0.00017,
+    "ssimMasked": 0.9942,
+    "ssimQuarterMasked": 0.9972,
+    "meanMaxChannelMasked": 0.399,
+    "over8Masked": 0.00763
+   }
+  },
+  "wkwebview-loopback": {
+   "anime": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9608,
+    "ssimQuarter": 0.9933,
+    "meanMaxChannel": 2.487,
+    "over8": 0.01285,
+    "max": 169,
+    "masked": 0.00017,
+    "ssimMasked": 0.9608,
+    "ssimQuarterMasked": 0.9933,
+    "meanMaxChannelMasked": 2.487,
+    "over8Masked": 0.01284
+   },
+   "animeLut": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9958,
+    "ssimQuarter": 0.9959,
+    "meanMaxChannel": 0.651,
+    "over8": 0.01259,
+    "max": 178,
+    "masked": 0.00017,
+    "ssimMasked": 0.9958,
+    "ssimQuarterMasked": 0.9959,
+    "meanMaxChannelMasked": 0.65,
+    "over8Masked": 0.01258
+   },
+   "animeLut85": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9958,
+    "ssimQuarter": 0.9959,
+    "meanMaxChannel": 0.631,
+    "over8": 0.01259,
+    "max": 176,
+    "masked": 0.00017,
+    "ssimMasked": 0.9958,
+    "ssimQuarterMasked": 0.996,
+    "meanMaxChannelMasked": 0.631,
+    "over8Masked": 0.01258
+   },
+   "animeNoGrain": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9961,
+    "ssimQuarter": 0.9961,
+    "meanMaxChannel": 0.541,
+    "over8": 0.01251,
+    "max": 166,
+    "masked": 0.00017,
+    "ssimMasked": 0.9961,
+    "ssimQuarterMasked": 0.9961,
+    "meanMaxChannelMasked": 0.54,
+    "over8Masked": 0.0125
+   },
+   "animeOverlays": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9962,
+    "ssimQuarter": 0.9962,
+    "meanMaxChannel": 0.496,
+    "over8": 0.01174,
+    "max": 165,
+    "masked": 0.00017,
+    "ssimMasked": 0.9962,
+    "ssimQuarterMasked": 0.9962,
+    "meanMaxChannelMasked": 0.496,
+    "over8Masked": 0.01173
+   },
+   "animeShallow": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9952,
+    "ssimQuarter": 0.9974,
+    "meanMaxChannel": 0.726,
+    "over8": 0.02931,
+    "max": 140,
+    "masked": 0.00017,
+    "ssimMasked": 0.9952,
+    "ssimQuarterMasked": 0.9974,
+    "meanMaxChannelMasked": 0.725,
+    "over8Masked": 0.0293
+   },
+   "clean": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9972,
+    "ssimQuarter": 0.9997,
+    "meanMaxChannel": 0.153,
+    "over8": 0.00286,
+    "max": 160,
+    "masked": 0.00017,
+    "ssimMasked": 0.9972,
+    "ssimQuarterMasked": 0.9997,
+    "meanMaxChannelMasked": 0.152,
+    "over8Masked": 0.00285
+   },
+   "none": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9942,
+    "ssimQuarter": 0.9972,
+    "meanMaxChannel": 0.4,
+    "over8": 0.00764,
+    "max": 163,
+    "masked": 0.00017,
+    "ssimMasked": 0.9942,
+    "ssimQuarterMasked": 0.9972,
+    "meanMaxChannelMasked": 0.399,
+    "over8Masked": 0.00763
+   }
+  }
+ },
+ "ssimVerdict": {
+  "tolerance": 0.98,
+  "maxMasked": 0.01,
+  "below": [],
+  "errors": [],
+  "ok": true
+ },
+ "budget": {
+  "chromium-webgpu": {
+   "characters": 20,
+   "size": [
+    1920,
+    1080
+   ],
+   "stepMs": {
+    "mean": 2.179,
+    "p50": 2.1,
+    "p95": 2.5,
+    "max": 2.7
+   },
+   "drawMs": {
+    "mean": 5.128,
+    "p50": 5.1,
+    "p95": 5.4,
+    "max": 5.9
+   },
+   "frameMs": {
+    "mean": 10.773,
+    "p50": 10.8,
+    "p95": 11.4,
+    "max": 13
+   },
+   "drawCalls": null,
+   "ok": true
+  },
+  "chromium-webgl": {
+   "characters": 20,
+   "size": [
+    1920,
+    1080
+   ],
+   "stepMs": {
+    "mean": 2.136,
+    "p50": 2.1,
+    "p95": 2.5,
+    "max": 2.8
+   },
+   "drawMs": {
+    "mean": 2.907,
+    "p50": 2.9,
+    "p95": 3.3,
+    "max": 3.6
+   },
+   "frameMs": {
+    "mean": 7.494,
+    "p50": 7.4,
+    "p95": 8.3,
+    "max": 10.5
+   },
+   "drawCalls": 639,
+   "ok": true
+  },
+  "wkwebview-loopback-webgpu": {
+   "characters": 20,
+   "size": [
+    1920,
+    1080
+   ],
+   "stepMs": {
+    "max": 2.74,
+    "mean": 2.127,
+    "p50": 2.1,
+    "p95": 2.4
+   },
+   "drawMs": {
+    "max": 7.34,
+    "mean": 6.104,
+    "p50": 6.08,
+    "p95": 6.5
+   },
+   "frameMs": {
+    "max": 19.62,
+    "mean": 11.862,
+    "p50": 11.56,
+    "p95": 14.3
+   },
+   "drawCalls": null,
+   "ok": true
+  },
+  "wkwebview-loopback-webgl": {
+   "characters": 20,
+   "size": [
+    1920,
+    1080
+   ],
+   "stepMs": {
+    "max": 2.08,
+    "mean": 1.732,
+    "p50": 1.7,
+    "p95": 1.98
+   },
+   "drawMs": {
+    "max": 2.8,
+    "mean": 1.974,
+    "p50": 1.94,
+    "p95": 2.18
+   },
+   "frameMs": {
+    "max": 8.32,
+    "mean": 5.786,
+    "p50": 5.7,
+    "p95": 7.26
+   },
+   "drawCalls": 639,
+   "ok": true
+  }
+ },
+ "ended": "2026-12-26T06:49:39.655Z",
+ "stopped": null,
+ "unpinned": [],
+ "ok": true,
+ "runtimes": [
+  "chromium",
+  "wkwebview-scheme",
+  "wkwebview-loopback"
+ ],
+ "backends": [
+  "webgpu",
+  "webgl"
+ ],
+ "checks": [
+  "acceptance",
+  "backends",
+  "frames",
+  "post",
+  "coverage",
+  "budget",
+  "editor"
+ ]
+}
