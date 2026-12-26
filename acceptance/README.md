@@ -1038,10 +1038,12 @@ AB-R-1073 (repro 5 on this beta). **The verify summary has `ok: false`**, for th
   in the second. Over all the runs 5 of that cell's 14 film loads were odd, 3 of them on a quiet GPU, and all 9 clean ones gave the digest that the film has over the scheme. `compare.mjs` 20/20 on each
   backend, and the looks' SSIM verdict passes. Files: `results/ab-a-0437/`.
 - **The Morning Rush's recorded sessions are new too** (`m5/rush.mjs`): won in 6,303 steps (`5ce3c915d09aac52`) and lost in 4,821 (`a7d9818405e033fe`). Each replays to the same hash after every step in
-  Node, in Chromium and in WKWebView over both origins, on WebGPU and on WebGL. The win ends on the hash it had in AB-A-0430's record: both reach the ending, a scene of its own without
-  stools, at the same step. In the level itself no step has the same hash.
-- **After Hours was not recorded again.** It has no loose cylinder, and its two logs of 2026-12-25 replay on this engine in Node to the same hash after every step. They still name the build they were
-  made with, so the replay runners refuse them on a newer one until they are recorded again.
+  Node, in Chromium and in WKWebView over both origins, on WebGPU and on WebGL. The level takes as many steps as in the record before, and not one of them has the same hash; the title and
+  the ending have no stools, and there every step has. After the ending the title comes back, and the recorder stops a few steps into it, never at quite the same one: that alone makes the counts differ, and is
+  why the win ends on the hash it had in AB-A-0430's record.
+- **After Hours is recorded again too** (`m6/after-hours.mjs`): its logs name the build they were made with, and a newer one refuses them. It has no loose cylinder and nothing in it changed. Won in 4,950 steps
+  (`56a6bd43d0e3803f`) and lost in 3,520 (`81cf69622476a318`), where every step has the hash of the same step in the record of 2026-12-25; that one only ran 8 and 10 steps longer on the last title. Each
+  replays to the same hash after every step in Node, in Chromium and in WKWebView over both origins, on WebGPU and on WebGL.
 
 ## M4's checks as they land
 
