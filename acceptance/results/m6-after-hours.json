@@ -6,23 +6,23 @@
  "build": {
   "game": "after-hours",
   "files": 69,
-  "bytes": 19404941,
-  "digest": "613426f13e6c0400d202323389414194a6b5eda86587a323706652f655d67851",
-  "manifest": "7c7030b998dfd45dfadba4a753998259e530c98945241af3a8b576f6d27063e0",
-  "runtime": "vrmxg-game 0.1.0+1746f458f167"
+  "bytes": 19413301,
+  "digest": "2c74f8c812ed6ad23b6e4a3721194e780d8eb90dcd2b2ca84b56f5c509fda623",
+  "manifest": "0abd4770476c3e8d58bcd6e21f933d6e099484bb75f99fe6ef5138c58fcfda2d",
+  "runtime": "vrmxg-game 0.1.0+73509161d023"
  },
  "sessions": {
   "win": {
-   "steps": 4946,
+   "steps": 4958,
    "scenes": [
     "after-hours/title.vrmxs",
     "after-hours/level.vrmxs",
     "after-hours/won.vrmxs"
    ],
    "final": {
-    "step": 4946,
+    "step": 4958,
     "scene": "after-hours/title.vrmxs",
-    "hash": "d1468abe81db995f"
+    "hash": "439b89327e4ad2e3"
    },
    "seen": {
     "title": "Goal: After Hours: the cafe after closing",
@@ -55,7 +55,7 @@
      "state": "open"
     },
     "checkpoint": {
-     "step": 3102,
+     "step": 3104,
      "checkpoints": {
       "first-shelved": {
        "id": "cp-first",
@@ -68,7 +68,7 @@
    },
    "tasks": [
     {
-     "step": 6,
+     "step": 5,
      "task": "in after-hours/title.vrmxs"
     },
     {
@@ -179,16 +179,16 @@
    "log": "acceptance/results/m6-after-hours/win.json"
   },
   "lose": {
-   "steps": 3517,
+   "steps": 3530,
    "scenes": [
     "after-hours/title.vrmxs",
     "after-hours/level.vrmxs",
     "after-hours/lost.vrmxs"
    ],
    "final": {
-    "step": 3517,
+    "step": 3530,
     "scene": "after-hours/title.vrmxs",
-    "hash": "15311f624368a42f"
+    "hash": "e0123c1689c050d7"
    },
    "seen": {
     "title": "Goal: After Hours: the cafe after closing",
@@ -206,11 +206,11 @@
     "checkpoint": null,
     "refused": [
      {
-      "step": 1951,
+      "step": 1942,
       "caption": "Hana: The bookshelf is for books!"
      },
      {
-      "step": 2556,
+      "step": 2566,
       "caption": "Hana: That doesn't go with the phones."
      }
     ],
@@ -279,41 +279,41 @@
  },
  "nodeReplays": {
   "win": {
-   "steps": 4946,
+   "steps": 4958,
    "final": {
-    "step": 4946,
+    "step": 4958,
     "scene": "after-hours/title.vrmxs",
-    "hash": "d1468abe81db995f"
+    "hash": "439b89327e4ad2e3"
    }
   },
   "lose": {
-   "steps": 3517,
+   "steps": 3530,
    "final": {
-    "step": 3517,
+    "step": 3530,
     "scene": "after-hours/title.vrmxs",
-    "hash": "15311f624368a42f"
+    "hash": "e0123c1689c050d7"
    }
   }
  },
  "appReplays": {
   "win-webgpu": {
    "backend": "webgpu",
-   "steps": 4946,
+   "steps": 4958,
    "final": {
-    "step": 4946,
+    "step": 4958,
     "scene": "after-hours/title.vrmxs",
-    "hash": "d1468abe81db995f"
+    "hash": "439b89327e4ad2e3"
    },
    "frames": {
-    "frames": 4938,
-    "seconds": 83.19669999999999,
-    "fps": 59.35331569641585,
-    "mean": 16.84825840421223,
+    "frames": 4948,
+    "seconds": 83.3467,
+    "fps": 59.36647761699024,
+    "mean": 16.844523039611964,
     "p50": 16.69999999999709,
-    "p95": 16.79999999998836,
+    "p95": 16.70000000001164,
     "p99": 16.80000000000291,
-    "max": 233.29999999999927,
-    "over25": 9,
+    "max": 216.80000000000018,
+    "over25": 10,
     "over34": 9,
     "width": 1280,
     "height": 720
@@ -322,23 +322,23 @@
   },
   "win-webgl": {
    "backend": "webgl",
-   "steps": 4946,
+   "steps": 4958,
    "final": {
-    "step": 4946,
+    "step": 4958,
     "scene": "after-hours/title.vrmxs",
-    "hash": "d1468abe81db995f"
+    "hash": "439b89327e4ad2e3"
    },
    "frames": {
-    "frames": 4933,
-    "seconds": 83.16329999999999,
-    "fps": 59.317030468968895,
-    "mean": 16.85856476788972,
+    "frames": 4946,
+    "seconds": 83.3633,
+    "fps": 59.33066469297641,
+    "mean": 16.85469065911848,
     "p50": 16.69999999999709,
-    "p95": 16.70000000001164,
+    "p95": 16.799999999995634,
     "p99": 16.80000000000291,
     "max": 233.30000000000018,
     "over25": 11,
-    "over34": 10,
+    "over34": 9,
     "width": 1280,
     "height": 720
    },
@@ -346,22 +346,22 @@
   },
   "lose-webgpu": {
    "backend": "webgpu",
-   "steps": 3517,
+   "steps": 3530,
    "final": {
-    "step": 3517,
+    "step": 3530,
     "scene": "after-hours/title.vrmxs",
-    "hash": "15311f624368a42f"
+    "hash": "e0123c1689c050d7"
    },
    "frames": {
-    "frames": 3507,
-    "seconds": 59.3643,
-    "fps": 59.07590925859481,
-    "mean": 16.92737382378101,
+    "frames": 3518,
+    "seconds": 59.531,
+    "fps": 59.09526129243587,
+    "mean": 16.921830585559977,
     "p50": 16.69999999999709,
-    "p95": 16.700000000004366,
+    "p95": 16.799999999995634,
     "p99": 16.80000000000291,
-    "max": 216.69999999999982,
-    "over25": 9,
+    "max": 216.60000000000036,
+    "over25": 10,
     "over34": 9,
     "width": 1280,
     "height": 720
@@ -370,21 +370,21 @@
   },
   "lose-webgl": {
    "backend": "webgl",
-   "steps": 3517,
+   "steps": 3530,
    "final": {
-    "step": 3517,
+    "step": 3530,
     "scene": "after-hours/title.vrmxs",
-    "hash": "15311f624368a42f"
+    "hash": "e0123c1689c050d7"
    },
    "frames": {
-    "frames": 3503,
-    "seconds": 59.3476,
-    "fps": 59.025133282559025,
-    "mean": 16.941935483870967,
+    "frames": 3516,
+    "seconds": 59.5309,
+    "fps": 59.0617645626053,
+    "mean": 16.931427758816838,
     "p50": 16.69999999999709,
-    "p95": 16.700000000004366,
+    "p95": 16.799999999995634,
     "p99": 16.80000000000291,
-    "max": 216.69999999999982,
+    "max": 199.89999999999964,
     "over25": 12,
     "over34": 9,
     "width": 1280,
@@ -397,57 +397,57 @@
   {
    "name": "the second game exports with the game app as its runtime (vrmxg-export --game after-hours/game.json)",
    "ok": true,
-   "detail": "69 files, 19.4 MB, digest 613426f13e6c0400"
+   "detail": "69 files, 19.4 MB, digest 2c74f8c812ed6ad2"
   },
   {
    "name": "win: played from the title menu to the won ending, its dialogue choices recorded",
    "ok": true,
-   "detail": "scenes after-hours/title.vrmxs → after-hours/level.vrmxs → after-hours/won.vrmxs; 4946 steps; choices how, book; ending line \"Hana: Not one thing on the wrong shelf. Goodnight, Mira!\""
+   "detail": "scenes after-hours/title.vrmxs → after-hours/level.vrmxs → after-hours/won.vrmxs; 4958 steps; choices how, book; ending line \"Hana: Not one thing on the wrong shelf. Goodnight, Mira!\""
   },
   {
    "name": "win: the HUD showed the goal, the counters and the clock; Hana gave a hint; two things in her inventory at once; the switch opened the staff door; the checkpoint was taken",
    "ok": true,
-   "detail": "HUD {\"goal\":\"Goal: Put the scarf, the phone and the book on their shelves\",\"counters\":[\"On their shelves 0\",\"Wrong shelves 0\"],\"clock\":\"Until Hana locks up 3:00\"}; hint {\"line\":\"Hana: Need a hand?\",\"choices\":[\"1Where does the scarf go?\",\"2And the phone?\",\"3Where is the book?\",\"4I'm fine, thanks.\"]}; carrying {\"carrying\":[\"Scarf\",\"Phone\"],\"hud\":\"ScarfPhone\"}; door {\"step\":2553,\"state\":\"open\"}; checkpoint {\"step\":3102,\"checkpoints\":{\"first-shelved\":{\"id\":\"cp-first\",\"requested\":3093}}}"
+   "detail": "HUD {\"goal\":\"Goal: Put the scarf, the phone and the book on their shelves\",\"counters\":[\"On their shelves 0\",\"Wrong shelves 0\"],\"clock\":\"Until Hana locks up 3:00\"}; hint {\"line\":\"Hana: Need a hand?\",\"choices\":[\"1Where does the scarf go?\",\"2And the phone?\",\"3Where is the book?\",\"4I'm fine, thanks.\"]}; carrying {\"carrying\":[\"Scarf\",\"Phone\"],\"hud\":\"ScarfPhone\"}; door {\"step\":2553,\"state\":\"open\"}; checkpoint {\"step\":3104,\"checkpoints\":{\"first-shelved\":{\"id\":\"cp-first\",\"requested\":3093}}}"
   },
   {
    "name": "lose: played from the title menu to the lost ending, its dialogue choices recorded",
    "ok": true,
-   "detail": "scenes after-hours/title.vrmxs → after-hours/level.vrmxs → after-hours/lost.vrmxs; 3517 steps; choices ready; ending line \"Hana: That's two things on the wrong shelf. Let's sort it out tomorrow.\""
+   "detail": "scenes after-hours/title.vrmxs → after-hours/level.vrmxs → after-hours/lost.vrmxs; 3530 steps; choices ready; ending line \"Hana: That's two things on the wrong shelf. Let's sort it out tomorrow.\""
   },
   {
    "name": "lose: each wrong shelf was refused and counted (two), Hana said so",
    "ok": true,
-   "detail": "[{\"step\":1951,\"caption\":\"Hana: The bookshelf is for books!\"},{\"step\":2556,\"caption\":\"Hana: That doesn't go with the phones.\"}]"
+   "detail": "[{\"step\":1942,\"caption\":\"Hana: The bookshelf is for books!\"},{\"step\":2566,\"caption\":\"Hana: That doesn't go with the phones.\"}]"
   },
   {
    "name": "win: the session played in Chromium replays in Node to the same hash after every step",
    "ok": true,
-   "detail": "4946 steps, final d1468abe81db995f at step 4946"
+   "detail": "4958 steps, final 439b89327e4ad2e3 at step 4958"
   },
   {
    "name": "lose: the session played in Chromium replays in Node to the same hash after every step",
    "ok": true,
-   "detail": "3517 steps, final 15311f624368a42f at step 3517"
+   "detail": "3530 steps, final e0123c1689c050d7 at step 3530"
   },
   {
    "name": "win: the game app replays the log drawn on WebGPU to the same hash after every step",
    "ok": true,
-   "detail": "4946 steps on webgpu, final d1468abe81db995f; 4938 frames, p99 16.8 ms"
+   "detail": "4958 steps on webgpu, final 439b89327e4ad2e3; 4948 frames, p99 16.8 ms"
   },
   {
    "name": "win: the game app replays the log drawn on WebGL to the same hash after every step",
    "ok": true,
-   "detail": "4946 steps on webgl, final d1468abe81db995f; 4933 frames, p99 16.8 ms"
+   "detail": "4958 steps on webgl, final 439b89327e4ad2e3; 4946 frames, p99 16.8 ms"
   },
   {
    "name": "lose: the game app replays the log drawn on WebGPU to the same hash after every step",
    "ok": true,
-   "detail": "3517 steps on webgpu, final 15311f624368a42f; 3507 frames, p99 16.8 ms"
+   "detail": "3530 steps on webgpu, final e0123c1689c050d7; 3518 frames, p99 16.8 ms"
   },
   {
    "name": "lose: the game app replays the log drawn on WebGL to the same hash after every step",
    "ok": true,
-   "detail": "3517 steps on webgl, final 15311f624368a42f; 3503 frames, p99 16.8 ms"
+   "detail": "3530 steps on webgl, final e0123c1689c050d7; 3516 frames, p99 16.8 ms"
   },
   {
    "name": "no errors in the pages",
