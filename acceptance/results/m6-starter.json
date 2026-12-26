@@ -586,7 +586,8 @@
      "offered": true,
      "seated": true,
      "slot": "sitIdle",
-     "hipsOnSeat": 0
+     "hipsOnSeat": 0,
+     "hipsOver": 0.102
     },
     {
      "file": "items/bench.vrmxi",
@@ -601,12 +602,13 @@
      "offered": true,
      "seated": true,
      "slot": "sitIdle",
-     "hipsOnSeat": 0
+     "hipsOnSeat": 0,
+     "hipsOver": 0.102
     },
     {
      "file": "items/shelf.vrmxi",
      "name": "Shelf",
-     "type": "x-vrmxg.prop",
+     "type": "prop",
      "verb": null,
      "expect": "still",
      "prompts": [],
@@ -621,7 +623,7 @@
     {
      "file": "items/table.vrmxi",
      "name": "Table",
-     "type": "x-vrmxg.prop",
+     "type": "prop",
      "verb": null,
      "expect": "still",
      "prompts": [],
@@ -636,7 +638,7 @@
     {
      "file": "items/crate.vrmxi",
      "name": "Crate",
-     "type": "x-vrmxg.prop",
+     "type": "prop",
      "verb": null,
      "expect": "still",
      "prompts": [],
@@ -651,7 +653,7 @@
     {
      "file": "items/barrel.vrmxi",
      "name": "Barrel",
-     "type": "x-vrmxg.prop",
+     "type": "prop",
      "verb": null,
      "expect": "still",
      "prompts": [],

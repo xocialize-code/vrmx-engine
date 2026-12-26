@@ -57,7 +57,7 @@
    "source": "mesh2motion \"Jog\" (static/assets/human/animations/jog.glb, from Quaternius' Universal Animation Library), CC0 1.0, retargeted onto the VRM humanoid by content/starter/tools/make-animations.mjs"
   },
   {
-   "sha256": "4665b43fba35e218a7e6dcd26a4277417d039cdcb632337ed2b32010aef07fd4",
+   "sha256": "64ba5fcbe036c4ca25d1c2882039aa0ad8067c94c32cd57fdc03f43862a90593",
    "file": "animations/clips/jump.vrma",
    "name": "jump",
    "duration": 1.6667,
@@ -123,7 +123,7 @@
    "source": "mesh2motion \"Crouch_Walk\" (static/assets/human/animations/crouch-walk.glb, from Quaternius' Universal Animation Library), CC0 1.0, retargeted onto the VRM humanoid by content/starter/tools/make-animations.mjs"
   },
   {
-   "sha256": "14bd826ca3e774c577ff9da400f09cc33c25d08d73a9d45c58dcff6e9c552cf0",
+   "sha256": "305553fe266d4f437f4465a39ddb83c5c8e9554161b63a3c130ad3ba9f71c712",
    "file": "animations/clips/sit.vrma",
    "name": "sit",
    "duration": 1.625,
@@ -149,7 +149,7 @@
    "source": "mesh2motion \"Sitting_Idle\" (static/assets/human/animations/sitting-idle.glb, from Quaternius' Universal Animation Library), CC0 1.0, retargeted onto the VRM humanoid by content/starter/tools/make-animations.mjs"
   },
   {
-   "sha256": "15efa0b4fdcabf681de63c47c01e2d762931dac09fa7364bf1d7388442c658d2",
+   "sha256": "80d6114c3b07e23982e58745121568dbe790e2a96129acbf2e0f51a9eadaf9d6",
    "file": "animations/clips/stand.vrma",
    "name": "stand",
    "duration": 1.2917,
@@ -162,7 +162,7 @@
    "source": "mesh2motion \"Sitting_Exit\" (static/assets/human/animations/sitting-exit.glb, from Quaternius' Universal Animation Library), CC0 1.0, retargeted onto the VRM humanoid by content/starter/tools/make-animations.mjs"
   },
   {
-   "sha256": "32479692a5c6ac308652c2064c91d3c6277c21151cd3e3cf8cab312fd649181f",
+   "sha256": "6491886ef3faa0e4d9c5979339e8e8206e3c36cf336a0e438c4b1ca05a5b31a8",
    "file": "animations/clips/getUp.vrma",
    "name": "getUp",
    "duration": 1.5417,
@@ -188,7 +188,7 @@
    "source": "mesh2motion \"Idle_Talking\" (static/assets/human/animations/idle-talking.glb, from Quaternius' Universal Animation Library), CC0 1.0, retargeted onto the VRM humanoid by content/starter/tools/make-animations.mjs"
   },
   {
-   "sha256": "c928dd528105929940a6f468df2fda56cd7fc4777505d625125659cf6dbbccee",
+   "sha256": "9415afe9c4d0dfcabbb19003d1c316418bb3b9f079ed089a40962a8a37463dc0",
    "file": "animations/clips/listen.vrma",
    "name": "listen",
    "duration": 1.625,
@@ -214,7 +214,7 @@
    "source": "mesh2motion \"Confused\" (static/assets/human/animations/confused.glb), CC0 1.0, retargeted onto the VRM humanoid by content/starter/tools/make-animations.mjs"
   },
   {
-   "sha256": "a956eccda443881c5a42678e5eaf6e9437592494db10d7becb81eecf90faf959",
+   "sha256": "b0075908c20033e6dc8704e6fbe45325bf25b7d980395570d16b5913044cf8d9",
    "file": "animations/clips/greet.vrma",
    "name": "greet",
    "duration": 4.9167,
@@ -253,7 +253,7 @@
    "source": "mesh2motion \"Clapping\" (static/assets/human/animations/clapping.glb), CC0 1.0, retargeted onto the VRM humanoid by content/starter/tools/make-animations.mjs"
   },
   {
-   "sha256": "564da4c5a42b0cf5b3d616a263895c2c9894029420c9b808e83855264f507a00",
+   "sha256": "c83f0c6db2d964c230d966a1c272a7048ef1b575159bbbf9a37f547aa364bbb3",
    "file": "animations/clips/cheer.vrma",
    "name": "cheer",
    "duration": 2.4583,
@@ -292,7 +292,7 @@
    "source": "mesh2motion \"Angry\" (static/assets/human/animations/angry.glb), CC0 1.0, retargeted onto the VRM humanoid by content/starter/tools/make-animations.mjs"
   },
   {
-   "sha256": "c91040650381992a55d397887f67b0cf40ca1f04c03acd25481c944640c5f824",
+   "sha256": "b91c339c4cf382f1304cfa442416fe2908670b52660f5a697067ed5ede0d01b4",
    "file": "animations/clips/sip.vrma",
    "name": "sip",
    "duration": 1.2917,
@@ -318,7 +318,7 @@
    "source": "mesh2motion \"Dance_Simple\" (static/assets/human/animations/dance-simple.glb, from Quaternius' Universal Animation Library), CC0 1.0, retargeted onto the VRM humanoid by content/starter/tools/make-animations.mjs"
   },
   {
-   "sha256": "1616c4fd958213937de604dcd9fd5cb0fa0670a9c847472f454ae77844dd83e3",
+   "sha256": "f050b40276924bbfd97a881740208d8d4dbe7425ea00067506e00d0ada4c002c",
    "file": "animations/clips/use.vrma",
    "name": "use",
    "duration": 2.4583,
@@ -331,7 +331,7 @@
    "source": "mesh2motion \"Interact\" (static/assets/human/animations/interact.glb, from Quaternius' Universal Animation Library), CC0 1.0, retargeted onto the VRM humanoid by content/starter/tools/make-animations.mjs"
   },
   {
-   "sha256": "a0352c41435d4f077d80c667c81c20db91d461ad93233726237658249d9e8b4f",
+   "sha256": "44151943b925e381d69d807083f4c4b4b9af124ff7bec11abe59f4f438570478",
    "file": "animations/clips/equip.vrma",
    "name": "equip",
    "duration": 1,
@@ -344,7 +344,7 @@
    "source": "mesh2motion \"PickUp_Table\" (static/assets/human/animations/pickup-table.glb, from Quaternius' Universal Animation Library), CC0 1.0, retargeted onto the VRM humanoid by content/starter/tools/make-animations.mjs"
   },
   {
-   "sha256": "5d041514450bac08ce92e92b298936c15ead2173f12c369fad182e1b48364aa8",
+   "sha256": "796d9d934f04c25a7892ac20cd28c3e8c3a44503971522ffb3aaab062e83bade",
    "file": "animations/clips/pickUp.vrma",
    "name": "pickUp",
    "duration": 2.3333,
@@ -409,7 +409,7 @@
    "source": "mesh2motion \"Idle_Sword\" (static/assets/human/animations/idle-sword.glb, from Quaternius' Universal Animation Library), CC0 1.0, retargeted onto the VRM humanoid by content/starter/tools/make-animations.mjs"
   },
   {
-   "sha256": "d4453a275bbea86d035c274c830e0aa3fbf1091625b85f3e650225befc38d3cc",
+   "sha256": "b34e7c0cec8bcfa229c0091b3a041ccb4dc0ba0fe9e78a7b857f5e57e69b8e56",
    "file": "animations/clips/swordAttack.vrma",
    "name": "swordAttack",
    "duration": 1.875,
@@ -435,7 +435,7 @@
    "source": "mesh2motion \"Sword_Block\" (static/assets/human/animations/sword-block.glb, from Quaternius' Universal Animation Library), CC0 1.0, retargeted onto the VRM humanoid by content/starter/tools/make-animations.mjs"
   },
   {
-   "sha256": "e5458c3df56e7443e1dd73d59ed2ea68929b2211704463183292af08f0c698ae",
+   "sha256": "d66460d9ce21aa2ce26c7f1a540179604eed3b1191dd7f9ed3e145364e32fd02",
    "file": "animations/clips/hit.vrma",
    "name": "hit",
    "duration": 0.375,
@@ -461,7 +461,7 @@
    "source": "mesh2motion \"Death_A\" (static/assets/human/animations/death-a.glb), CC0 1.0, retargeted onto the VRM humanoid by content/starter/tools/make-animations.mjs"
   },
   {
-   "sha256": "72fdef67adece56bfbea33b58aba9bd396542b1792f031317978bc3612c61b98",
+   "sha256": "0c48c7c250f0ab1dc48f2e9b262f3e62b7748ef3f0daa89dd3121a35897a6702",
    "file": "animations/clips/punch.vrma",
    "name": "punch",
    "duration": 1.0417,
@@ -523,7 +523,7 @@
     ],
     "jump": [
      {
-      "clip": "4665b43fba35e218a7e6dcd26a4277417d039cdcb632337ed2b32010aef07fd4",
+      "clip": "64ba5fcbe036c4ca25d1c2882039aa0ad8067c94c32cd57fdc03f43862a90593",
       "weight": 1,
       "blendIn": 0.1
      }
@@ -544,7 +544,7 @@
     ],
     "sit": [
      {
-      "clip": "14bd826ca3e774c577ff9da400f09cc33c25d08d73a9d45c58dcff6e9c552cf0",
+      "clip": "305553fe266d4f437f4465a39ddb83c5c8e9554161b63a3c130ad3ba9f71c712",
       "weight": 1,
       "blendIn": 0.2
      }
@@ -558,14 +558,14 @@
     ],
     "stand": [
      {
-      "clip": "15efa0b4fdcabf681de63c47c01e2d762931dac09fa7364bf1d7388442c658d2",
+      "clip": "80d6114c3b07e23982e58745121568dbe790e2a96129acbf2e0f51a9eadaf9d6",
       "weight": 1,
       "blendIn": 0.2
      }
     ],
     "getUp": [
      {
-      "clip": "32479692a5c6ac308652c2064c91d3c6277c21151cd3e3cf8cab312fd649181f",
+      "clip": "6491886ef3faa0e4d9c5979339e8e8206e3c36cf336a0e438c4b1ca05a5b31a8",
       "weight": 1,
       "blendIn": 0.2
      }
@@ -579,7 +579,7 @@
     ],
     "listen": [
      {
-      "clip": "c928dd528105929940a6f468df2fda56cd7fc4777505d625125659cf6dbbccee",
+      "clip": "9415afe9c4d0dfcabbb19003d1c316418bb3b9f079ed089a40962a8a37463dc0",
       "weight": 1,
       "blendIn": 0.2,
       "mask": "upperBody"
@@ -595,7 +595,7 @@
     ],
     "greet": [
      {
-      "clip": "a956eccda443881c5a42678e5eaf6e9437592494db10d7becb81eecf90faf959",
+      "clip": "b0075908c20033e6dc8704e6fbe45325bf25b7d980395570d16b5913044cf8d9",
       "weight": 1,
       "blendIn": 0.2,
       "mask": "upperBody"
@@ -603,7 +603,7 @@
     ],
     "wave": [
      {
-      "clip": "a956eccda443881c5a42678e5eaf6e9437592494db10d7becb81eecf90faf959",
+      "clip": "b0075908c20033e6dc8704e6fbe45325bf25b7d980395570d16b5913044cf8d9",
       "weight": 1,
       "blendIn": 0.2,
       "mask": "upperBody"
@@ -627,7 +627,7 @@
     ],
     "cheer": [
      {
-      "clip": "564da4c5a42b0cf5b3d616a263895c2c9894029420c9b808e83855264f507a00",
+      "clip": "c83f0c6db2d964c230d966a1c272a7048ef1b575159bbbf9a37f547aa364bbb3",
       "weight": 1,
       "blendIn": 0.2,
       "mask": "arms"
@@ -635,7 +635,7 @@
     ],
     "sip": [
      {
-      "clip": "c91040650381992a55d397887f67b0cf40ca1f04c03acd25481c944640c5f824",
+      "clip": "b91c339c4cf382f1304cfa442416fe2908670b52660f5a697067ed5ede0d01b4",
       "weight": 1,
       "blendIn": 0.2,
       "mask": "arms"
@@ -659,14 +659,14 @@
     ],
     "use": [
      {
-      "clip": "1616c4fd958213937de604dcd9fd5cb0fa0670a9c847472f454ae77844dd83e3",
+      "clip": "f050b40276924bbfd97a881740208d8d4dbe7425ea00067506e00d0ada4c002c",
       "weight": 1,
       "blendIn": 0.2
      }
     ],
     "equip": [
      {
-      "clip": "a0352c41435d4f077d80c667c81c20db91d461ad93233726237658249d9e8b4f",
+      "clip": "44151943b925e381d69d807083f4c4b4b9af124ff7bec11abe59f4f438570478",
       "weight": 1,
       "blendIn": 0.2
      }
@@ -694,7 +694,7 @@
     ],
     "x-vrmxg.pickUp": [
      {
-      "clip": "5d041514450bac08ce92e92b298936c15ead2173f12c369fad182e1b48364aa8",
+      "clip": "796d9d934f04c25a7892ac20cd28c3e8c3a44503971522ffb3aaab062e83bade",
       "weight": 1,
       "blendIn": 0.2
      }
@@ -715,7 +715,7 @@
     ],
     "x-vrmxg.hit": [
      {
-      "clip": "e5458c3df56e7443e1dd73d59ed2ea68929b2211704463183292af08f0c698ae",
+      "clip": "d66460d9ce21aa2ce26c7f1a540179604eed3b1191dd7f9ed3e145364e32fd02",
       "weight": 1,
       "blendIn": 0.2,
       "mask": "upperBody"
@@ -730,7 +730,7 @@
     ],
     "x-vrmxg.punch": [
      {
-      "clip": "72fdef67adece56bfbea33b58aba9bd396542b1792f031317978bc3612c61b98",
+      "clip": "0c48c7c250f0ab1dc48f2e9b262f3e62b7748ef3f0daa89dd3121a35897a6702",
       "weight": 1,
       "blendIn": 0.2,
       "mask": "upperBody"
@@ -771,7 +771,7 @@
     ],
     "use": [
      {
-      "clip": "d4453a275bbea86d035c274c830e0aa3fbf1091625b85f3e650225befc38d3cc",
+      "clip": "b34e7c0cec8bcfa229c0091b3a041ccb4dc0ba0fe9e78a7b857f5e57e69b8e56",
       "weight": 1,
       "blendIn": 0.2
      }

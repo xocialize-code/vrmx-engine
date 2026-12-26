@@ -31,6 +31,25 @@ test('every clip is there, with its SHA-256, a VRMC_vrm_animation 1.0 GLB, CC0, 
   for (const p of prov.clips) assert.ok(p.limbErrorDegrees < 1, `${p.file}: the retarget's limbs agree with mesh2motion's (${p.limbErrorDegrees}°)`);
 });
 
+/** A clip's rotation keys, one list of quaternions a bone. */
+function turns(b) {
+  const j = glbJson(b), bin = 28 + b.readUInt32LE(12), values = (i) => {
+    const a = j.accessors[i], v = j.bufferViews[a.bufferView];
+    return Array.from({ length: a.count }, (_, k) => [0, 4, 8, 12].map((o) => b.readFloatLE(bin + (v.byteOffset ?? 0) + (a.byteOffset ?? 0) + k * (v.byteStride ?? 16) + o)));
+  };
+  return j.animations[0].channels.filter((c) => c.target.path === 'rotation').map((c) => values(j.animations[0].samplers[c.sampler].output)).filter((keys) => keys.length > 4);
+}
+
+test('a clip that plays once ends where it was going, not back at its first key', () => {
+  const between = (a, b) => (Math.acos(Math.min(1, Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]))) * 360) / Math.PI;
+  let looked = 0;
+  for (const c of doc.clips.filter((x) => !x.loops)) for (const keys of turns(fs.readFileSync(path.join(root, c.file)))) {
+    const step = keys.slice(1).map((k, i) => between(keys[i], k)), last = step.pop(); looked++;
+    assert.ok(last <= Math.max(...step.slice(-3)) + 5, `${c.name}: the last key is ${last.toFixed(0)}° from the one before`); // sat down, she was up again for a moment
+  }
+  assert.ok(looked > 200);
+});
+
 test('every slot names a clip of the document, and the default set fills what the engine plays', () => {
   const shas = new Set(doc.clips.map((c) => c.sha256));
   for (const s of doc.sets) for (const [slot, list] of Object.entries(s.slots)) for (const e of list) assert.ok(shas.has(e.clip), `${s.id}.${slot}`);

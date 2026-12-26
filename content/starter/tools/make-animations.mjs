@@ -111,7 +111,7 @@ function groundSpeed(clip) {
 }
 
 /** One mesh2motion clip → a .vrma clip record (vrmxa-core's clip shape). */
-async function retarget(src, name) {
+async function retarget(src, name, loops) {
   const gltf = await load(path.join(HUMAN, 'animations', `${src}.glb`));
   const anim = gltf.animations[0];
   const info = byFile.get(src);
@@ -120,7 +120,9 @@ async function retarget(src, name) {
   if (Math.abs((frames - 1) / fps - anim.duration) > 1e-3) throw new Error(`${src}: ${frames} frames at ${fps} fps isn't its ${anim.duration} s`);
   const scene = gltf.scene;
   const mixer = new THREE.AnimationMixer(scene);
-  mixer.clipAction(anim).play();
+  // At the clip's very end a mixer that plays round is back at the first key. That closes a loop. A clip that plays once has to be held there:
+  // whoever had just sat down stood up again for a moment before she sat.
+  const action = mixer.clipAction(anim); if (!loops) { action.setLoop(THREE.LoopOnce, 1); action.clampWhenFinished = true; } action.play();
   const nodes = Object.fromEntries(BONES.map((b) => [b, scene.getObjectByName(MAP[b])]));
   const bones = Object.fromEntries(BONES.map((b) => [b, new Float32Array(frames * 4)]));
   const hips = new Float32Array(frames * 3);
@@ -172,14 +174,14 @@ const out = new Map(); // rel → bytes
 const records = [], provenance = [];
 const shaOf = new Map();
 for (const c of CLIPS) {
-  const { clip, info, dirs } = await retarget(c.src, c.name);
+  const loops = c.loops ?? byFile.get(c.src).loop;
+  const { clip, info, dirs } = await retarget(c.src, c.name, loops);
   const srcRel = `static/assets/human/animations/${c.src}.glb`;
   const srcSha = sha256(fs.readFileSync(path.join(SOURCE, srcRel)));
   const quaternius = info.tags.includes('quaternius');
   const made = quaternius ? QUATERNIUS : untagged(c.src);
   if (!made) throw new Error(`${c.src}: not tagged quaternius and not in tools/upstream.mjs's UNTAGGED: trace its author first`);
   const extras = { source: `mesh2motion ${srcRel} ("${info.name}", CC0 1.0), retargeted by content/starter/tools/make-animations.mjs`, licence: 'CC0-1.0' };
-  const loops = c.loops ?? info.loop;
   const details = { loops, rootMotion: 'inPlace', speed: null };
   const write = () => core.writeVrma(clip, { generator: 'VRMXG starter content (content/starter/tools/make-animations.mjs)', extras });
   // Spec's legs are longer for her hips than mesh2motion's, so with the hips scaled by height her soles sink a little
