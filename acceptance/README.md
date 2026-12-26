@@ -1011,6 +1011,38 @@ AB-R-1073 (repro 5 on this beta). **The verify summary has `ok: false`**, for th
   (`e31a050f66b92922`), After Hours won in 4,958 (`439b89327e4ad2e3`) and lost in 3,530 (`e0123c1689c050d7`). Each replays to the same hash after every step in Node, in Chromium and in WKWebView over both
   origins, on WebGPU and on WebGL.
 
+### AB-A-0437: everything re-blessed for loose cylinders with rounded edges (2026-12-26, M5 Max, macOS 27.4 beta)
+
+- **What changed in the engine:** a loose cylinder's edges are rounded by 0.31 mm (`LOOSE_EDGE` in `engine/packages/physics/src/world.js`), because Rapier finds no contact between two sharp-edged
+  cylinders that touch exactly, and a cup set exactly on a round table fell through it. The operator approved making the record again.
+- **What moved in the simulation, and why.** The cafe's stools are loose cylinders. Stepping the recorded walk 900 steps with the engine before and after, one of 64 state parts differs, the physics
+  world: eight stools stand up to 0.083 mm from where they stood, their weights are the same, and no other node stands anywhere else. The physics world is in every world hash, so all eleven
+  `acceptance` items change in every cell and in Node: `2ef85810` → `2b11a0cb`. In `film` the guest is served 9 steps later (2,377 instead of 2,368). Every check's own verdict is as before.
+- **What moved in the pictures.** The still at step 420, drawn with both engines on the same software renderer, differs in 23 of 921,600 pixels, all on the one stool in view. The old engine, run again on this
+  Mac's graphics card in Chromium, still gives all 12 of the old `backends` pictures, so nothing but the engine moved them. The film, the looks and 5 of the 12 thumbnail items change; `alpha`, the
+  `still` of `frames`, the thumbnails' `sequence`, six thumbnails and three frames of the editor's film came out the same in every cell (one of the six is not the same thumbnail on WebGPU as on WebGL).
+
+  | Cell | `backends` | `frames` | `post` | `coverage` | `editor` |
+  |---|---|---|---|---|---|
+  | Chromium, WebGPU | `b2b9c7d5` → `9f210937` | `95158b76` → `3a3ade24` | `67522953` → `2b1fbdfa` | `3cb54870` → `770ee456` | `b54bfdec` → `be6b8da4` |
+  | Chromium, WebGL | `1c78c542` → `a1bee8e8` | `31e8c79c` → `6c61c178` | `a1ceec22` → `f488834d` | `98cbf59f` → `2a9cc0a1` | `f38c1482` → `2ea0d1fa` |
+  | WKWebView (both origins), WebGPU | `0b534b51` → `ab09a51f` | `064b4886` → `9c93c5f6` | `ccc9e0f7` → `e3daf71f` | `339604a8` → `f168e7e3` | `d0630fc7` → `6dfd43d1` |
+  | WKWebView (both origins), WebGL | `cafe6864` → `4a891dbd` | `2569cdc9` → `17aafc18` | `a6eb18b5` → `5811d0e3` | `98cbf59f` → `2a9cc0a1` | `b9dac003` → `f5bf9b22` |
+
+- **The bless** ran at 38e1bf5, clean tree (`--bless --keep-going`, the six digest checks), one runtime after the other. 35 of 36 checks agreed at once. The film in WKWebView over loopback on WebGPU
+  showed odd frames (AB-T-0666's kind) in the first run, in its load on a quiet GPU and in the rerun while the person's own browser used it, and one in the second run, again beside the browser. A check
+  with a load that had to be run again isn't blessed even when the run passes, so it took a third run, whose two loads agreed.
+- **The verify pass:** the whole matrix, budget included, in one run at the same commit. It does **not** pass by its rules: 69 of its 72 loads matched and three WebGPU loads were odd, each clean when run again. The
+  editor's export in Chromium was odd while another process used the GPU (AB-T-0589); the film and the editor's export in WKWebView over loopback were odd on a quiet GPU, which is a failure
+  (AB-D-0279, AB-T-0666). The film's odd frame, 627, differs from the reference in 2 pixels by one level. That cell was run again whole, twice: the film had one odd load in the first run, and every load matched
+  in the second. Over all the runs 5 of that cell's 14 film loads were odd, 3 of them on a quiet GPU, and all 9 clean ones gave the digest that the film has over the scheme. `compare.mjs` 20/20 on each
+  backend, and the looks' SSIM verdict passes. Files: `results/ab-a-0437/`.
+- **The Morning Rush's recorded sessions are new too** (`m5/rush.mjs`): won in 6,303 steps (`5ce3c915d09aac52`) and lost in 4,821 (`a7d9818405e033fe`). Each replays to the same hash after every step in
+  Node, in Chromium and in WKWebView over both origins, on WebGPU and on WebGL. The win ends on the hash it had in AB-A-0430's record: both reach the ending, a scene of its own without
+  stools, at the same step. In the level itself no step has the same hash.
+- **After Hours was not recorded again.** It has no loose cylinder, and its two logs of 2026-12-25 replay on this engine in Node to the same hash after every step. They still name the build they were
+  made with, so the replay runners refuse them on a newer one until they are recorded again.
+
 ## M4's checks as they land
 
 - **Check 1, scripts** (W4, AB-T-0576): the same script gives the same sequence, byte for byte, in every runtime.
