@@ -17,7 +17,7 @@ Four reasons, in order of weight:
 
 **Correction from the spike: Rapier 0.21 has soft bodies.** `SoftBodyDesc` supports cloth, rope, tubes, volumetric FEM and balloons, plus tearing, plasticity and attaching particles to rigid bodies. The spike ran a 20×14 pinned cloth: it is deterministic and survives snapshots, and costs about 0.3 ms per step while settling and about 0.02 ms after. The earlier draft said Rapier lacked soft bodies; that was wrong.
 
-**What Rapier still lacks:** a ready-made *powered* ragdoll (motor-driven joints that follow an animation). You can build ragdolls from capsules and spherical joints with motors, but Jolt ships one ready to use. If active ragdolls become a core feature (for example, physically reactive companion interactions), Jolt is the swap. That is why the adapter layer matters.
+**What Rapier still lacks:** a ready-made *powered* ragdoll (motor-driven joints that follow an animation). You can build ragdolls from capsules and spherical joints with motors, but Jolt ships one ready to use. *Corrected 2026-12-26:* this said that active ragdolls would make Jolt the swap. Measured since, with the hips held and 8 Hz motors following a moving pose, Rapier 0.21 is 3.6° off on average (8.0° at worst) and Jolt 1.1.2 3.2° (6.4°), so what is missing is ours to build in the adapter and no reason to change engines (AB-R-1393).
 
 ## Candidates compared
 

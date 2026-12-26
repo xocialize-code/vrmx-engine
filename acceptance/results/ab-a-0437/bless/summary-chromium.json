@@ -1,0 +1,354 @@
+{
+ "task": "AB-T-0575",
+ "started": "2026-12-26T16:41:34.078Z",
+ "commit": "38e1bf5",
+ "machine": {
+  "model": "Mac17,14",
+  "chip": "Apple M5 Max",
+  "macOS": "27.4 (26D5036l)"
+ },
+ "cells": {
+  "chromium-webgpu": {
+   "acceptance": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": "2b11a0cba3a3a009",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "backends": {
+    "ok": true,
+    "pinned": true,
+    "loads": 3,
+    "digest": "9f2109370bd8e5c9",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "frames": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "3a3ade24f4a92ab1",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "post": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "2b1fbdfa774a6201",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "coverage": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "770ee4568b1ad492",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "editor": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "be6b8da408f00e33",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   }
+  },
+  "chromium-webgl": {
+   "acceptance": {
+    "ok": true,
+    "pinned": true,
+    "loads": 1,
+    "digest": "2b11a0cba3a3a009",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "backends": {
+    "ok": true,
+    "pinned": true,
+    "loads": 3,
+    "digest": "a1bee8e8ca373da3",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "frames": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "6c61c178a888766d",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "post": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "f488834d9f443c7c",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "coverage": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "2a9cc0a12f96f4fb",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   },
+   "editor": {
+    "ok": true,
+    "pinned": true,
+    "loads": 2,
+    "digest": "2ea0d1fa3e364d9c",
+    "canonical": null,
+    "allLoadsMatch": true,
+    "incidents": 0
+   }
+  }
+ },
+ "incidents": [],
+ "failures": [],
+ "gpuLock": [
+  {
+   "cell": "chromium-webgpu",
+   "waitedMs": 1
+  },
+  {
+   "cell": "chromium-webgl",
+   "waitedMs": 1
+  }
+ ],
+ "dirtyFiles": [],
+ "dirty": false,
+ "compare": {
+  "webgpu": {
+   "exit": 1,
+   "passed": 3,
+   "of": 20,
+   "failed": [
+    "1. The cafe runs in the playground in WKWebView (scheme, loopback) and Chromium",
+    "2. Walk, run and jump by keyboard, mouse and gamepad, with VRMXA slots, speed blend and root motion",
+    "3. A 10 s recorded run hashes identically at every step everywhere; a snapshot at 300 re-simulates to 600 identically",
+    "6. Debug draw shows colliders, sensors, rays and the character capsules",
+    "7. Audio: the run with sound hashes as without; the offline mix renders identically twice",
+    "8. The take with items: sword into the closet, cupboard, stool, switch; identical everywhere, snapshot across the equip",
+    "10. Tracks and cinematic cameras: AnimationPlayer + CameraBrain blends identical everywhere, snapshot mid-blend",
+    "11. Post: the anime stack renders everywhere; 4K matches 1080p (SSIM ≥ 0.98 without grain); costs and four viewports measured",
+    "12. Sequences: the morning sequence identical everywhere; scrubbing lands on the straight play's world",
+    "13. Particles: steam, dust and sparks identical everywhere at every step; snapshot mid-effect",
+    "14. Navigation and NPC brains: Hana serves Mira on the navmesh, identical everywhere; snapshot mid-order",
+    "15. Save games: saved at 720, loaded into a fresh world, the same per-step hashes to the end everywhere as the unbroken run",
+    "16. Morning at the cafe: the 45 s film identical everywhere; lines, steam and served land on the cut; snapshot mid-film",
+    "17. A recorded conversation replays with no model, identical everywhere; a save halfway continues to the same end",
+    "18. Ragdolls: knocked down the stairs, both characters fall, lie still and get up, identical everywhere; a snapshot mid-fall",
+    "19. Vehicles: Mira gets in the cart, drives a recorded route and gets out; replays identically everywhere; a snapshot mid-drive",
+    "20. Split screen: two players move two characters with their own cameras; both players' recording replays identically everywhere"
+   ]
+  },
+  "webgl": {
+   "exit": 1,
+   "passed": 3,
+   "of": 20,
+   "failed": [
+    "1. The cafe runs in the playground in WKWebView (scheme, loopback) and Chromium",
+    "2. Walk, run and jump by keyboard, mouse and gamepad, with VRMXA slots, speed blend and root motion",
+    "3. A 10 s recorded run hashes identically at every step everywhere; a snapshot at 300 re-simulates to 600 identically",
+    "6. Debug draw shows colliders, sensors, rays and the character capsules",
+    "7. Audio: the run with sound hashes as without; the offline mix renders identically twice",
+    "8. The take with items: sword into the closet, cupboard, stool, switch; identical everywhere, snapshot across the equip",
+    "10. Tracks and cinematic cameras: AnimationPlayer + CameraBrain blends identical everywhere, snapshot mid-blend",
+    "11. Post: the anime stack renders everywhere; 4K matches 1080p (SSIM ≥ 0.98 without grain); costs and four viewports measured",
+    "12. Sequences: the morning sequence identical everywhere; scrubbing lands on the straight play's world",
+    "13. Particles: steam, dust and sparks identical everywhere at every step; snapshot mid-effect",
+    "14. Navigation and NPC brains: Hana serves Mira on the navmesh, identical everywhere; snapshot mid-order",
+    "15. Save games: saved at 720, loaded into a fresh world, the same per-step hashes to the end everywhere as the unbroken run",
+    "16. Morning at the cafe: the 45 s film identical everywhere; lines, steam and served land on the cut; snapshot mid-film",
+    "17. A recorded conversation replays with no model, identical everywhere; a save halfway continues to the same end",
+    "18. Ragdolls: knocked down the stairs, both characters fall, lie still and get up, identical everywhere; a snapshot mid-fall",
+    "19. Vehicles: Mira gets in the cart, drives a recorded route and gets out; replays identically everywhere; a snapshot mid-drive",
+    "20. Split screen: two players move two characters with their own cameras; both players' recording replays identically everywhere"
+   ]
+  }
+ },
+ "simulationIndependentOfBackend": {
+  "node": "1090f369fc6f5a5e",
+  "finals": {
+   "chromium-webgpu": "1090f369fc6f5a5e",
+   "chromium-webgl": "1090f369fc6f5a5e"
+  },
+  "same": true
+ },
+ "ssim": {
+  "chromium": {
+   "none": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9942,
+    "ssimQuarter": 0.9972,
+    "meanMaxChannel": 0.4,
+    "over8": 0.00764,
+    "max": 163,
+    "masked": 0.00017,
+    "ssimMasked": 0.9942,
+    "ssimQuarterMasked": 0.9972,
+    "meanMaxChannelMasked": 0.399,
+    "over8Masked": 0.00763
+   },
+   "clean": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9972,
+    "ssimQuarter": 0.9997,
+    "meanMaxChannel": 0.153,
+    "over8": 0.00286,
+    "max": 160,
+    "masked": 0.00017,
+    "ssimMasked": 0.9972,
+    "ssimQuarterMasked": 0.9997,
+    "meanMaxChannelMasked": 0.152,
+    "over8Masked": 0.00285
+   },
+   "anime": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9608,
+    "ssimQuarter": 0.9933,
+    "meanMaxChannel": 2.487,
+    "over8": 0.01285,
+    "max": 169,
+    "masked": 0.00017,
+    "ssimMasked": 0.9608,
+    "ssimQuarterMasked": 0.9933,
+    "meanMaxChannelMasked": 2.487,
+    "over8Masked": 0.01284
+   },
+   "animeNoGrain": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9961,
+    "ssimQuarter": 0.9961,
+    "meanMaxChannel": 0.541,
+    "over8": 0.01251,
+    "max": 166,
+    "masked": 0.00017,
+    "ssimMasked": 0.9961,
+    "ssimQuarterMasked": 0.9961,
+    "meanMaxChannelMasked": 0.54,
+    "over8Masked": 0.0125
+   },
+   "animeLut": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9958,
+    "ssimQuarter": 0.9959,
+    "meanMaxChannel": 0.651,
+    "over8": 0.01259,
+    "max": 178,
+    "masked": 0.00017,
+    "ssimMasked": 0.9958,
+    "ssimQuarterMasked": 0.9959,
+    "meanMaxChannelMasked": 0.65,
+    "over8Masked": 0.01258
+   },
+   "animeLut85": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9958,
+    "ssimQuarter": 0.9959,
+    "meanMaxChannel": 0.631,
+    "over8": 0.01259,
+    "max": 176,
+    "masked": 0.00017,
+    "ssimMasked": 0.9959,
+    "ssimQuarterMasked": 0.996,
+    "meanMaxChannelMasked": 0.631,
+    "over8Masked": 0.01258
+   },
+   "animeOverlays": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9962,
+    "ssimQuarter": 0.9962,
+    "meanMaxChannel": 0.496,
+    "over8": 0.01175,
+    "max": 165,
+    "masked": 0.00017,
+    "ssimMasked": 0.9962,
+    "ssimQuarterMasked": 0.9962,
+    "meanMaxChannelMasked": 0.496,
+    "over8Masked": 0.01174
+   },
+   "animeShallow": {
+    "size": [
+     1920,
+     1080
+    ],
+    "ssim": 0.9952,
+    "ssimQuarter": 0.9974,
+    "meanMaxChannel": 0.726,
+    "over8": 0.02931,
+    "max": 140,
+    "masked": 0.00017,
+    "ssimMasked": 0.9952,
+    "ssimQuarterMasked": 0.9974,
+    "meanMaxChannelMasked": 0.725,
+    "over8Masked": 0.0293
+   }
+  }
+ },
+ "ssimVerdict": {
+  "tolerance": 0.98,
+  "maxMasked": 0.01,
+  "below": [],
+  "errors": [],
+  "ok": true
+ },
+ "ended": "2026-12-26T16:49:01.594Z",
+ "stopped": null,
+ "unpinned": [],
+ "ok": false,
+ "runtimes": [
+  "chromium"
+ ],
+ "backends": [
+  "webgpu",
+  "webgl"
+ ],
+ "checks": [
+  "acceptance",
+  "backends",
+  "frames",
+  "post",
+  "coverage",
+  "editor"
+ ]
+}

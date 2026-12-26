@@ -1,0 +1,2324 @@
+{
+ "cell": "wkwebview-scheme-webgpu",
+ "runtime": "wkwebview-scheme",
+ "backend": "webgpu",
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+ "started": "2026-12-26T18:09:42.973Z",
+ "checks": {
+  "acceptance": {
+   "query": "mode=acceptance&renderer=webgpu",
+   "canonical": "2b11a0cba3a3a009",
+   "pinned": true,
+   "loads": [
+    {
+     "load": 1,
+     "label": "load 1",
+     "ok": true,
+     "digest": "2b11a0cba3a3a009",
+     "match": true,
+     "differ": [],
+     "verdicts": {
+      "noErrors": true,
+      "notTimedOut": true,
+      "sameAsNode": true,
+      "renderedSameAsHeadless": true,
+      "snapshot": true,
+      "backend": true
+     },
+     "ms": 52834,
+     "wall": {
+      "start": 1798308598274,
+      "end": 1798308651108
+     },
+     "gpuLoad": {
+      "samples": 18,
+      "gpuUtil": {
+       "min": 0,
+       "median": 0,
+       "max": 54
+      },
+      "seen": {
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 16,
+       "node:node": 191.7,
+       "python:python": 0,
+       "browser:Microsoft Edge": 1,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 0.4,
+       "webkit:com.apple.WebKit.WebContent": 133.2,
+       "webkit:com.apple.WebKit.GPU": 55.9,
+       "harness:CinematicsSpike": 1.7,
+       "python:Python": 0.6
+      },
+      "first": {
+       "at": 1798308598274,
+       "gpuUtil": 0,
+       "processes": [
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798308649373,
+       "gpuUtil": 54,
+       "processes": [
+        "harness:CinematicsSpike 1.2%",
+        "webkit:com.apple.WebKit.GPU 55.9%",
+        "webkit:com.apple.WebKit.WebContent 133.2%",
+        "node:node 100.1%",
+        "node:node 101.5%",
+        "node:node 100.1%",
+        "node:node 110.2%",
+        "node:node 102%",
+        "node:node 100.6%",
+        "node:node 101.5%",
+        "node:node 100.5%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     },
+     "underLoad": {
+      "loaded": true,
+      "why": "browser:Microsoft Edge Helper (Aperitif Renderer) 16%"
+     },
+     "errors": [],
+     "timedOut": false,
+     "final": "1090f369fc6f5a5e",
+     "rendered": {
+      "frames": 600,
+      "renderMs": {
+       "mean": 0.538,
+       "p95": 1
+      },
+      "sameAsHeadless": true,
+      "calls": 61593,
+      "triangles": 92256783,
+      "debug": {
+       "colliders": 62,
+       "sensors": 14,
+       "capsules": 2
+      },
+      "post": {
+       "costMs": {
+        "anime4k": 13,
+        "anime1080p": 5,
+        "none4k": 3,
+        "none1080p": 2
+       },
+       "passes": [
+        "scene(MSAA4)",
+        "normals(override, full res)",
+        "characterMask(layer 2, ½ res)",
+        "edges(custom TSL)",
+        "dof(pmndrs port)",
+        "merged(bloom(mipmap 8)+hueSaturation+brightnessContrast(sRGB)+toneMapping()+vignette+grain+anime(custom TSL))",
+        "chromaticAberration(custom TSL)"
+       ],
+       "ssim": {
+        "grain": 0.9485,
+        "noGrain": 0.9842
+       },
+       "views4Ms": 6
+      }
+     },
+     "kind": "clean"
+    }
+   ],
+   "incidents": [],
+   "failure": null,
+   "ok": true,
+   "allLoadsMatch": true
+  },
+  "backends": {
+   "query": "mode=backends&renderer=webgpu",
+   "canonical": "ab09a51fac914393",
+   "pinned": true,
+   "loads": [
+    {
+     "load": 1,
+     "label": "load 1",
+     "ok": true,
+     "digest": "ab09a51fac914393",
+     "match": true,
+     "differ": [],
+     "verdicts": {
+      "noErrors": true,
+      "notTimedOut": true,
+      "backend": true,
+      "webgpuBackend": true,
+      "distinctFrames": true
+     },
+     "ms": 2759,
+     "wall": {
+      "start": 1798308651131,
+      "end": 1798308653890
+     },
+     "gpuLoad": {
+      "samples": 6,
+      "gpuUtil": {
+       "min": 0,
+       "median": 0,
+       "max": 54
+      },
+      "seen": {
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 3.1,
+       "node:node": 126.7,
+       "python:python": 0,
+       "browser:Microsoft Edge": 1,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 0.3,
+       "harness:CinematicsSpike": 3.5,
+       "webkit:com.apple.WebKit.GPU": 55.9,
+       "webkit:com.apple.WebKit.WebContent": 133.2
+      },
+      "first": {
+       "at": 1798308637345,
+       "gpuUtil": 0,
+       "processes": [
+        "harness:CinematicsSpike 1.1%",
+        "webkit:com.apple.WebKit.GPU 9.6%",
+        "webkit:com.apple.WebKit.WebContent 101%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 3.1%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798308652366,
+       "gpuUtil": 32,
+       "processes": [
+        "node:node 105%",
+        "node:node 100%",
+        "node:node 98.8%",
+        "node:node 100.2%",
+        "node:node 110.7%",
+        "node:node 112.6%",
+        "node:node 100.7%",
+        "node:node 106%",
+        "harness:CinematicsSpike 3.5%",
+        "webkit:com.apple.WebKit.GPU 20.2%",
+        "webkit:com.apple.WebKit.WebContent 111.9%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     },
+     "underLoad": {
+      "loaded": false,
+      "why": "quiet"
+     },
+     "errors": [],
+     "timedOut": false,
+     "size": [
+      1280,
+      720
+     ],
+     "stillMsWithRead": 38,
+     "kind": "clean"
+    },
+    {
+     "load": 2,
+     "label": "load 2",
+     "ok": true,
+     "digest": "ab09a51fac914393",
+     "match": true,
+     "differ": [],
+     "verdicts": {
+      "noErrors": true,
+      "notTimedOut": true,
+      "backend": true,
+      "webgpuBackend": true,
+      "distinctFrames": true
+     },
+     "ms": 2743,
+     "wall": {
+      "start": 1798308653891,
+      "end": 1798308656634
+     },
+     "gpuLoad": {
+      "samples": 6,
+      "gpuUtil": {
+       "min": 0,
+       "median": 32,
+       "max": 54
+      },
+      "seen": {
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 1.3,
+       "node:node": 126.7,
+       "python:python": 0,
+       "browser:Microsoft Edge": 1,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 0.3,
+       "harness:CinematicsSpike": 3.5,
+       "webkit:com.apple.WebKit.GPU": 55.9,
+       "webkit:com.apple.WebKit.WebContent": 133.2
+      },
+      "first": {
+       "at": 1798308640345,
+       "gpuUtil": 0,
+       "processes": [
+        "browser:Microsoft Edge 1%",
+        "webkit:com.apple.WebKit.GPU 5.1%",
+        "webkit:com.apple.WebKit.WebContent 101.1%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1.3%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798308655360,
+       "gpuUtil": 33,
+       "processes": [
+        "node:node 99.5%",
+        "node:node 106.3%",
+        "node:node 102.5%",
+        "node:node 100.7%",
+        "node:node 101.2%",
+        "node:node 99.7%",
+        "node:node 98.6%",
+        "node:node 101.9%",
+        "harness:CinematicsSpike 2.1%",
+        "webkit:com.apple.WebKit.GPU 10.3%",
+        "webkit:com.apple.WebKit.WebContent 110.5%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     },
+     "underLoad": {
+      "loaded": false,
+      "why": "quiet"
+     },
+     "errors": [],
+     "timedOut": false,
+     "size": [
+      1280,
+      720
+     ],
+     "stillMsWithRead": 37,
+     "kind": "clean"
+    },
+    {
+     "load": 3,
+     "label": "load 3",
+     "ok": true,
+     "digest": "ab09a51fac914393",
+     "match": true,
+     "differ": [],
+     "verdicts": {
+      "noErrors": true,
+      "notTimedOut": true,
+      "backend": true,
+      "webgpuBackend": true,
+      "distinctFrames": true
+     },
+     "ms": 2742,
+     "wall": {
+      "start": 1798308656634,
+      "end": 1798308659376
+     },
+     "gpuLoad": {
+      "samples": 6,
+      "gpuUtil": {
+       "min": 0,
+       "median": 32,
+       "max": 54
+      },
+      "seen": {
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 1,
+       "node:node": 126.7,
+       "python:python": 0,
+       "browser:Microsoft Edge": 0.2,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 0.3,
+       "harness:CinematicsSpike": 3.5,
+       "webkit:com.apple.WebKit.GPU": 55.9,
+       "webkit:com.apple.WebKit.WebContent": 133.2
+      },
+      "first": {
+       "at": 1798308643357,
+       "gpuUtil": 0,
+       "processes": [
+        "harness:CinematicsSpike 1.7%",
+        "webkit:com.apple.WebKit.GPU 11.9%",
+        "webkit:com.apple.WebKit.WebContent 91.8%",
+        "node:node 110.2%",
+        "node:node 125.1%",
+        "node:node 110.8%",
+        "node:node 111.6%",
+        "node:node 113.9%",
+        "node:node 126.7%",
+        "node:node 121.5%",
+        "node:node 107.5%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798308658365,
+       "gpuUtil": 31,
+       "processes": [
+        "node:node 101.1%",
+        "node:node 101.6%",
+        "node:node 106.4%",
+        "node:node 99.7%",
+        "node:node 100.7%",
+        "node:node 101.1%",
+        "node:node 100.8%",
+        "node:node 100%",
+        "harness:CinematicsSpike 1.5%",
+        "webkit:com.apple.WebKit.GPU 10.3%",
+        "webkit:com.apple.WebKit.WebContent 100.7%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     },
+     "underLoad": {
+      "loaded": false,
+      "why": "quiet"
+     },
+     "errors": [],
+     "timedOut": false,
+     "size": [
+      1280,
+      720
+     ],
+     "stillMsWithRead": 37,
+     "kind": "clean"
+    }
+   ],
+   "incidents": [],
+   "failure": null,
+   "ok": true,
+   "allLoadsMatch": true
+  },
+  "frames": {
+   "query": "mode=frames&renderer=webgpu&canon=wkwebview-scheme-webgpu",
+   "canonical": "9c93c5f6ae6c43ea",
+   "pinned": true,
+   "loads": [
+    {
+     "load": 1,
+     "label": "load 1",
+     "ok": true,
+     "digest": "9c93c5f6ae6c43ea",
+     "match": true,
+     "differ": [],
+     "verdicts": {
+      "particlesSameAsHeadless": true,
+      "particlesDrawnByHost": true,
+      "particlesDistinctFrames": true,
+      "restoredSame": true,
+      "filmTwiceIdentical": true,
+      "stillMatchesCanvas": true,
+      "viewDrawsAfterStill": true,
+      "readbackHasContent": true,
+      "exportAfterStillSame": true,
+      "alphaPremultiplied": true,
+      "noErrors": true,
+      "backend": true,
+      "notTimedOut": true
+     },
+     "ms": 47754,
+     "wall": {
+      "start": 1798308659376,
+      "end": 1798308707130
+     },
+     "gpuLoad": {
+      "samples": 21,
+      "gpuUtil": {
+       "min": 0,
+       "median": 33,
+       "max": 54
+      },
+      "seen": {
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 2.2,
+       "node:node": 122.2,
+       "python:python": 0,
+       "browser:Microsoft Edge": 1.7,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 0.4,
+       "harness:CinematicsSpike": 3.6,
+       "webkit:com.apple.WebKit.GPU": 55.9,
+       "webkit:com.apple.WebKit.WebContent": 141.4
+      },
+      "first": {
+       "at": 1798308646360,
+       "gpuUtil": 0,
+       "processes": [
+        "harness:CinematicsSpike 1.1%",
+        "webkit:com.apple.WebKit.WebContent 93.1%",
+        "node:node 100.1%",
+        "node:node 101.9%",
+        "node:node 122.2%",
+        "node:node 100.5%",
+        "node:node 98.5%",
+        "node:node 101.9%",
+        "node:node 98.8%",
+        "node:node 103.9%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798308706369,
+       "gpuUtil": 32,
+       "processes": [
+        "harness:CinematicsSpike 1.8%",
+        "webkit:com.apple.WebKit.GPU 12.2%",
+        "webkit:com.apple.WebKit.WebContent 106.2%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 2.2%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     },
+     "underLoad": {
+      "loaded": false,
+      "why": "quiet"
+     },
+     "errors": [],
+     "timedOut": false,
+     "particles": {
+      "final": "1872a15325ce202f",
+      "distinctFrames": 361,
+      "batch": {
+       "batches": 3,
+       "particles": 1149,
+       "renderer": "three.quarks/webgpu"
+      }
+     },
+     "film": {
+      "frames": 1080,
+      "first": {
+       "audioBytes": 8640044,
+       "audioHash": "905c8e7b",
+       "backend": "webgpu",
+       "check": null,
+       "digest": "7523da6e226d435e",
+       "distinct": 1080,
+       "fps": [
+        24,
+        1
+       ],
+       "frames": 1080,
+       "framesPerSecond": 85.34,
+       "height": 1080,
+       "ms": {
+        "audio": 815,
+        "begin": 272,
+        "end": 0,
+        "readback": 3407,
+        "render": 2828,
+        "total": 12656,
+        "wait": 2
+       },
+       "perFrameMs": {
+        "readback": 3.15,
+        "render": 2.62,
+        "total": 11.72,
+        "wait": 0
+       },
+       "seconds": 45,
+       "steamDrawn": true,
+       "steps": 2700,
+       "width": 1920,
+       "worldDigest": "f9eeb03667fd28ef"
+      },
+      "second": {
+       "audioBytes": 8640044,
+       "audioHash": "905c8e7b",
+       "backend": "webgpu",
+       "check": null,
+       "digest": "7523da6e226d435e",
+       "distinct": 1080,
+       "fps": [
+        24,
+        1
+       ],
+       "frames": 1080,
+       "framesPerSecond": 84.96,
+       "height": 1080,
+       "ms": {
+        "audio": 801,
+        "begin": 364,
+        "end": 0,
+        "readback": 3404,
+        "render": 2792,
+        "total": 12712,
+        "wait": 1
+       },
+       "perFrameMs": {
+        "readback": 3.15,
+        "render": 2.59,
+        "total": 11.77,
+        "wait": 0
+       },
+       "seconds": 45,
+       "steamDrawn": true,
+       "steps": 2700,
+       "width": 1920,
+       "worldDigest": "f9eeb03667fd28ef"
+      },
+      "framesDiffer": [],
+      "odd": []
+     },
+     "still": {
+      "differ": 0,
+      "repeats": true,
+      "viewAfter": [
+       1280,
+       720
+      ],
+      "viewFollows": true,
+      "viewChanged": 0.9697,
+      "viewContent": 1
+     },
+     "readback": {
+      "4k": {
+       "afterFrameMs": {
+        "median": 8,
+        "min": 8,
+        "n": 30,
+        "p95": 10
+       },
+       "content": 1,
+       "exportLoopMs": {
+        "median": 9,
+        "min": 7,
+        "n": 30,
+        "p95": 11
+       },
+       "hash": "39056bc3a144311e",
+       "renderMs": {
+        "median": 4,
+        "min": 3,
+        "n": 30,
+        "p95": 12
+       }
+      },
+      "1080p": {
+       "afterFrameMs": {
+        "median": 2,
+        "min": 2,
+        "n": 30,
+        "p95": 3
+       },
+       "content": 1,
+       "exportLoopMs": {
+        "median": 2,
+        "min": 2,
+        "n": 30,
+        "p95": 4
+       },
+       "hash": "a1ce1bbe8c447951",
+       "renderMs": {
+        "median": 3,
+        "min": 2,
+        "n": 30,
+        "p95": 5
+       }
+      },
+      "1366x768": {
+       "afterFrameMs": {
+        "median": 2,
+        "min": 1,
+        "n": 30,
+        "p95": 6
+       },
+       "content": 1,
+       "exportLoopMs": {
+        "median": 2,
+        "min": 1,
+        "n": 30,
+        "p95": 5
+       },
+       "hash": "0ad1fa4f77e52645",
+       "renderMs": {
+        "median": 3,
+        "min": 2,
+        "n": 30,
+        "p95": 5
+       }
+      },
+      "still640": {
+       "content": 1
+      }
+     },
+     "alpha": {
+      "clearCorner": [
+       127,
+       0,
+       0,
+       128
+      ],
+      "raw": [
+       127,
+       0,
+       0,
+       128
+      ],
+      "toImageRGBA": [
+       253,
+       0,
+       0,
+       128
+      ]
+     },
+     "kind": "clean"
+    },
+    {
+     "load": 2,
+     "label": "load 2",
+     "ok": true,
+     "digest": "9c93c5f6ae6c43ea",
+     "match": true,
+     "differ": [],
+     "verdicts": {
+      "particlesSameAsHeadless": true,
+      "particlesDrawnByHost": true,
+      "particlesDistinctFrames": true,
+      "restoredSame": true,
+      "filmTwiceIdentical": true,
+      "stillMatchesCanvas": true,
+      "viewDrawsAfterStill": true,
+      "readbackHasContent": true,
+      "exportAfterStillSame": true,
+      "alphaPremultiplied": true,
+      "noErrors": true,
+      "backend": true,
+      "notTimedOut": true
+     },
+     "ms": 48551,
+     "wall": {
+      "start": 1798308707131,
+      "end": 1798308755682
+     },
+     "gpuLoad": {
+      "samples": 21,
+      "gpuUtil": {
+       "min": 13,
+       "median": 33,
+       "max": 43
+      },
+      "seen": {
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 2.2,
+       "node:node": 128.7,
+       "python:python": 0,
+       "browser:Microsoft Edge": 1.1,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 0.6,
+       "harness:CinematicsSpike": 3.6,
+       "webkit:com.apple.WebKit.GPU": 60,
+       "webkit:com.apple.WebKit.WebContent": 142.5
+      },
+      "first": {
+       "at": 1798308694366,
+       "gpuUtil": 33,
+       "processes": [
+        "harness:CinematicsSpike 1.9%",
+        "webkit:com.apple.WebKit.GPU 45.4%",
+        "webkit:com.apple.WebKit.WebContent 93.6%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1.5%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798308754394,
+       "gpuUtil": 40,
+       "processes": [
+        "harness:CinematicsSpike 1.7%",
+        "webkit:com.apple.WebKit.GPU 24.7%",
+        "webkit:com.apple.WebKit.WebContent 91.1%",
+        "node:node 90.3%",
+        "node:node 87.2%",
+        "node:node 88.8%",
+        "node:node 91.2%",
+        "node:node 88.6%",
+        "node:node 88.7%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1.3%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     },
+     "underLoad": {
+      "loaded": false,
+      "why": "quiet"
+     },
+     "errors": [],
+     "timedOut": false,
+     "particles": {
+      "final": "1872a15325ce202f",
+      "distinctFrames": 361,
+      "batch": {
+       "batches": 3,
+       "particles": 1149,
+       "renderer": "three.quarks/webgpu"
+      }
+     },
+     "film": {
+      "frames": 1080,
+      "first": {
+       "audioBytes": 8640044,
+       "audioHash": "905c8e7b",
+       "backend": "webgpu",
+       "check": null,
+       "digest": "7523da6e226d435e",
+       "distinct": 1080,
+       "fps": [
+        24,
+        1
+       ],
+       "frames": 1080,
+       "framesPerSecond": 84.75,
+       "height": 1080,
+       "ms": {
+        "audio": 801,
+        "begin": 270,
+        "end": 0,
+        "readback": 3483,
+        "render": 2860,
+        "total": 12743,
+        "wait": 1
+       },
+       "perFrameMs": {
+        "readback": 3.23,
+        "render": 2.65,
+        "total": 11.8,
+        "wait": 0
+       },
+       "seconds": 45,
+       "steamDrawn": true,
+       "steps": 2700,
+       "width": 1920,
+       "worldDigest": "f9eeb03667fd28ef"
+      },
+      "second": {
+       "audioBytes": 8640044,
+       "audioHash": "905c8e7b",
+       "backend": "webgpu",
+       "check": null,
+       "digest": "7523da6e226d435e",
+       "distinct": 1080,
+       "fps": [
+        24,
+        1
+       ],
+       "frames": 1080,
+       "framesPerSecond": 84.26,
+       "height": 1080,
+       "ms": {
+        "audio": 871,
+        "begin": 323,
+        "end": 0,
+        "readback": 3426,
+        "render": 2869,
+        "total": 12818,
+        "wait": 1
+       },
+       "perFrameMs": {
+        "readback": 3.17,
+        "render": 2.66,
+        "total": 11.87,
+        "wait": 0
+       },
+       "seconds": 45,
+       "steamDrawn": true,
+       "steps": 2700,
+       "width": 1920,
+       "worldDigest": "f9eeb03667fd28ef"
+      },
+      "framesDiffer": [],
+      "odd": []
+     },
+     "still": {
+      "differ": 0,
+      "repeats": true,
+      "viewAfter": [
+       1280,
+       720
+      ],
+      "viewFollows": true,
+      "viewChanged": 0.9697,
+      "viewContent": 1
+     },
+     "readback": {
+      "4k": {
+       "afterFrameMs": {
+        "median": 8,
+        "min": 7,
+        "n": 30,
+        "p95": 11
+       },
+       "content": 1,
+       "exportLoopMs": {
+        "median": 13,
+        "min": 8,
+        "n": 30,
+        "p95": 38
+       },
+       "hash": "39056bc3a144311e",
+       "renderMs": {
+        "median": 6,
+        "min": 4,
+        "n": 30,
+        "p95": 7
+       }
+      },
+      "1080p": {
+       "afterFrameMs": {
+        "median": 3,
+        "min": 2,
+        "n": 30,
+        "p95": 3
+       },
+       "content": 1,
+       "exportLoopMs": {
+        "median": 2,
+        "min": 1,
+        "n": 30,
+        "p95": 4
+       },
+       "hash": "a1ce1bbe8c447951",
+       "renderMs": {
+        "median": 3,
+        "min": 2,
+        "n": 30,
+        "p95": 4
+       }
+      },
+      "1366x768": {
+       "afterFrameMs": {
+        "median": 1,
+        "min": 1,
+        "n": 30,
+        "p95": 5
+       },
+       "content": 1,
+       "exportLoopMs": {
+        "median": 2,
+        "min": 1,
+        "n": 30,
+        "p95": 38
+       },
+       "hash": "0ad1fa4f77e52645",
+       "renderMs": {
+        "median": 3,
+        "min": 2,
+        "n": 30,
+        "p95": 22
+       }
+      },
+      "still640": {
+       "content": 1
+      }
+     },
+     "alpha": {
+      "clearCorner": [
+       127,
+       0,
+       0,
+       128
+      ],
+      "raw": [
+       127,
+       0,
+       0,
+       128
+      ],
+      "toImageRGBA": [
+       253,
+       0,
+       0,
+       128
+      ]
+     },
+     "kind": "clean"
+    }
+   ],
+   "incidents": [],
+   "failure": null,
+   "ok": true,
+   "allLoadsMatch": true
+  },
+  "post": {
+   "query": "mode=post&renderer=webgpu",
+   "canonical": "e3daf71fb53b46f7",
+   "pinned": true,
+   "loads": [
+    {
+     "load": 1,
+     "label": "load 1",
+     "ok": true,
+     "digest": "e3daf71fb53b46f7",
+     "match": true,
+     "differ": [],
+     "verdicts": {
+      "noErrors": true,
+      "notTimedOut": true,
+      "backend": true,
+      "webgpuBackend": true,
+      "exportsIdentical": true,
+      "exportsDistinct": true,
+      "notFlat": true,
+      "looksFirstEqualsAgain": true,
+      "mask": true
+     },
+     "ms": 8806,
+     "wall": {
+      "start": 1798308755682,
+      "end": 1798308764488
+     },
+     "gpuLoad": {
+      "samples": 8,
+      "gpuUtil": {
+       "min": 23,
+       "median": 37,
+       "max": 44
+      },
+      "seen": {
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 2,
+       "node:node": 103.1,
+       "python:python": 0,
+       "browser:Microsoft Edge": 0.5,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 0.3,
+       "harness:CinematicsSpike": 2,
+       "webkit:com.apple.WebKit.GPU": 45.2,
+       "webkit:com.apple.WebKit.WebContent": 124.4
+      },
+      "first": {
+       "at": 1798308742389,
+       "gpuUtil": 31,
+       "processes": [
+        "harness:CinematicsSpike 1.8%",
+        "webkit:com.apple.WebKit.GPU 44.8%",
+        "webkit:com.apple.WebKit.WebContent 96.2%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 2%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798308763401,
+       "gpuUtil": 44,
+       "processes": [
+        "node:node 103.1%",
+        "node:node 95.1%",
+        "node:node 95.8%",
+        "node:node 93.3%",
+        "node:node 98.5%",
+        "node:node 98.7%",
+        "webkit:com.apple.WebKit.GPU 37.5%",
+        "webkit:com.apple.WebKit.WebContent 124.4%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1.1%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     },
+     "underLoad": {
+      "loaded": false,
+      "why": "quiet"
+     },
+     "errors": [],
+     "timedOut": false,
+     "stack": "i",
+     "size": [
+      1920,
+      1080
+     ],
+     "costMs": {
+      "anime": 17,
+      "none": 3
+     },
+     "mask": {
+      "pixels": 334,
+      "share": 0.00016,
+      "hidden": 11,
+      "objects": [
+       "Face_(merged)(Clone)_1:N00_000_00_EyeIris_00_EYE (Instance)",
+       "Face_(merged)(Clone)_2:N00_000_00_EyeHighlight_00_EYE (Instance)",
+       "Face_(merged)(Clone)_5:N00_000_00_FaceBrow_00_FACE (Instance)",
+       "Face_(merged)(Clone)_6:N00_000_00_FaceEyelash_00_FACE (Instance)",
+       "Face_(merged)(Clone)_7:N00_000_00_FaceEyeline_00_FACE (Instance)",
+       "LineSegments:LineBasicMaterial"
+      ]
+     },
+     "looks": {
+      "anime": {
+       "again": "def4f12b",
+       "colours": 4096,
+       "firstEqualsAgain": true,
+       "hash": "def4f12b",
+       "lumaStd": 61.36,
+       "newPipeline": false,
+       "passes": [
+        "scene(MSAA4)",
+        "normals(override, full res)",
+        "characterMask(layer 2, ½ res)",
+        "edges(custom TSL)",
+        "dof(pmndrs port)",
+        "merged(bloom(mipmap 8)+hueSaturation+brightnessContrast(sRGB)+toneMapping()+vignette+grain+anime(custom TSL))",
+        "chromaticAberration(custom TSL)"
+       ]
+      },
+      "animeLut": {
+       "again": "cb64d189",
+       "colours": 4096,
+       "firstEqualsAgain": true,
+       "hash": "cb64d189",
+       "lumaStd": 65.18,
+       "newPipeline": true,
+       "passes": [
+        "scene(MSAA4)",
+        "normals(override, full res)",
+        "characterMask(layer 2, ½ res)",
+        "edges(custom TSL)",
+        "dof(pmndrs port)",
+        "merged(bloom(mipmap 8)+hueSaturation+brightnessContrast(sRGB)+lut3D(sRGB)+toneMapping()+vignette+grain+anime(custom TSL))",
+        "chromaticAberration(custom TSL)"
+       ]
+      },
+      "animeLut85": {
+       "again": "6044d2c2",
+       "colours": 4096,
+       "firstEqualsAgain": true,
+       "hash": "6044d2c2",
+       "lumaStd": 64.59,
+       "newPipeline": false,
+       "passes": [
+        "scene(MSAA4)",
+        "normals(override, full res)",
+        "characterMask(layer 2, ½ res)",
+        "edges(custom TSL)",
+        "dof(pmndrs port)",
+        "merged(bloom(mipmap 8)+hueSaturation+brightnessContrast(sRGB)+lut3D(sRGB)+toneMapping()+vignette+grain+anime(custom TSL))",
+        "chromaticAberration(custom TSL)"
+       ]
+      },
+      "animeNoGrain": {
+       "again": "b30da81a",
+       "colours": 4096,
+       "firstEqualsAgain": true,
+       "hash": "b30da81a",
+       "lumaStd": 61.43,
+       "newPipeline": false,
+       "passes": [
+        "scene(MSAA4)",
+        "normals(override, full res)",
+        "characterMask(layer 2, ½ res)",
+        "edges(custom TSL)",
+        "dof(pmndrs port)",
+        "merged(bloom(mipmap 8)+hueSaturation+brightnessContrast(sRGB)+toneMapping()+vignette+grain+anime(custom TSL))",
+        "chromaticAberration(custom TSL)"
+       ]
+      },
+      "animeOverlays": {
+       "again": "dff2acaa",
+       "colours": 4096,
+       "firstEqualsAgain": true,
+       "hash": "dff2acaa",
+       "lumaStd": 62.17,
+       "newPipeline": false,
+       "passes": [
+        "scene(MSAA4)",
+        "normals(override, full res)",
+        "characterMask(layer 2, ½ res)",
+        "edges(custom TSL)",
+        "dof(pmndrs port)",
+        "merged(bloom(mipmap 8)+hueSaturation+brightnessContrast(sRGB)+toneMapping()+vignette+grain+anime(custom TSL))",
+        "chromaticAberration(custom TSL)"
+       ]
+      },
+      "animeShallow": {
+       "again": "d6e416d2",
+       "colours": 4096,
+       "firstEqualsAgain": true,
+       "hash": "d6e416d2",
+       "lumaStd": 59.64,
+       "newPipeline": false,
+       "passes": [
+        "scene(MSAA4)",
+        "normals(override, full res)",
+        "characterMask(layer 2, ½ res)",
+        "edges(custom TSL)",
+        "dof(pmndrs port)",
+        "merged(bloom(mipmap 8)+hueSaturation+brightnessContrast(sRGB)+toneMapping()+vignette+grain+anime(custom TSL))",
+        "chromaticAberration(custom TSL)"
+       ]
+      },
+      "clean": {
+       "again": "e2d768a3",
+       "colours": 3799,
+       "firstEqualsAgain": true,
+       "hash": "e2d768a3",
+       "lumaStd": 62.99,
+       "newPipeline": true,
+       "passes": [
+        "scene(MSAA4)",
+        "merged(bloom(mipmap 8)+toneMapping())"
+       ]
+      },
+      "none": {
+       "again": "327bdd16",
+       "colours": 2865,
+       "firstEqualsAgain": true,
+       "hash": "327bdd16",
+       "lumaStd": 63.4,
+       "newPipeline": true,
+       "passes": []
+      }
+     },
+     "kind": "clean"
+    },
+    {
+     "load": 2,
+     "label": "load 2",
+     "ok": true,
+     "digest": "e3daf71fb53b46f7",
+     "match": true,
+     "differ": [],
+     "verdicts": {
+      "noErrors": true,
+      "notTimedOut": true,
+      "backend": true,
+      "webgpuBackend": true,
+      "exportsIdentical": true,
+      "exportsDistinct": true,
+      "notFlat": true,
+      "looksFirstEqualsAgain": true,
+      "mask": true
+     },
+     "ms": 6982,
+     "wall": {
+      "start": 1798308764489,
+      "end": 1798308771471
+     },
+     "gpuLoad": {
+      "samples": 7,
+      "gpuUtil": {
+       "min": 23,
+       "median": 40,
+       "max": 48
+      },
+      "seen": {
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 3,
+       "node:node": 110.2,
+       "python:python": 0,
+       "browser:Microsoft Edge": 2,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 0.2,
+       "harness:CinematicsSpike": 2,
+       "webkit:com.apple.WebKit.GPU": 37.5,
+       "webkit:com.apple.WebKit.WebContent": 124.4
+      },
+      "first": {
+       "at": 1798308751578,
+       "gpuUtil": 37,
+       "processes": [
+        "harness:CinematicsSpike 2%",
+        "webkit:com.apple.WebKit.GPU 34.4%",
+        "webkit:com.apple.WebKit.WebContent 50.1%",
+        "node:node 46.9%",
+        "node:node 45.2%",
+        "node:node 43.3%",
+        "node:node 43.2%",
+        "node:node 46.6%",
+        "node:node 61%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798308769393,
+       "gpuUtil": 29,
+       "processes": [
+        "node:node 102.9%",
+        "node:node 102.7%",
+        "node:node 99.9%",
+        "node:node 110.2%",
+        "node:node 101.2%",
+        "node:node 104.4%",
+        "harness:CinematicsSpike 1.3%",
+        "webkit:com.apple.WebKit.GPU 11.1%",
+        "webkit:com.apple.WebKit.WebContent 118.7%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     },
+     "underLoad": {
+      "loaded": false,
+      "why": "quiet"
+     },
+     "errors": [],
+     "timedOut": false,
+     "stack": "i",
+     "size": [
+      1920,
+      1080
+     ],
+     "costMs": {
+      "anime": 4,
+      "none": 3
+     },
+     "mask": {
+      "pixels": 334,
+      "share": 0.00016,
+      "hidden": 11,
+      "objects": [
+       "Face_(merged)(Clone)_1:N00_000_00_EyeIris_00_EYE (Instance)",
+       "Face_(merged)(Clone)_2:N00_000_00_EyeHighlight_00_EYE (Instance)",
+       "Face_(merged)(Clone)_5:N00_000_00_FaceBrow_00_FACE (Instance)",
+       "Face_(merged)(Clone)_6:N00_000_00_FaceEyelash_00_FACE (Instance)",
+       "Face_(merged)(Clone)_7:N00_000_00_FaceEyeline_00_FACE (Instance)",
+       "LineSegments:LineBasicMaterial"
+      ]
+     },
+     "looks": {
+      "anime": {
+       "again": "def4f12b",
+       "colours": 4096,
+       "firstEqualsAgain": true,
+       "hash": "def4f12b",
+       "lumaStd": 61.36,
+       "newPipeline": false,
+       "passes": [
+        "scene(MSAA4)",
+        "normals(override, full res)",
+        "characterMask(layer 2, ½ res)",
+        "edges(custom TSL)",
+        "dof(pmndrs port)",
+        "merged(bloom(mipmap 8)+hueSaturation+brightnessContrast(sRGB)+toneMapping()+vignette+grain+anime(custom TSL))",
+        "chromaticAberration(custom TSL)"
+       ]
+      },
+      "animeLut": {
+       "again": "cb64d189",
+       "colours": 4096,
+       "firstEqualsAgain": true,
+       "hash": "cb64d189",
+       "lumaStd": 65.18,
+       "newPipeline": true,
+       "passes": [
+        "scene(MSAA4)",
+        "normals(override, full res)",
+        "characterMask(layer 2, ½ res)",
+        "edges(custom TSL)",
+        "dof(pmndrs port)",
+        "merged(bloom(mipmap 8)+hueSaturation+brightnessContrast(sRGB)+lut3D(sRGB)+toneMapping()+vignette+grain+anime(custom TSL))",
+        "chromaticAberration(custom TSL)"
+       ]
+      },
+      "animeLut85": {
+       "again": "6044d2c2",
+       "colours": 4096,
+       "firstEqualsAgain": true,
+       "hash": "6044d2c2",
+       "lumaStd": 64.59,
+       "newPipeline": false,
+       "passes": [
+        "scene(MSAA4)",
+        "normals(override, full res)",
+        "characterMask(layer 2, ½ res)",
+        "edges(custom TSL)",
+        "dof(pmndrs port)",
+        "merged(bloom(mipmap 8)+hueSaturation+brightnessContrast(sRGB)+lut3D(sRGB)+toneMapping()+vignette+grain+anime(custom TSL))",
+        "chromaticAberration(custom TSL)"
+       ]
+      },
+      "animeNoGrain": {
+       "again": "b30da81a",
+       "colours": 4096,
+       "firstEqualsAgain": true,
+       "hash": "b30da81a",
+       "lumaStd": 61.43,
+       "newPipeline": false,
+       "passes": [
+        "scene(MSAA4)",
+        "normals(override, full res)",
+        "characterMask(layer 2, ½ res)",
+        "edges(custom TSL)",
+        "dof(pmndrs port)",
+        "merged(bloom(mipmap 8)+hueSaturation+brightnessContrast(sRGB)+toneMapping()+vignette+grain+anime(custom TSL))",
+        "chromaticAberration(custom TSL)"
+       ]
+      },
+      "animeOverlays": {
+       "again": "dff2acaa",
+       "colours": 4096,
+       "firstEqualsAgain": true,
+       "hash": "dff2acaa",
+       "lumaStd": 62.17,
+       "newPipeline": false,
+       "passes": [
+        "scene(MSAA4)",
+        "normals(override, full res)",
+        "characterMask(layer 2, ½ res)",
+        "edges(custom TSL)",
+        "dof(pmndrs port)",
+        "merged(bloom(mipmap 8)+hueSaturation+brightnessContrast(sRGB)+toneMapping()+vignette+grain+anime(custom TSL))",
+        "chromaticAberration(custom TSL)"
+       ]
+      },
+      "animeShallow": {
+       "again": "d6e416d2",
+       "colours": 4096,
+       "firstEqualsAgain": true,
+       "hash": "d6e416d2",
+       "lumaStd": 59.64,
+       "newPipeline": false,
+       "passes": [
+        "scene(MSAA4)",
+        "normals(override, full res)",
+        "characterMask(layer 2, ½ res)",
+        "edges(custom TSL)",
+        "dof(pmndrs port)",
+        "merged(bloom(mipmap 8)+hueSaturation+brightnessContrast(sRGB)+toneMapping()+vignette+grain+anime(custom TSL))",
+        "chromaticAberration(custom TSL)"
+       ]
+      },
+      "clean": {
+       "again": "e2d768a3",
+       "colours": 3799,
+       "firstEqualsAgain": true,
+       "hash": "e2d768a3",
+       "lumaStd": 62.99,
+       "newPipeline": true,
+       "passes": [
+        "scene(MSAA4)",
+        "merged(bloom(mipmap 8)+toneMapping())"
+       ]
+      },
+      "none": {
+       "again": "327bdd16",
+       "colours": 2865,
+       "firstEqualsAgain": true,
+       "hash": "327bdd16",
+       "lumaStd": 63.4,
+       "newPipeline": true,
+       "passes": []
+      }
+     },
+     "kind": "clean"
+    }
+   ],
+   "incidents": [],
+   "failure": null,
+   "ok": true,
+   "allLoadsMatch": true
+  },
+  "coverage": {
+   "query": "mode=coverage&renderer=webgpu",
+   "canonical": "f168e7e32a8aabef",
+   "pinned": true,
+   "loads": [
+    {
+     "load": 1,
+     "label": "load 1",
+     "ok": true,
+     "digest": "f168e7e32a8aabef",
+     "match": true,
+     "differ": [],
+     "verdicts": {
+      "noErrors": true,
+      "notTimedOut": true,
+      "backend": true,
+      "sameFromSnapshots": true,
+      "no180Issues": true,
+      "thumbnails": true
+     },
+     "ms": 5285,
+     "wall": {
+      "start": 1798308771472,
+      "end": 1798308776757
+     },
+     "gpuLoad": {
+      "samples": 7,
+      "gpuUtil": {
+       "min": 23,
+       "median": 41,
+       "max": 49
+      },
+      "seen": {
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 3,
+       "node:node": 119.7,
+       "python:python": 0,
+       "browser:Microsoft Edge": 2,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 0.4,
+       "harness:CinematicsSpike": 7.6,
+       "webkit:com.apple.WebKit.GPU": 37.5,
+       "webkit:com.apple.WebKit.WebContent": 124.4
+      },
+      "first": {
+       "at": 1798308757399,
+       "gpuUtil": 40,
+       "processes": [
+        "node:node 91.2%",
+        "node:node 89.2%",
+        "node:node 89.3%",
+        "node:node 89.9%",
+        "node:node 92.7%",
+        "node:node 91.9%",
+        "harness:CinematicsSpike 1.4%",
+        "webkit:com.apple.WebKit.GPU 9.5%",
+        "webkit:com.apple.WebKit.WebContent 90.3%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1.1%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798308775398,
+       "gpuUtil": 41,
+       "processes": [
+        "node:node 112.3%",
+        "node:node 119.7%",
+        "node:node 106.6%",
+        "node:node 104.7%",
+        "node:node 113.2%",
+        "node:node 108.6%",
+        "harness:CinematicsSpike 1%",
+        "webkit:com.apple.WebKit.GPU 5.7%",
+        "webkit:com.apple.WebKit.WebContent 100.6%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     },
+     "underLoad": {
+      "loaded": false,
+      "why": "quiet"
+     },
+     "errors": [],
+     "timedOut": false,
+     "shots": 11,
+     "sequenceHash": "00aa93b391faab2e",
+     "restoredInReverse": 10,
+     "kind": "clean"
+    },
+    {
+     "load": 2,
+     "label": "load 2",
+     "ok": true,
+     "digest": "f168e7e32a8aabef",
+     "match": true,
+     "differ": [],
+     "verdicts": {
+      "noErrors": true,
+      "notTimedOut": true,
+      "backend": true,
+      "sameFromSnapshots": true,
+      "no180Issues": true,
+      "thumbnails": true
+     },
+     "ms": 5269,
+     "wall": {
+      "start": 1798308776757,
+      "end": 1798308782026
+     },
+     "gpuLoad": {
+      "samples": 7,
+      "gpuUtil": {
+       "min": 29,
+       "median": 44,
+       "max": 53
+      },
+      "seen": {
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 3,
+       "node:node": 119.7,
+       "python:python": 0,
+       "browser:Microsoft Edge": 2,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 0.4,
+       "harness:CinematicsSpike": 7.6,
+       "webkit:com.apple.WebKit.GPU": 40.1,
+       "webkit:com.apple.WebKit.WebContent": 148.8
+      },
+      "first": {
+       "at": 1798308763401,
+       "gpuUtil": 44,
+       "processes": [
+        "node:node 103.1%",
+        "node:node 95.1%",
+        "node:node 95.8%",
+        "node:node 93.3%",
+        "node:node 98.5%",
+        "node:node 98.7%",
+        "webkit:com.apple.WebKit.GPU 37.5%",
+        "webkit:com.apple.WebKit.WebContent 124.4%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1.1%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798308781401,
+       "gpuUtil": 38,
+       "processes": [
+        "node:node 101.3%",
+        "node:node 104.4%",
+        "node:node 105%",
+        "node:node 103.4%",
+        "node:node 104%",
+        "webkit:com.apple.WebKit.GPU 40.1%",
+        "webkit:com.apple.WebKit.WebContent 148.8%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     },
+     "underLoad": {
+      "loaded": false,
+      "why": "quiet"
+     },
+     "errors": [],
+     "timedOut": false,
+     "shots": 11,
+     "sequenceHash": "00aa93b391faab2e",
+     "restoredInReverse": 10,
+     "kind": "clean"
+    }
+   ],
+   "incidents": [],
+   "failure": null,
+   "ok": true,
+   "allLoadsMatch": true
+  },
+  "editor": {
+   "query": "mode=check-export&renderer=webgpu",
+   "canonical": "6dfd43d1a5cb3187",
+   "pinned": true,
+   "loads": [
+    {
+     "load": 1,
+     "label": "load 1",
+     "ok": true,
+     "digest": "6dfd43d1a5cb3187",
+     "match": true,
+     "differ": [],
+     "verdicts": {
+      "noErrors": true,
+      "notTimedOut": true,
+      "backend": true,
+      "webgpuBackend": true,
+      "scrubSame": true,
+      "forwardSame": true
+     },
+     "ms": 25202,
+     "wall": {
+      "start": 1798308782027,
+      "end": 1798308807229
+     },
+     "gpuLoad": {
+      "samples": 13,
+      "gpuUtil": {
+       "min": 27,
+       "median": 38,
+       "max": 68
+      },
+      "seen": {
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 1.4,
+       "node:node": 119.7,
+       "python:python": 0,
+       "browser:Microsoft Edge": 1.7,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 0.4,
+       "harness:CinematicsSpike": 7.6,
+       "webkit:com.apple.WebKit.GPU": 114,
+       "webkit:com.apple.WebKit.WebContent": 186.8
+      },
+      "first": {
+       "at": 1798308769393,
+       "gpuUtil": 29,
+       "processes": [
+        "node:node 102.9%",
+        "node:node 102.7%",
+        "node:node 99.9%",
+        "node:node 110.2%",
+        "node:node 101.2%",
+        "node:node 104.4%",
+        "harness:CinematicsSpike 1.3%",
+        "webkit:com.apple.WebKit.GPU 11.1%",
+        "webkit:com.apple.WebKit.WebContent 118.7%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798308805521,
+       "gpuUtil": 68,
+       "processes": [
+        "browser:Microsoft Edge 1.7%",
+        "webkit:com.apple.WebKit.GPU 114%",
+        "webkit:com.apple.WebKit.WebContent 133%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1.4%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     },
+     "underLoad": {
+      "loaded": false,
+      "why": "quiet"
+     },
+     "errors": [],
+     "timedOut": false,
+     "size": "1080p",
+     "frames": 1080,
+     "exportMs": 13887,
+     "scrub": {
+      "frames": 26,
+      "same": 26
+     },
+     "subtitles": {
+      "bytes": 272,
+      "lines": 4
+     },
+     "rows": [
+      {
+       "frame": 0,
+       "step": 0,
+       "alpha": 0,
+       "restored": 0,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 84,
+       "step": 210,
+       "alpha": 0,
+       "restored": 120,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 120,
+       "step": 300,
+       "alpha": 0,
+       "restored": 240,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 167,
+       "step": 417,
+       "alpha": 0.5,
+       "restored": 360,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 168,
+       "step": 420,
+       "alpha": 0,
+       "restored": 360,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 252,
+       "step": 630,
+       "alpha": 0,
+       "restored": 600,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 335,
+       "step": 837,
+       "alpha": 0.5,
+       "restored": 720,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 336,
+       "step": 840,
+       "alpha": 0,
+       "restored": 720,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 400,
+       "step": 1000,
+       "alpha": 0,
+       "restored": 960,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 408,
+       "step": 1020,
+       "alpha": 0,
+       "restored": 960,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 410,
+       "step": 1025,
+       "alpha": 0,
+       "restored": 960,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 468,
+       "step": 1170,
+       "alpha": 0,
+       "restored": 1080,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 470,
+       "step": 1175,
+       "alpha": 0,
+       "restored": 1080,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 556,
+       "step": 1390,
+       "alpha": 0,
+       "restored": 1320,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 560,
+       "step": 1400,
+       "alpha": 0,
+       "restored": 1320,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 599,
+       "step": 1497,
+       "alpha": 0.5,
+       "restored": 1440,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 600,
+       "step": 1500,
+       "alpha": 0,
+       "restored": 1440,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 699,
+       "step": 1747,
+       "alpha": 0.5,
+       "restored": 1680,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 735,
+       "step": 1837,
+       "alpha": 0.5,
+       "restored": 1800,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 869,
+       "step": 2172,
+       "alpha": 0.5,
+       "restored": 2160,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 870,
+       "step": 2175,
+       "alpha": 0,
+       "restored": 2160,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 904,
+       "step": 2260,
+       "alpha": 0,
+       "restored": 2160,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 975,
+       "step": 2437,
+       "alpha": 0.5,
+       "restored": 2400,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 1000,
+       "step": 2500,
+       "alpha": 0,
+       "restored": 2400,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 1010,
+       "step": 2525,
+       "alpha": 0,
+       "restored": 2520,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 1079,
+       "step": 2697,
+       "alpha": 0.5,
+       "restored": 2640,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      }
+     ],
+     "kind": "clean"
+    },
+    {
+     "load": 2,
+     "label": "load 2",
+     "ok": true,
+     "digest": "6dfd43d1a5cb3187",
+     "match": true,
+     "differ": [],
+     "verdicts": {
+      "noErrors": true,
+      "notTimedOut": true,
+      "backend": true,
+      "webgpuBackend": true,
+      "scrubSame": true,
+      "forwardSame": true
+     },
+     "ms": 30377,
+     "wall": {
+      "start": 1798308807229,
+      "end": 1798308837606
+     },
+     "gpuLoad": {
+      "samples": 15,
+      "gpuUtil": {
+       "min": 24,
+       "median": 32,
+       "max": 68
+      },
+      "seen": {
+       "browser:Microsoft Edge Helper (Aperitif Renderer)": 1.5,
+       "node:node": 109.7,
+       "python:python": 0,
+       "browser:Microsoft Edge": 2,
+       "browser:msedge_crashpad_handler": 0,
+       "browser:Microsoft Edge Helper (Aperitif)": 1,
+       "harness:CinematicsSpike": 4,
+       "webkit:com.apple.WebKit.GPU": 114,
+       "webkit:com.apple.WebKit.WebContent": 133
+      },
+      "first": {
+       "at": 1798308793514,
+       "gpuUtil": 37,
+       "processes": [
+        "node:node 102.7%",
+        "harness:CinematicsSpike 2.3%",
+        "webkit:com.apple.WebKit.GPU 57.9%",
+        "webkit:com.apple.WebKit.WebContent 91%",
+        "browser:Microsoft Edge Helper (Aperitif Renderer) 1.3%"
+       ],
+       "otherGpuHelpers": 0
+      },
+      "last": {
+       "at": 1798308835976,
+       "gpuUtil": 55,
+       "processes": [
+        "webkit:com.apple.WebKit.GPU 58.3%",
+        "webkit:com.apple.WebKit.WebContent 47.1%"
+       ],
+       "otherGpuHelpers": 0
+      }
+     },
+     "underLoad": {
+      "loaded": false,
+      "why": "quiet"
+     },
+     "errors": [],
+     "timedOut": false,
+     "size": "1080p",
+     "frames": 1080,
+     "exportMs": 16526,
+     "scrub": {
+      "frames": 26,
+      "same": 26
+     },
+     "subtitles": {
+      "bytes": 272,
+      "lines": 4
+     },
+     "rows": [
+      {
+       "frame": 0,
+       "step": 0,
+       "alpha": 0,
+       "restored": 0,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 84,
+       "step": 210,
+       "alpha": 0,
+       "restored": 120,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 120,
+       "step": 300,
+       "alpha": 0,
+       "restored": 240,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 167,
+       "step": 417,
+       "alpha": 0.5,
+       "restored": 360,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 168,
+       "step": 420,
+       "alpha": 0,
+       "restored": 360,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 252,
+       "step": 630,
+       "alpha": 0,
+       "restored": 600,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 335,
+       "step": 837,
+       "alpha": 0.5,
+       "restored": 720,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 336,
+       "step": 840,
+       "alpha": 0,
+       "restored": 720,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 400,
+       "step": 1000,
+       "alpha": 0,
+       "restored": 960,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 408,
+       "step": 1020,
+       "alpha": 0,
+       "restored": 960,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 410,
+       "step": 1025,
+       "alpha": 0,
+       "restored": 960,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 468,
+       "step": 1170,
+       "alpha": 0,
+       "restored": 1080,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 470,
+       "step": 1175,
+       "alpha": 0,
+       "restored": 1080,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 556,
+       "step": 1390,
+       "alpha": 0,
+       "restored": 1320,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 560,
+       "step": 1400,
+       "alpha": 0,
+       "restored": 1320,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 599,
+       "step": 1497,
+       "alpha": 0.5,
+       "restored": 1440,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 600,
+       "step": 1500,
+       "alpha": 0,
+       "restored": 1440,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 699,
+       "step": 1747,
+       "alpha": 0.5,
+       "restored": 1680,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 735,
+       "step": 1837,
+       "alpha": 0.5,
+       "restored": 1800,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 869,
+       "step": 2172,
+       "alpha": 0.5,
+       "restored": 2160,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 870,
+       "step": 2175,
+       "alpha": 0,
+       "restored": 2160,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 904,
+       "step": 2260,
+       "alpha": 0,
+       "restored": 2160,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 975,
+       "step": 2437,
+       "alpha": 0.5,
+       "restored": 2400,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 1000,
+       "step": 2500,
+       "alpha": 0,
+       "restored": 2400,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 1010,
+       "step": 2525,
+       "alpha": 0,
+       "restored": 2520,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      },
+      {
+       "frame": 1079,
+       "step": 2697,
+       "alpha": 0.5,
+       "restored": 2640,
+       "same": true,
+       "worldSame": true,
+       "forwardSame": true,
+       "forwardWorld": true
+      }
+     ],
+     "kind": "clean"
+    }
+   ],
+   "incidents": [],
+   "failure": null,
+   "ok": true,
+   "allLoadsMatch": true
+  }
+ },
+ "preflight": {
+  "quiet": true,
+  "waitedMs": 15246,
+  "util": 0,
+  "why": "quiet"
+ },
+ "gpuLoad": {
+  "samples": 80,
+  "gpuUtil": {
+   "min": 0,
+   "median": 32,
+   "max": 68
+  },
+  "seen": {
+   "browser:Microsoft Edge Helper (Aperitif Renderer)": 16,
+   "node:node": 191.7,
+   "python:python": 0,
+   "browser:Microsoft Edge": 2,
+   "browser:msedge_crashpad_handler": 0,
+   "browser:Microsoft Edge Helper (Aperitif)": 1,
+   "webkit:com.apple.WebKit.WebContent": 186.8,
+   "webkit:com.apple.WebKit.GPU": 114,
+   "harness:CinematicsSpike": 7.6,
+   "python:Python": 0.6
+  },
+  "first": {
+   "at": 1798308598274,
+   "gpuUtil": 0,
+   "processes": [
+    "browser:Microsoft Edge Helper (Aperitif Renderer) 1%"
+   ],
+   "otherGpuHelpers": 0
+  },
+  "last": {
+   "at": 1798308835976,
+   "gpuUtil": 55,
+   "processes": [
+    "webkit:com.apple.WebKit.GPU 58.3%",
+    "webkit:com.apple.WebKit.WebContent 47.1%"
+   ],
+   "otherGpuHelpers": 0
+  }
+ },
+ "ended": "2026-12-26T18:13:57.607Z"
+}

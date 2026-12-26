@@ -46,6 +46,10 @@ const snap = physics.snapshot();               // Rapier bytes + physics behavio
   Rapier brings whatever she walks into to her own speed, a parked van too (AB-A-0434); and a step up that ends with
   nothing under her is worked out again without steps, since Rapier now and then takes a thin door she already touches
   for one and lifts her beside it (AB-A-0423).
+- **A loose cylinder's edges are rounded** by 0.31 mm, its size and weight kept (AB-A-0437). Rapier 0.21 finds no contact
+  between two sharp-edged cylinders that touch exactly, one flat on the other: of 60 cups set at a gap of 0 on a round table 49 fell through
+  it, and a pile of six cups fell into itself. Rounding either one cures it. It is the loose one, because loose things also stand on each other,
+  and because the navmesh reads the fixed ones. A contact skin or a convex hull doesn't cure it.
 - **Kinematic bodies never sleep**: asleep, Rapier ignores their next pose and their collider stays behind.
 - **Restored worlds compute what the original did**: shape dimensions read back from a collider are rounded to f32
   (a collider created in this session caches the description's f64 numbers; one from a snapshot reads f32).
