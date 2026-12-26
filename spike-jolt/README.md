@@ -9,7 +9,7 @@ follows [spike-physics](../spike-physics/README.md) (2026-11-17), which chose Ra
 
 **Stay on Rapier.** Jolt is a sound engine and passes the test that could have ruled it out, but nothing here is worth a change of engine.
 
-- **For Jolt:** none of the four Rapier faults replayed here shows up in it. Three of them are already mended in our adapter. The fourth, the round cup on the round table, is open (AB-A-0437) and has a cheap cure. A ragdoll shaking at its joints' limits is rarer on Jolt but not gone (1 fall of 20, against 7 on bare Rapier and none with our mend).
+- **For Jolt:** none of the four Rapier faults replayed here shows up in it. Three of them are already mended in our adapter. The fourth, the round cup on the round table, is open (AB-A-0437) and has a cheap cure. A ragdoll that isn't fully at rest after ten seconds is rarer on Jolt but not gone (1 fall of 20, against 7 on bare Rapier and none with our mend).
 - **Against Jolt:** the only build that can run in Studio's window costs 3.5 times as much a step with everything moving and 11 times as much over ten seconds of a settling pile. The port would touch the adapter, every recorded run and every save.
 - **The PRD's one trigger is weaker than written.** Rapier drives a powered ragdoll too, about as exactly as Jolt.
 
