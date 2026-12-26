@@ -1,0 +1,33 @@
+{
+ "msPerStep": {
+  "engine": {
+   "allAwake": 0.275,
+   "secondFive": 0.045,
+   "whole600": 0.106,
+   "awake": 0
+  },
+  "jolt": {
+   "allAwake": 0.957,
+   "secondFive": 1.438,
+   "whole600": 1.206,
+   "awake": 208
+  },
+  "jolt, sleeps below 0.1 m/s": {
+   "allAwake": 0.955,
+   "secondFive": 1.409,
+   "whole600": 1.172,
+   "awake": 218
+  },
+  "jolt, sleeps below 0.3 m/s": {
+   "allAwake": 0.954,
+   "secondFive": 0.616,
+   "whole600": 0.859,
+   "awake": 158
+  }
+ },
+ "rounds": 7,
+ "node": "v26.12.1",
+ "cpu": "Apple M5 Max",
+ "loadAtStart": 13.1,
+ "loadAtEnd": 11.3
+}

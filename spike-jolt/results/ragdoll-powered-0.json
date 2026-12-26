@@ -1,0 +1,1 @@
+{"probe":"ragdoll powered","stage":"rapier","result":[{"motorHz":2,"heldPose_degOff":{"mean":32.62,"worst":75.06},"following_degOff":{"mean":31.64,"worst":79.41}},{"motorHz":4,"heldPose_degOff":{"mean":13.73,"worst":23.87},"following_degOff":{"mean":12.74,"worst":36.52}},{"motorHz":8,"heldPose_degOff":{"mean":3.6,"worst":8.04},"following_degOff":{"mean":3.5,"worst":13.76}}]}

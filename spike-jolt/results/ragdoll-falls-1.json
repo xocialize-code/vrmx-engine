@@ -1,0 +1,1 @@
+{"probe":"ragdoll falls","stage":"engine (opens limits, damps)","result":{"settledOf20":20,"meanSecondsToLieStill":1.69,"spinInTheLastSecond_radPerS":{"median":0,"worst":0},"fullyAsleepAfter10s":"20 of 20","blewUp":0}}

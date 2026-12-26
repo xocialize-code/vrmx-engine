@@ -1,0 +1,1 @@
+{"probe":"ragdoll falls","stage":"jolt","result":{"settledOf20":20,"meanSecondsToLieStill":1.52,"spinInTheLastSecond_radPerS":{"median":0,"worst":2.595},"fullyAsleepAfter10s":"19 of 20","blewUp":0}}

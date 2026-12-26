@@ -1,0 +1,1 @@
+{"probe":"ragdoll powered","stage":"jolt","result":[{"motorHz":2,"heldPose_degOff":{"mean":26.26,"worst":40.16},"following_degOff":{"mean":29.26,"worst":69.82}},{"motorHz":4,"heldPose_degOff":{"mean":11.09,"worst":20.28},"following_degOff":{"mean":11.03,"worst":25.24}},{"motorHz":8,"heldPose_degOff":{"mean":3.2,"worst":6.44},"following_degOff":{"mean":3.2,"worst":10.02}}]}

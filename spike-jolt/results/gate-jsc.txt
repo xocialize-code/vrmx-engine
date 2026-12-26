@@ -1,0 +1,25 @@
+{
+ "runtime": "jsc (system JavaScriptCore)",
+ "build": "jolt-physics 1.1.2 wasm-compat",
+ "final": "5aee7697",
+ "chain": "56ea1548",
+ "at": {
+  "60": "82c579a3",
+  "300": "f5ab2e3e"
+ },
+ "player": [
+  -7.2164,
+  0.85,
+  5.1515
+ ],
+ "boxesAwake": 215,
+ "sameTwice": true,
+ "saveMs": 2.14,
+ "saveBytes": 110324,
+ "restoredSelf": true,
+ "replaySame": true,
+ "restoredNew": true,
+ "loadMs": 1.1,
+ "replayNew": true,
+ "replayNewFirstDifference": null
+}

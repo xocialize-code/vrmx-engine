@@ -1,0 +1,1 @@
+{"probe":"sink","stage":"rapier","result":{"4 m floor":{"sunkOver1cm":"0 of 13","stuck":"0 of 13","lowestFeetMm":-2.7,"leastWalkedOf1_4m":1.291},"40 m floor":{"sunkOver1cm":"5 of 13","stuck":"4 of 13","lowestFeetMm":-382.1,"leastWalkedOf1_4m":0.023},"400 m floor":{"sunkOver1cm":"13 of 13","stuck":"5 of 13","lowestFeetMm":-427.4,"leastWalkedOf1_4m":1.09}}}

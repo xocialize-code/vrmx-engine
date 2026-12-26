@@ -1,0 +1,25 @@
+{
+ "runtime": "Node v26.12.1 (V8 14.6.202.34-node.40)",
+ "build": "jolt-physics 1.1.2 wasm-compat",
+ "final": "5aee7697",
+ "chain": "56ea1548",
+ "at": {
+  "60": "82c579a3",
+  "300": "f5ab2e3e"
+ },
+ "player": [
+  -7.2164,
+  0.85,
+  5.1515
+ ],
+ "boxesAwake": 215,
+ "sameTwice": true,
+ "saveMs": 2.28,
+ "saveBytes": 110324,
+ "restoredSelf": true,
+ "replaySame": true,
+ "restoredNew": true,
+ "loadMs": 1.96,
+ "replayNew": true,
+ "replayNewFirstDifference": null
+}

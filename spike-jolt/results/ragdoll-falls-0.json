@@ -1,0 +1,1 @@
+{"probe":"ragdoll falls","stage":"rapier","result":{"settledOf20":20,"meanSecondsToLieStill":1.69,"spinInTheLastSecond_radPerS":{"median":0,"worst":2.628},"fullyAsleepAfter10s":"13 of 20","blewUp":0}}
