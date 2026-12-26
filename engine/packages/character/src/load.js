@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { exactPictures } from '@vrmxg/pictures';
 import { VRMLoaderPlugin, MToonMaterialLoaderPlugin, VRMUtils } from '@vrmxg/three-vrm';
 import { VRMAnimationLoaderPlugin } from '@pixiv/three-vrm-animation';
+import { restOfClip } from './both-hands.js';
 
 class StubTextures {
   constructor(parser) { this.parser = parser; this.name = 'VRMXG_stub_textures'; }
@@ -31,12 +32,13 @@ export async function parseVRM(bytes, { stubTextures = false, mtoonMaterial = nu
   return vrm;
 }
 
-/** @param {Uint8Array | ArrayBuffer} bytes a .vrma */
+/** @param {Uint8Array | ArrayBuffer} bytes a .vrma; `rest` on what comes back: its own bones' places in the T-pose */
 export async function parseVRMA(bytes) {
   const loader = new GLTFLoader();
   loader.register((p) => new VRMAnimationLoaderPlugin(p));
   const gltf = await loader.parseAsync(toBuffer(bytes), '');
   const anim = gltf.userData.vrmAnimations?.[0];
   if (!anim) throw new Error('not a .vrma: no VRMC_vrm_animation');
+  anim.rest = restOfClip(gltf);
   return anim;
 }

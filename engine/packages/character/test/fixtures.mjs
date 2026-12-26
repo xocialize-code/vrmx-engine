@@ -34,23 +34,37 @@ const qy = (a) => [0, Math.sin(a / 2), 0, Math.cos(a / 2)];
 /** a then b, as quaternions [x, y, z, w] (b applied first, in a's frame) */
 const mulq = ([ax, ay, az, aw], [bx, by, bz, bw]) => [aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx, aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz];
 
+/** Spec, `s` times as large: her file with a scale on its root nodes. */
+export function sized(s) {
+  if (s === 1) return read('spec');
+  const b = Buffer.from(read('spec')), n = b.readUInt32LE(12), g = JSON.parse(b.subarray(20, 20 + n).toString());
+  for (const i of g.scenes[g.scene ?? 0].nodes) g.nodes[i].scale = (g.nodes[i].scale ?? [1, 1, 1]).map((v) => v * s);
+  let j = Buffer.from(JSON.stringify(g)); j = Buffer.concat([j, Buffer.alloc((4 - (j.length % 4)) % 4, 32)]);
+  const out = Buffer.concat([b.subarray(0, 12), Buffer.alloc(8), j, b.subarray(20 + n)]);
+  out.writeUInt32LE(out.length, 8); out.writeUInt32LE(j.length, 12); out.write('JSON', 16);
+  return new Uint8Array(out);
+}
+
 // One generated clip: legs and arms swing by `swing` radians per cycle; `bob` lifts the hips; `travel`
 // moves the hips forward by that many metres over the clip (root motion).
-// `sit` (0 standing … 1 seated, hips 0.5 m up, thighs level, shins down) may change over the clip (sitTo); `reach`
+// `sit` (0 standing … 1 seated, hips 0.5 m up, thighs level, shins down) may change over the clip (sitTo), and `back`
+// has the hips that many metres behind the character's origin when seated, as in clips where the feet stay put; `reach`
 // raises the right arm forward (use, take); `gesture` waves both forearms a little (talk). Emotes (M2 W11): `nod` tips
 // the neck and head forward that many radians, twice; `cheer` raises both arms high and shakes them. Gestures (M3 W12):
 // `shrug` lifts both arms a little and tilts the head; `point` holds the right arm out forward; `laugh` tips the head
 // back and shakes the spine; `kneel` (0 standing … 1 kneeling, hips 0.3 m up, thighs up, shins back, leaning forward) may
 // change over the clip (kneelTo): getting up from a fall. Idle gestures (AB-A-0315): `look` sweeps the head left and right;
 // `tilt` tips the head to one side. Carrying (M5 W7): `carry` holds both forearms out in front at the waist, elbows
-// bent, as if under a tray (the only clip with lower-arm tracks, so the other clips' bytes don't change).
-export function makeClip(core, name, { seconds, fps = 30, swing = 0, bob = 0, travel = 0, crouch = 0, armsUp = 0, sit = 0, sitTo = sit, reach = 0, gesture = 0, nod = 0, cheer = 0, shrug = 0, point = 0, laugh = 0, kneel = 0, kneelTo = kneel, look = 0, tilt = 0, carry = 0 }) {
+// bent, as if under a tray (the only clip with lower-arm tracks, so the other clips' bytes don't change). `rest`: the
+// skeleton it is written on ({ bone: [x, y, z] from its parent }); `hands`: how the left and the right hand are turned.
+export function makeClip(core, name, { seconds, fps = 30, swing = 0, bob = 0, travel = 0, crouch = 0, armsUp = 0, sit = 0, sitTo = sit, back = 0, rest = null, hands = null, reach = 0, gesture = 0, nod = 0, cheer = 0, shrug = 0, point = 0, laugh = 0, kneel = 0, kneelTo = kneel, look = 0, tilt = 0, carry = 0 }) {
   const frames = Math.round(seconds * fps) + 1;
   const bones = {};
   const names = ['leftUpperLeg', 'rightUpperLeg', 'leftUpperArm', 'rightUpperArm', 'spine'];
   if (sit || sitTo || kneel || kneelTo) names.push('leftLowerLeg', 'rightLowerLeg');
   if (nod || shrug || laugh || look || tilt) names.push('neck', 'head');
   if (carry) names.push('leftLowerArm', 'rightLowerArm');
+  if (hands) names.push('leftHand', 'rightHand');
   for (const b of names) bones[b] = new Float32Array(frames * 4);
   const hips = new Float32Array(frames * 3);
   for (let f = 0; f < frames; f++) {
@@ -74,9 +88,10 @@ export function makeClip(core, name, { seconds, fps = 30, swing = 0, bob = 0, tr
       bones.leftLowerArm.set(qy(-(1.5 + give) * carry), f * 4); bones.rightLowerArm.set(qy((1.5 + give) * carry), f * 4);
       bones.spine.set(qx(-0.06 * carry), f * 4);
     }
-    hips.set([0, 0.95 + bob * Math.abs(Math.sin(ph)) - crouch * 0.2 - k * 0.45 - kn * 0.65, travel * t], f * 3);
+    if (hands) { bones.leftHand.set(hands[0], f * 4); bones.rightHand.set(hands[1], f * 4); }
+    hips.set([0, 0.95 + bob * Math.abs(Math.sin(ph)) - crouch * 0.2 - k * 0.45 - kn * 0.65, back ? travel * t - back * k : travel * t], f * 3);
   }
-  return core.writeVrma({ name, fps, frames, rest: carry ? { ...REST, leftLowerArm: [0.25, 0, 0], rightLowerArm: [-0.25, 0, 0] } : REST, restHips: REST.hips, bones, hips, expressions: {}, custom: new Set(), lookAt: null, lookAtOffset: null, extras: { source: 'engine/packages/character/test/fixtures.mjs' } });
+  return core.writeVrma({ name, fps, frames, rest: rest ?? (carry ? { ...REST, leftLowerArm: [0.25, 0, 0], rightLowerArm: [-0.25, 0, 0] } : REST), restHips: (rest ?? REST).hips, bones, hips, expressions: {}, custom: new Set(), lookAt: null, lookAtOffset: null, extras: { source: 'engine/packages/character/test/fixtures.mjs' } });
 }
 
 /**

@@ -170,8 +170,10 @@ export async function starterItemsCheck({ R, bytes, starterBytes, vrmxaCore }) {
     } else if (item.try.expect === 'seated') {
       r.seated = !!m.ctrl.seat; r.slot = m.graph.state;
       const seat = node.seatPoints()[0].node.getWorldPosition(m.object3d.position.clone());
-      r.hipsOnSeat = +Math.hypot(m.object3d.position.x - seat.x, m.object3d.position.z - seat.z).toFixed(3);
-      r.ok = r.offered && r.seated && r.slot === 'sitIdle' && r.hipsOnSeat < 0.01;
+      const hips = m.vrm.humanoid.getRawBoneNode('hips').getWorldPosition(seat.clone());
+      r.hipsOnSeat = +Math.hypot(hips.x - seat.x, hips.z - seat.z).toFixed(3); // the hips themselves: her node is where her feet are
+      r.hipsOver = +(hips.y - seat.y).toFixed(3); // the hip joint, about 10 cm over the point on her
+      r.ok = r.offered && r.seated && r.slot === 'sitIdle' && r.hipsOnSeat < 0.02 && Math.abs(r.hipsOver - 0.1) < 0.02;
     } else if (item.try.expect === 'still') {
       const after = where();
       r.moved = +after.p.distanceTo(before.p).toFixed(4);

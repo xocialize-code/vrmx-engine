@@ -38,6 +38,26 @@ The feet's offsets and the reach are in the character's controller state, so the
 (`ctrl.emote = { name, until }`, cleared at the start of the step it ends on). It used to be a closure timer, which a
 snapshot can't hold, so a scrub into the film refused the world (M2 W12).
 
+## Bodies of every size: standing, sitting, holding with both hands
+
+Poses and clips are made on one figure. Three things are put right for the body that wears them, each step and by
+that body's own measures. None is in the snapshot but what the feet are lifted by (`ctrl.feet`).
+
+- **Standing.** The physics controller keeps its capsule 2.5 cm above the ground (`above` on what
+  `createCharacterController` returns), or it would stall on it. The body is drawn that much lower, so the soles are on
+  the ground. The node, the capsule and everything that asks for them are where they were.
+- **Sitting** (`seat.js`, VRMX-I §8.2, I35). The hip joint goes over the seat's point: the `sitIdle` clip says how far its
+  hips are from the character's origin (the starter clips' go 27 cm back). The underside of the body goes 2.5 cm under the
+  point: from the hip joint it is 5.6 cm and 8 % of the height of the standing hips, within 6 mm on seven bodies 1.2 to
+  1.9 m tall. A foot that would go through what is under it stands on it, level, and the knee comes up; one that ends up to
+  4 cm above it comes down to it; others hang. The rays start at the height of the seat, so a table doesn't count, and
+  where something stands in one foot's place the ground under the other one does. `footIK: false` leaves the legs alone.
+- **Both hands on one thing** (`both-hands.js`, VRMX-A §8.4, D54). A clip whose record has `bothHands: "rightHand"` (or
+  `leftHand`) has the other hand on what that one holds. Where, is read from the clip on its own skeleton, and the arm is
+  bent to there, by the share of the pose such clips have. A reach with that hand goes first.
+
+With several clips in `sitIdle`, the first one says where the seat is: they are taken to be made on one root.
+
 ## Character layers (M5 W7)
 
 Named layers over everything above (`layers.js`; the design is [LAYERS.md](LAYERS.md), decision AB-D-0289): each has a

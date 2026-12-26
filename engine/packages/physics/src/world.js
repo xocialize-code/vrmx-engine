@@ -276,7 +276,8 @@ export class PhysicsWorld {
    *   steps  Rapier sometimes takes a thin wall it already touches for a step and lifts the character beside it, where
    *          nothing holds it up. A lift that ends on nothing is worked out again without steps (AB-A-0423).
    * @param {{ offset?: number, groundMargin?: number, maxSlope?: number, minSlide?: number, stepHeight?: number, stepWidth?: number, snap?: number, mass?: number, push?: number, layers?: string[] }} [opts] angles in radians
-   * @returns {{ move: (collider: number, desired: number[]) => { movement: number[], grounded: boolean }, free: () => void, rebuild: () => void }}
+   * @returns {{ move: (collider: number, desired: number[]) => { movement: number[], grounded: boolean }, above: number, free: () => void, rebuild: () => void }}
+   *   above: how far over the ground it keeps the collider's bottom (m)
    */
   createCharacterController({ offset = 0.02, groundMargin = 0.005, maxSlope = 0.7853981633974483, minSlide = 0.5235987755982988, stepHeight = 0.35, stepWidth = 0.2, snap = 0.3, mass = 70, push = 400, layers } = {}) {
     const R = this.R;
@@ -296,6 +297,7 @@ export class PhysicsWorld {
     const groups = this.layers.queryGroups(layers);
     const ray = new R.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
     const handle = {
+      above: offset + groundMargin,
       rebuild: () => { kcc = build(); },
       move: (collider, desired) => {
         const c = this.world.getCollider(collider), compute = () => kcc.computeColliderMovement(c, v(desired), R.QueryFilterFlags.EXCLUDE_SENSORS, groups);

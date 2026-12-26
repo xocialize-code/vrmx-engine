@@ -21,13 +21,13 @@ import { LocomotionGraph } from './graph.js';
 import { CharacterLayers } from './layers.js';
 import { gripsOf, clipsByItem, poseGrips } from './grips.js';
 import { StateShow, OWN } from './states.js';
+import { bothHandsOf, keepBothHands } from './both-hands.js';
+import { placeOnSeat, seatedFeet } from './seat.js';
 import { humanoidRagdoll, poseFromRagdoll, RAGDOLL_BONES } from './ragdoll.js';
 
 const GRAVITY = -9.81;
 const TURN_RATE = 10; // rad/s
 const ARRIVE = 0.3;   // m, goTo arrival radius
-/** Hip height above the feet when seated, for the generated `sit` clips: a seat point is where the hips go (VRMXI §8.2). */
-const SEATED_HIPS = 0.5;
 const _v = new Vector3(), _qa = new Quaternion(), _qb = new Quaternion();
 const _turn = new Quaternion(), _euler = new Euler();
 /** Ragdoll timing (steps at 60 Hz): the trunk still this long counts as lying; down this long before getting up; never longer than this falling. */
@@ -77,6 +77,7 @@ export class CharacterNode extends Node {
     /** @type {any} */ this.kcc = null;
     this.body = undefined;
     this.collider = undefined;
+    /** What seat.js has worked out of this body: where a seat's point is from this node, by the clip that shows it seated, and how high its ankles are. */ this.seatOffsets = new Map();
     /** what the eyes aim at (detached: not in the scene, not in a snapshot) */ this._lookPoint = new Object3D();
     /**
      * Knocked down (M3 W7): { phase: 'falling' | 'down' | 'rising', since, getUp, still, bodies, joints, balls, pre } while a
@@ -113,6 +114,7 @@ export class CharacterNode extends Node {
       this.body = physics.addBody(this, { type: 'kinematic' });
       this.collider = physics.addCollider(this, this, this.body, { shape: 'capsule', height: h, radius: r, p: [0, h / 2, 0], layer: this.props.layer });
       this.kcc = physics.world.createCharacterController({});
+      this.standOnGround();
     }
     poseGrips(this, { mixed: false });
     this.vrm.update(0); // rest pose (the hand closed on what it holds), springs settled at rest
@@ -121,6 +123,7 @@ export class CharacterNode extends Node {
   /** Put a parsed VRM on this node: its look-at proxy, a mixer with the prepared clips bound to it. */
   useVRM(prep) {
     this.vrm = prep.vrm;
+    this.seatOffsets.clear();
     this.stateShow = null; // made for a body when a state is first shown on it
     this.clips = prep.clips; // kept for a later swapVRM
     this.object3d.add(this.vrm.scene);
@@ -132,7 +135,8 @@ export class CharacterNode extends Node {
     this.mixer = new AnimationMixer(this.vrm.scene);
     this.actions = new Map();
     /** clip name → sha256, for tracks that name clips (@vrmxg/tracks) */ this.clipByName = new Map();
-    const info = new Map();
+    const info = new Map(), vrm0 = this.vrm.meta?.metaVersion === '0';
+    /** clip sha256 → where it has its other hand, for clips with both hands on one thing (both-hands.js) */ this.bothHands = new Map();
     /** names of the nodes some clip animates: the mixer writes these every step (turnHead builds on what it wrote) */ this.animated = new Set();
     for (const [sha, { anim, meta }] of prep.clips) {
       const clip = createVRMAnimationClip(anim, this.vrm);
@@ -142,6 +146,8 @@ export class CharacterNode extends Node {
       this.actions.set(sha, action);
       info.set(sha, { duration: meta.duration ?? clip.duration, loops: meta.loops ?? true, speed: meta.speed ?? null, rootMotion: meta.rootMotion ?? 'inPlace' });
       if (meta.name) this.clipByName.set(meta.name, sha);
+      const both = bothHandsOf(anim, meta, vrm0);
+      if (both) this.bothHands.set(sha, both);
     }
     this.clipInfo = info;
     // masked variants (G10 layers) of the clips the animation sets name with a mask, made now in a fixed order so the
@@ -172,6 +178,7 @@ export class CharacterNode extends Node {
     this.object3d.remove(this.vrm.scene);
     this.tree?.detach?.(this.vrm.scene); // the old body: disposed with the world (AB-T-0626)
     this.useVRM(prep);
+    this.standOnGround();
     for (const c of hung) this.vrm.humanoid?.getRawBoneNode(c.userData.bone)?.add(c);
     poseGrips(this, { mixed: false });
     this.applyState();
@@ -186,6 +193,12 @@ export class CharacterNode extends Node {
     this.object3d.remove(this.vrm.scene);
     this.tree?.detach?.(this.vrm.scene); // disposed with the world (AB-T-0626)
   }
+
+  /**
+   * The controller keeps its capsule a little above the ground, or it would stall on it (the physics world's
+   * createCharacterController). The body is drawn that much lower, so that its feet stand on the ground.
+   */
+  standOnGround() { if (this.kcc) this.vrm.scene.position.y = -this.kcc.above; }
 
   /** Capsule height: the prop, or the head's height above the feet plus a margin. */
   capsuleHeight() {
@@ -394,21 +407,19 @@ export class CharacterNode extends Node {
   get busy() { return this.graph.busy || !!this.ctrl.seat || !!this.ragdoll; }
 
   /**
-   * Sit in one of an item's seat points: the hips go to the point's node, facing its +Z (VRMXI §8.2); the collider is
-   * off while seated, and the item's tags count toward what the character has on (VRMXI §8.1).
+   * Sit in one of an item's seat points: the hips go over the point's node, facing its +Z, with the body on the seat
+   * whatever its size (VRMXI §8.2, seat.js); the collider is off while seated, and the item's tags count toward what the character has on (VRMXI §8.1).
    * @param {any} item an Item node @param {number} index seat point
    */
   sitOn(item, index = 0) {
     const point = item.seatPoints()[index];
     if (!point?.node) throw new Error(`${item.id} has no seat point ${index}`);
-    point.node.updateWorldMatrix(true, false);
-    const e = point.node.matrixWorld.elements, yaw = Math.atan2(e[8], e[10]);
     const p = this.object3d.position;
     const tags = item.itemTags().filter((t) => !this.equipped.has(t));
     this.ctrl.seat = { item: item.id, point: index, tags, from: [p.x, p.y, p.z, this.ctrl.yaw], exit: point.exit ? true : null };
-    this.placeAt(e[12], e[13] - SEATED_HIPS, e[14], yaw);
     if (this.collider !== undefined) this.physics.world.setColliderEnabled(this.collider, false);
     if (tags.length) this.setEquippedTags([...this.equipped, ...tags]);
+    placeOnSeat(this, point.node); // after the tags: they may bring other clips to sit with
     this.graph.act('sit');
   }
 
@@ -422,6 +433,7 @@ export class CharacterNode extends Node {
     if (exitNode) { exitNode.updateWorldMatrix(true, false); const e = exitNode.matrixWorld.elements; [x, y, z, yaw] = [e[12], e[13], e[14], Math.atan2(e[8], e[10])]; }
     else [x, y, z, yaw] = seat.from;
     this.ctrl.seat = null;
+    delete this.ctrl.feet; // what was under the seat isn't what is under the exit
     this.placeAt(x, y, z, yaw);
     if (this.collider !== undefined) {
       // the body goes there first: left in the seat for a step, the capsule would push away what she sat in (AB-A-0429)
@@ -433,14 +445,11 @@ export class CharacterNode extends Node {
     this.graph.act('stand');
   }
 
-  /** Seated: the hips at the seat point, facing its +Z (a vehicle calls this again after physics has moved it). */
+  /** Seated: the body on the seat point, facing its +Z (a vehicle calls this again after physics has moved it). */
   followSeat() {
     const c = this.ctrl;
     const pt = c.seat ? /** @type {any} */ (this.tree.find(c.seat.item))?.seatPoints?.()[c.seat.point]?.node : null;
-    if (!pt) return;
-    pt.updateWorldMatrix(true, false);
-    const e = pt.matrixWorld.elements;
-    this.placeAt(e[12], e[13] - SEATED_HIPS, e[14], Math.atan2(e[8], e[10]));
+    if (pt) placeOnSeat(this, pt);
   }
 
   /** Put the character's feet at a point, facing a yaw (radians, 0 along +Z). */
@@ -596,8 +605,10 @@ export class CharacterNode extends Node {
    * Feet and hands (two-bone IK on the normalized bones, after the mixer, before vrm.update):
    *   feet   on the ground under each: rays down from above each ankle and the root; a foot over lower ground drops
    *          the pelvis by the difference, each leg then reaches its own ground (smoothed over a few steps). Flat
-   *          ground changes nothing (the IK isn't run)
-   *   hands  a reach (reach(), or an item's grip on interact) bends the arm to the point, weighted in and out
+   *          ground changes nothing (the IK isn't run). Seated, the pelvis stays on the seat, and a foot that would go
+   *          through the ground or nearly reaches it stands on it, at once and level (seat.js)
+   *   hands  a reach (reach(), or an item's grip on interact) bends the arm to the point, weighted in and out; and
+   *          where a clip has both hands on one thing, the other one is put back on it (both-hands.js)
    */
   solveIK(dt) {
     const c = this.ctrl, h = this.vrm.humanoid, physics = this.physics;
@@ -617,28 +628,40 @@ export class CharacterNode extends Node {
         return Math.abs(d) < 0.005 ? 0 : d;
       });
     }
-    const feet = c.feet ?? [0, 0];
-    c.feet = [feet[0] + (want[0] - feet[0]) * k, feet[1] + (want[1] - feet[1]) * k].map((v) => (Math.abs(v) < 1e-4 ? 0 : v));
+    const feet = c.feet ?? [0, 0], seated = !!c.seat && this.props.footIK !== false && !!physics && !this.ragdoll;
+    if (seated) c.feet = seatedFeet(this);
+    else c.feet = [feet[0] + (want[0] - feet[0]) * k, feet[1] + (want[1] - feet[1]) * k].map((v) => (Math.abs(v) < 1e-4 ? 0 : v));
+    if (c.feetTurned && !seated) { for (const s of ['left', 'right']) { const f = h.getNormalizedBoneNode(`${s}Foot`); if (f && !this.animated.has(f.name)) f.quaternion.identity(); } delete c.feetTurned; }
     if (c.feet[0] || c.feet[1]) {
-      const drop = Math.min(0, c.feet[0], c.feet[1]), hips = h.getNormalizedBoneNode('hips');
+      const drop = seated ? 0 : Math.min(0, c.feet[0], c.feet[1]), hips = h.getNormalizedBoneNode('hips');
       const targets = ['left', 'right'].map((s, i) => { const f = h.getNormalizedBoneNode(`${s}Foot`); f.updateWorldMatrix(true, false); return new Vector3().setFromMatrixPosition(f.matrixWorld).add(new Vector3(0, c.feet[i], 0)); });
       if (hips && drop) { hips.position.y += drop / (hips.parent?.getWorldScale(new Vector3()).y || 1); hips.updateWorldMatrix(false, true); }
       ['left', 'right'].forEach((s, i) => {
+        if (seated && !c.feet[i]) return;
         const up = h.getNormalizedBoneNode(`${s}UpperLeg`), lo = h.getNormalizedBoneNode(`${s}LowerLeg`), ft = h.getNormalizedBoneNode(`${s}Foot`);
-        if (up && lo && ft) twoBoneIK(up, lo, ft, targets[i], { pole: this.object3d.localToWorld(new Vector3(0, 0.5, 2)) });
+        if (!up || !lo || !ft) return;
+        if (seated) {
+          if (!this.animated.has(ft.name)) { ft.quaternion.identity(); c.feetTurned = true; } // no clip turns it: from its rest pose, not from the last step's
+          ft.getWorldQuaternion(_qa);
+        }
+        twoBoneIK(up, lo, ft, targets[i], { pole: this.object3d.localToWorld(new Vector3(0, 0.5, 2)) });
+        if (seated) { ft.quaternion.copy(lo.getWorldQuaternion(_qb).invert().multiply(_qa)); ft.updateWorldMatrix(false, true); }
       });
     }
     // a hand
     const r = c.reach, step = this.tree.clock.step;
+    let reaching = 0;
     if (r) {
       if (step >= r.until) delete c.reach;
       else {
         const t = this.reachPoint(r), bs = Math.max(1, r.blend * 60);
         const w = Math.max(0, Math.min(1, (step - r.from) / bs, (r.until - step) / bs));
+        reaching = w;
         const up = h.getNormalizedBoneNode(`${r.hand}UpperArm`), lo = h.getNormalizedBoneNode(`${r.hand}LowerArm`), hd = h.getNormalizedBoneNode(`${r.hand}Hand`);
         if (t && up && lo && hd) twoBoneIK(up, lo, hd, t.clone(), { weight: w, pole: this.object3d.localToWorld(new Vector3(r.hand === 'right' ? -1 : 1, -0.5, -1)) });
       }
     }
+    keepBothHands(this, (side) => (r?.hand === side ? 1 - reaching : 1));
   }
 
   /**

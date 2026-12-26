@@ -84,10 +84,12 @@ test('sitting puts the character on the seat point with sit then sitIdle; moving
   tap(w, 'KeyE');
   const seat = w.tree.find('stool').seatPoints()[0].node.getWorldPosition(w.mira.object3d.position.clone());
   const p = w.mira.object3d.position;
-  assert.ok(Math.hypot(p.x - seat.x, p.z - seat.z) < 1e-3 && Math.abs(p.y - (seat.y - 0.5)) < 1e-3, `feet under the seat point, hips on it (following the stool as it settles): ${p.toArray()} vs ${seat.toArray()}`);
+  assert.ok(Math.hypot(p.x - seat.x, p.z - seat.z) < 1e-3, `under the seat point (following the stool as it settles): ${p.toArray()} vs ${seat.toArray()}`);
   assert.equal(w.mira.graph.state, 'sit');
   w.tree.run(60);
   assert.equal(w.mira.graph.state, 'sitIdle', 'settles into sitIdle');
+  const hips = w.mira.vrm.humanoid.getRawBoneNode('hips').getWorldPosition(seat.clone()), point = w.tree.find('stool').seatPoints()[0].node.getWorldPosition(seat.clone());
+  assert.ok(Math.hypot(hips.x - point.x, hips.z - point.z) < 0.01 && Math.abs(hips.y - point.y - 0.1) < 0.01, `the hips over the seat point, the body on the seat (character/test/seat.test.mjs): ${hips.toArray()} vs ${point.toArray()}`);
   assert.ok(w.mira.ctrl.seat);
   w.dev.press('KeyW'); w.tree.step(); w.dev.release('KeyW'); w.tree.step();
   assert.equal(w.mira.ctrl.seat, null, 'moving stands her up');
