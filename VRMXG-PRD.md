@@ -271,7 +271,7 @@ The area where Godot is strongest and we need the most.
 | Lip sync | none built in | Visemes (`aa ih ou ee oh`) driven from TTS word timings. **Already spiked** (AB-R-0888, `mlxengine-3d/DEV/VRMLipSync`): TalkingHead's lip-sync core (MIT) on three-vrm puts the mouth within 10 ms of the audio with ZONOS3 timings and +30 ms with Kokoro, no aligner pass needed. Live streaming adds about 150 ms delay | P0 |
 | Tweens | `Tween` | Property tweens with easing, deterministic | P0 |
 | Animation editor | track editor, Bezier editor, state machine and blend tree editors | Minimal track view first; state machine editor P1; reuse the avatar studio's motion editor (`vrmx-motion`, G18) | P1 |
-| Ragdoll | `PhysicalBone3D`, `PhysicalBoneSimulator3D` | VRM humanoid → capsules and joints, one mapping for every VRM. Powered ragdoll is the Jolt trigger | P1 |
+| Ragdoll | `PhysicalBone3D`, `PhysicalBoneSimulator3D` | VRM humanoid → capsules and joints, one mapping for every VRM. A powered ragdoll (motors that follow an animation) isn't built yet and is no reason to change to Jolt: Rapier's joint motors hold a moving pose about as well, 3.6° off on average against Jolt's 3.2° (AB-R-1393) | P1 |
 
 ### 5.5 Characters
 

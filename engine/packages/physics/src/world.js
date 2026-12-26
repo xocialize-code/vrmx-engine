@@ -10,6 +10,9 @@ const q = (a) => ({ x: a[0], y: a[1], z: a[2], w: a[3] });
 const arr3 = (o) => [o.x, o.y, o.z];
 const arr4 = (o) => [o.x, o.y, o.z, o.w];
 
+/** How far the edges of a loose cylinder are rounded, in metres (looseCylinder). */
+const LOOSE_EDGE = 0.00031;
+
 /**
  * @typedef {object} ShapeSpec
  * @property {'box'|'sphere'|'capsule'|'cylinder'|'convex'|'trimesh'} shape
@@ -75,6 +78,21 @@ export class PhysicsWorld {
   }
 
   /**
+   * A cylinder on a body that moves freely: the same height and width, its edges rounded by 0.31 mm. With sharp edges on
+   * both, Rapier 0.21 finds no contact between two cylinders that touch exactly, one flat on the other (0 to 1 µm
+   * apart), and the upper one falls through: a cup set on a round table, a pile of plates (AB-A-0437). Rounding either one
+   * cures it: the loose one is, since loose things stand on each other too. One set into the other by exactly the
+   * rounding would still fall through, so that is a depth nobody types.
+   * @param {ShapeSpec} s
+   */
+  looseCylinder(s) {
+    const h = (s.height ?? 1) / 2, r = s.radius ?? 0.5, edge = Math.min(LOOSE_EDGE, h / 4, r / 4);
+    if (!(edge > 0)) return this.shapeDesc(s); // no size, no edges
+    // Rapier weighs only what is inside the rounding: the density makes up for it, so it weighs what a sharp one does
+    return this.R.ColliderDesc.roundCylinder(h - edge, r - edge, edge).setDensity((h * r * r) / ((h - edge) * (r - edge) * (r - edge)));
+  }
+
+  /**
    * @param {number} body handle of the body it moves with
    * @param {ShapeSpec & { p?: number[], q?: number[], sensor?: boolean, friction?: number, restitution?: number, mass?: number, layer?: string, events?: boolean, ragdoll?: boolean }} spec
    *   p / q: pose relative to the body; ragdoll: a ragdoll's part (Layers.ragdollGroups: it touches the world, never
@@ -83,7 +101,8 @@ export class PhysicsWorld {
    */
   createCollider(body, spec) {
     const R = this.R;
-    const d = this.shapeDesc(spec);
+    const on = this.world.getRigidBody(body), round = spec.shape === 'cylinder' && !spec.sensor && on.isDynamic();
+    const d = round ? this.looseCylinder(spec) : this.shapeDesc(spec);
     if (spec.p) d.setTranslation(spec.p[0], spec.p[1], spec.p[2]);
     if (spec.q) d.setRotation(q(spec.q));
     if (spec.friction !== undefined) d.setFriction(spec.friction);
@@ -97,7 +116,7 @@ export class PhysicsWorld {
       d.setActiveCollisionTypes(R.ActiveCollisionTypes.DEFAULT | R.ActiveCollisionTypes.KINEMATIC_FIXED | R.ActiveCollisionTypes.KINEMATIC_KINEMATIC);
     }
     if (spec.sensor || spec.events) d.setActiveEvents(R.ActiveEvents.COLLISION_EVENTS);
-    return this.world.createCollider(d, this.world.getRigidBody(body)).handle;
+    return this.world.createCollider(d, on).handle;
   }
 
   /** Switch collision events on or off for a collider (contact signals cost only when used). */
@@ -106,7 +125,12 @@ export class PhysicsWorld {
   /** Set a collider's mass after the fact (inertia follows from its shape). */
   setColliderMass(collider, mass) { this.world.getCollider(collider).setMass(mass); }
   /** Shape volume in m³, for sharing a body's mass among its colliders. */
-  colliderVolume(collider) { return this.world.getCollider(collider).volume(); }
+  colliderVolume(collider) {
+    const c = this.world.getCollider(collider);
+    if (c.shapeType() !== this.R.ShapeType.RoundCylinder) return c.volume();
+    const edge = c.roundRadius(), r = c.radius() + edge; // Rapier counts only what is inside the rounding
+    return Math.PI * r * r * 2 * (c.halfHeight() + edge);
+  }
 
   /**
    * A revolute (hinge) joint with optional limits and a position motor.
@@ -155,8 +179,8 @@ export class PhysicsWorld {
    * relative rotation's components, so each limit is exact alone and approximate when several axes bend at once).
    * Rapier's JS API sets limits only on one-axis joints; the raw joint set takes them on any axis of any joint.
    * friction: a velocity motor at zero on each angular axis, damping the relative spin. Rapier's default motor model is
-   * acceleration-based, so it is a rate (1/s) whatever the parts weigh. It is not a powered joint (a pose-seeking motor
-   * is the Jolt trigger, PRD §5.5). Joints are made at one fixed place in the solver's order: their creation order.
+   * acceleration-based, so it is a rate (1/s) whatever the parts weigh. It is not a powered joint: motors that seek
+   * a pose aren't built yet (Rapier has them, PRD §5.5). Joints are made at one fixed place in the solver's order: their creation order.
    * @param {number} a @param {number} b body handles
    * @param {{ anchorA?: number[], anchorB?: number[], frameA?: number[], frameB?: number[],
    *   limits?: { x?: number[], y?: number[], z?: number[] }, friction?: number, contacts?: boolean }} spec
