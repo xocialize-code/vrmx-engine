@@ -13,6 +13,10 @@ const NOT_LEANT_ON = /Arm|Hand|Thumb|Index|Middle|Ring|Little|Shoulder|Toes|Foot
 /** How many triangles her skin has for the cloth. */ const SKIN = 3000;
 /** Round her there are so many directions; cloth with a gap of more than `GAP` of them isn't a tube. */ const SECTORS = 24, GAP = 3;
 /** What isn't a tube goes with one it lies on: half its points are this close to it, metres. */ const LIES_ON = 0.03;
+/** Moved further than this in a step, metres, she was set down somewhere else (as @vrmxg/render's Interpolator has it), unless she was as fast before. */
+export const JUMP = 1;
+/** Faster than this (metres a second), she takes the cloth's surroundings with her: it hangs in the wind of 12 m/s in a long fall or a fast car. */ const FASTEST = 12;
+/** So far from its zero, metres, the solver still has places to a hundredth of a millimetre. */ const FAR = 128;
 
 /** The worn item a mesh belongs to (vrmxa-core's mark: on the mesh, or on the group of a garment of several materials), or null. */
 export function itemOf(o) {
@@ -20,7 +24,7 @@ export function itemOf(o) {
   return null;
 }
 
-const product = new Matrix4(), nothing = new Matrix4();
+const product = new Matrix4(), _m = new Matrix4(), nothing = new Matrix4();
 const Base = /** @type {any} */ (Skeleton); // three itself is untyped here
 /** The garment's own bones, then a matrix for each anchor, which no bone in the scene has. */
 class ClothSkeleton extends Base {
@@ -50,38 +54,87 @@ export class LiveCloth {
     /** Whether the garments are drawn as cloth; false: on their own bones and springs, as they were loaded. */ this.on = false;
     /** The last step's matrices, to draw between it and this one; null: nothing to blend from. @type {Float32Array | null} */ this.before = null;
     this.shown = new Float32Array(motion.matrices.length);
+    /**
+     * Where the solver's zero is in the world. It has 32-bit numbers, too coarse for cloth some kilometres from the middle
+     * of the world, so far away it counts from a place near her. @type {[number, number, number]}
+     */
+    this.origin = [0, 0, 0];
+    /** Her bones' matrices, from that zero. */ this.bones = new Float32Array(16 * body.skeleton.bones.length);
   }
 
-  now() { this.body.skeleton.update(); return this.body.skeleton.boneMatrices; }
+  /** What Skeleton.update() works out, from the solver's zero. */
+  now() {
+    const { bones, boneInverses } = this.body.skeleton, [x, y, z] = this.origin;
+    for (let i = 0; i < bones.length; i++) {
+      const e = _m.copy(bones[i].matrixWorld).elements;
+      e[12] -= x; e[13] -= y; e[14] -= z;
+      _m.multiply(boneInverses[i]).toArray(this.bones, 16 * i);
+    }
+    return this.bones;
+  }
 
-  /** Hung anew where she stands. Her world matrices are up to date. */
-  hang(floor) {
-    this.motion.floor(floor);
+  /** Hung anew where she stands. Her world matrices are up to date. @param {number} floor @param {Vector3} hips where they are in the world */
+  hang(floor, hips) {
+    this.origin = [0, 0, 0];
+    const by = this.farther(hips);
+    if (by) this.origin = by;
+    this.motion.floor(floor - this.origin[1]);
     this.motion.hang(this.now());
     this.before = null;
     this.wear(true);
+    this.show(1);
   }
 
-  step(dt, floor) {
+  /**
+   * The next step. @param {number} dt @param {number} floor @param {Vector3} hips where they are now @param {Vector3} moved
+   *   how far they came in this step
+   */
+  step(dt, floor, hips, moved) {
     if (!(dt > 0)) { this.before = null; return; } // she stands still in time
     (this.before ??= new Float32Array(this.motion.matrices.length)).set(this.motion.matrices);
-    this.motion.floor(floor);
+    const far = moved.length(), most = FASTEST * dt;
+    if (far > most) { // the zero goes with her as far as she is too fast, and the cloth with it
+      const k = 1 - most / far, by = [moved.x * k, moved.y * k, moved.z * k];
+      this.goTo(by);
+    }
+    const by = this.farther(hips);
+    if (by) { this.motion.rebase(by); this.goTo(by); }
+    if (far > JUMP) this.before = null; // nor is she drawn between two such steps
+    this.motion.floor(floor - this.origin[1]);
     this.motion.step(this.now(), dt);
+    this.show(1);
   }
 
-  getState() { return this.motion.getState(); }
+  /** How far the zero has to go to be near her again (whole steps of FAR), or null. @returns {[number, number, number] | null} */
+  farther(hips) {
+    const d = [hips.x - this.origin[0], hips.y - this.origin[1], hips.z - this.origin[2]];
+    if (d.every((v) => Math.abs(v) <= FAR)) return null;
+    return /** @type {[number, number, number]} */ (d.map((v) => (Math.abs(v) > FAR ? FAR * Math.round(v / FAR) : 0)));
+  }
+
+  goTo(by) {
+    for (let k = 0; k < 3; k++) {
+      this.origin[k] += by[k];
+      if (this.before) for (let e = 12 + k; e < this.before.length; e += 16) this.before[e] -= by[k];
+    }
+  }
+
+  getState() { return { ...this.motion.getState(), origin: [...this.origin] }; }
   setState(s, floor) {
-    this.motion.floor(floor);
+    this.origin = [s.origin[0], s.origin[1], s.origin[2]];
+    this.motion.floor(floor - this.origin[1]);
     this.motion.setState(s, this.now());
     this.before = null;
     this.wear(true);
+    this.show(1);
   }
 
   /** What the next picture shows: the last step (1), or so far on the way to it. Presentation only. */
   show(alpha) {
-    const { matrices, tube } = this.motion, blend = alpha < 1 && this.before;
-    if (blend) between(this.before, matrices, tube.at, alpha, this.shown);
-    for (const l of this.looks) l.live.skeleton.shown = blend ? this.shown : matrices;
+    const { matrices, tube } = this.motion, blend = alpha < 1 && this.before, away = this.origin.some((v) => v !== 0);
+    if (blend) between(this.before, matrices, tube.at, alpha, this.shown); else if (away) this.shown.set(matrices);
+    if (away) for (let k = 0; k < 3; k++) for (let e = 12 + k; e < this.shown.length; e += 16) this.shown[e] += this.origin[k];
+    for (const l of this.looks) l.live.skeleton.shown = blend || away ? this.shown : matrices;
   }
 
   /** Draws the garments as cloth, or as they were loaded. */

@@ -5,14 +5,12 @@
 // step she has a body in, and the first after she was set down somewhere else, hangs it anew. Her springs run on
 // underneath: a character's own state is what it was, and the garment can go back to them at once.
 //
-// State: for each such character the anchors' places, speeds and turns (15 KB). A restored world goes on from them once
+// State: for each such character the anchors' places, speeds and turns (15 KB), the place they are counted from, and how
+// far she came in the last step. A restored world goes on from them once
 // her bones are back where they were.
 import { Matrix4, Vector3 } from 'three';
 import { flatten } from '@vrmxg/scene';
-import { planCloth } from './wear.js';
-
-/** Moved further than this in a step, metres, she was set down somewhere else (as @vrmxg/render's Interpolator has it): the cloth is hung anew. */
-const JUMP = 1;
+import { JUMP, planCloth } from './wear.js';
 
 /** Does a character with these props move her clothes as cloth, in a game that says `game`? @param {any} props @param {string | null | undefined} game */
 const wants = (props, game) => (props?.cloth ?? game) === 'live';
@@ -30,7 +28,7 @@ export function wantsCloth(doc, prefabs = new Map(), game = null) {
   return nodes.some((n) => n.type === 'Character' && wants(n.props, game));
 }
 
-const _v = new Vector3(), _w = new Vector3();
+const _v = new Vector3(), _w = new Vector3(), _hips = new Vector3();
 
 export class ClothService {
   /** @param {import('@vrmxg/core').SceneTree} tree @param {{ game?: string | null }} [o] */
@@ -38,7 +36,7 @@ export class ClothService {
     this.tree = tree;
     /** What a character without a setting of its own does: 'live', or 'springs' (none). */ this.game = game;
     /** body → what was worked out for it (null: nothing hangs). @type {WeakMap<any, import('./wear.js').LiveCloth | null>} */ this.planned = new WeakMap();
-    /** character id → what moves on it now. @type {Map<string, { vrm: any, cloth: import('./wear.js').LiveCloth, was: Matrix4 }>} */ this.moving = new Map();
+    /** character id → what moves on it now. @type {Map<string, { vrm: any, cloth: import('./wear.js').LiveCloth, was: Matrix4, moved: Vector3 }>} */ this.moving = new Map();
     /** Restored, for characters whose bones aren't back yet. @type {Record<string, any> | null} */ this.restored = null;
     /** @type {any[]} */ this.characters = [];
     this.version = -1;
@@ -78,14 +76,16 @@ export class ClothService {
     for (const { n, cloth } of this.worn()) {
       n.object3d.updateWorldMatrix(true, true);
       const floor = n.object3d.matrixWorld.elements[13], hips = n.vrm.humanoid.getRawBoneNode('hips').matrixWorld;
-      const m = this.moving.get(n.id);
-      if (!m || m.vrm !== n.vrm || setDownElsewhere(m.was, hips)) {
+      const m = this.moving.get(n.id), anew = !m || m.vrm !== n.vrm || setDownElsewhere(m, hips);
+      _hips.setFromMatrixPosition(hips);
+      const moved = (m?.moved ?? new Vector3()).copy(_hips).sub(m ? _v.setFromMatrixPosition(m.was) : _hips);
+      if (anew) {
         if (m && m.vrm !== n.vrm) m.cloth.dispose();
-        cloth.hang(floor); // at rest, the same in every run
-        this.moving.set(n.id, { vrm: n.vrm, cloth, was: (m?.was ?? new Matrix4()).copy(hips) });
+        cloth.hang(floor, _hips); // at rest, the same in every run
+        this.moving.set(n.id, { vrm: n.vrm, cloth, was: (m?.was ?? new Matrix4()).copy(hips), moved });
         continue;
       }
-      cloth.step(dt * this.tree.scaleOf(n), floor);
+      cloth.step(dt * this.tree.scaleOf(n), floor, _hips, moved);
       m.was.copy(hips);
     }
   }
@@ -109,7 +109,7 @@ export class ClothService {
   getState() {
     const out = {};
     if (this.restored) return this.restored; // captured again before the next step
-    for (const n of this.tree.all()) { const m = this.moving.get(n.id); if (m && m.vrm === n.vrm) out[n.id] = m.cloth.getState(); }
+    for (const n of this.tree.all()) { const m = this.moving.get(n.id); if (m && m.vrm === n.vrm) out[n.id] = { ...m.cloth.getState(), moved: m.moved.toArray() }; }
     return out;
   }
 
@@ -126,7 +126,7 @@ export class ClothService {
       if (!s[n.id]) { if (m) { this.moving.delete(n.id); if (m.vrm === n.vrm) cloth.wear(false); } continue; } // wasn't hung yet
       n.object3d.updateWorldMatrix(true, true);
       cloth.setState(s[n.id], n.object3d.matrixWorld.elements[13]);
-      this.moving.set(n.id, { vrm: n.vrm, cloth, was: (m?.was ?? new Matrix4()).copy(n.vrm.humanoid.getRawBoneNode('hips').matrixWorld) });
+      this.moving.set(n.id, { vrm: n.vrm, cloth, was: (m?.was ?? new Matrix4()).copy(n.vrm.humanoid.getRawBoneNode('hips').matrixWorld), moved: new Vector3().fromArray(s[n.id].moved) });
     }
   }
 }
@@ -137,9 +137,10 @@ function lifeSize(n) {
   return Math.abs(s.x - 1) < 1e-3 && Math.abs(s.y - 1) < 1e-3 && Math.abs(s.z - 1) < 1e-3;
 }
 
-/** Was she put somewhere else in this step, or turned by more than a quarter turn? */
-function setDownElsewhere(was, is) {
-  if (_v.setFromMatrixPosition(was).distanceToSquared(_w.setFromMatrixPosition(is)) > JUMP * JUMP) return true;
+/** Was she put somewhere else in this step (further than she went in the one before, or she is falling), or turned by more than a quarter turn? */
+function setDownElsewhere({ was, moved }, is) {
+  _w.setFromMatrixPosition(is).sub(_v.setFromMatrixPosition(was));
+  if (_w.lengthSq() > JUMP * JUMP && _w.distanceToSquared(moved) > JUMP * JUMP) return true;
   const a = was.elements, b = is.elements;
   return a[8] * b[8] + a[9] * b[9] + a[10] * b[10] < 0;
 }

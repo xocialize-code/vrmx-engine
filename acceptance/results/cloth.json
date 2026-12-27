@@ -7,21 +7,21 @@
   "runtime": "node",
   "version": "v26.12.1",
   "steps": 480,
-  "final": "f6a9ffcbae737135",
+  "final": "f698931c555d9dbb",
   "components": 65,
   "items": 2,
   "twice": true,
   "restored": {
    "at": 170,
-   "final": "f6a9ffcbae737135",
+   "final": "f698931c555d9dbb",
    "same": true
   },
   "restAsWithout": true,
   "swing": 0.05,
   "farthest": 0.558,
-  "stepMs": 0.657,
-  "slowestMs": 1.308,
-  "runDigest": "cada5bc1fbe897fc7009ce0bd1efc47d96fdda1cd5c0b9a492f593e9c34aeeb6"
+  "stepMs": 0.641,
+  "slowestMs": 0.966,
+  "runDigest": "0a603ec5c6fa197e2eceaf746a37d9c424f65441bdd318ca4f98cae5d4cd64aa"
  },
  "chromium": [
   {
@@ -32,22 +32,22 @@
    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
    "origin": "http:",
    "steps": 480,
-   "final": "f6a9ffcbae737135",
+   "final": "f698931c555d9dbb",
    "components": 65,
    "items": 2,
    "twice": true,
    "restored": {
     "at": 170,
-    "final": "f6a9ffcbae737135",
+    "final": "f698931c555d9dbb",
     "same": true
    },
    "restAsWithout": true,
    "swing": 0.05,
    "farthest": 0.558,
-   "stepMs": 0.571,
-   "slowestMs": 1.2,
+   "stepMs": 0.556,
+   "slowestMs": 0.8,
    "errors": [],
-   "runDigest": "cada5bc1fbe897fc7009ce0bd1efc47d96fdda1cd5c0b9a492f593e9c34aeeb6"
+   "runDigest": "0a603ec5c6fa197e2eceaf746a37d9c424f65441bdd318ca4f98cae5d4cd64aa"
   },
   {
    "runtime": "chromium",
@@ -57,22 +57,22 @@
    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
    "origin": "http:",
    "steps": 480,
-   "final": "f6a9ffcbae737135",
+   "final": "f698931c555d9dbb",
    "components": 65,
    "items": 2,
    "twice": true,
    "restored": {
     "at": 170,
-    "final": "f6a9ffcbae737135",
+    "final": "f698931c555d9dbb",
     "same": true
    },
    "restAsWithout": true,
    "swing": 0.05,
    "farthest": 0.558,
-   "stepMs": 0.558,
-   "slowestMs": 1.1,
+   "stepMs": 0.562,
+   "slowestMs": 1.3,
    "errors": [],
-   "runDigest": "cada5bc1fbe897fc7009ce0bd1efc47d96fdda1cd5c0b9a492f593e9c34aeeb6"
+   "runDigest": "0a603ec5c6fa197e2eceaf746a37d9c424f65441bdd318ca4f98cae5d4cd64aa"
   }
  ]
 }

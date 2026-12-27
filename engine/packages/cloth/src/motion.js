@@ -145,6 +145,13 @@ export class ClothMotion {
     this.turns.write(this.place, this.matrices, 4);
   }
 
+  /** The solver's zero goes `by` metres (three numbers) from where it was; the cloth and she stay where they stand. */
+  rebase(by) {
+    for (let a = 0; a < this.count; a++) for (let k = 0; k < 3; k++) { this.place[4 * a + k] -= by[k]; this.matrices[16 * a + 12 + k] -= by[k]; }
+    for (let e = 12; e < this.bone.length; e += 16) for (let k = 0; k < 3; k++) this.bone[e + k] -= by[k];
+    this.solver.skin();
+  }
+
   /** @returns {NetState} */
   getState() { return { at: this.place.slice(), speed: this.speed.slice(), turn: this.turns.turn.slice() }; }
 

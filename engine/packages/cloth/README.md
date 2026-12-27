@@ -33,7 +33,10 @@ the top two rows ride on her skin; the rest fall, stretch and fold, stay near wh
 them, and are pushed out of her skin and off the floor, with friction. She may sink into the floor by up to 10 cm when she
 lies on it, and the cloth beside her with her.
 - It is **hung anew** on the first step she has a body in, when she puts something on, and when she is set down somewhere else
-  (more than 1 m, or more than a quarter turn, in one step).
+  (more than 1 m in one step, unless she was as fast in the step before, or more than a quarter turn).
+- Faster than 12 m/s, in a long fall or a car, she takes the cloth along: it hangs in the wind of 12 m/s, no more.
+- More than 128 m from the middle of the world the solver counts from a place near her, so its 32-bit numbers stay fine
+  enough. What is drawn there is as exact as the rest of her.
 - The floor is the height of the character's own node. Slow motion and a pause (`timeScale`) reach the cloth too.
 - A character drawn at another size than her own keeps her springs.
 - Her springs run on underneath, so her own state is what it was. A character who loaded with live cloth can be switched to

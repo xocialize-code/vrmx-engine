@@ -95,6 +95,53 @@ test('she may stand below 0, or be set down far away: the cloth stays with her',
   }
 });
 
+/** How far the skirt's points are from her hips, and how much farther from there than in `last` the worst of them is (metres). */
+function overHer(w, mesh, last = null) {
+  const hips = w.mira.vrm.humanoid.getRawBoneNode('hips').getWorldPosition(new Vector3()), points = pointsNow(mesh, 5).map((p) => p.sub(hips));
+  return { points, worst: last ? Math.max(...points.map((p, i) => p.distanceTo(last[i]))) : 0 };
+}
+
+test('she falls and falls: her skirt stays calm, and a world saved on the way down goes on the same', { skip }, async () => {
+  const a = await W.world(skirt), b = await W.world(skirt), mesh = meshOf(a, SKIRT);
+  a.tree.run(30);
+  a.mira.placeAt(0, 5000, 0, 0);
+  a.tree.run(480); // more than a metre a step, which would be a jump if she hadn't been as fast before
+  const fell = a.mira.object3d.position.y;
+  let { points } = overHer(a, mesh);
+  for (let s = 0; s < 60; s++) {
+    a.tree.step();
+    const now = overHer(a, mesh, points);
+    assert.ok(now.worst < 0.01, `a point of it moved ${(1000 * now.worst).toFixed(0)} mm against her in step ${s}`);
+    points = now.points;
+  }
+  assert.ok(fell - a.mira.object3d.position.y > 60, 'she fell more than a metre a step');
+  assert.ok(stretched(mesh) < 1.4, `threads ${stretched(mesh).toFixed(2)} times their length`);
+  const saved = captureWorld(a.tree), on = recordRun(a.tree, 30);
+  restoreWorld(b.tree, saved);
+  assert.equal(compareRuns(on, recordRun(b.tree, 30)), null);
+});
+
+test('far from the middle of the world her skirt hangs as well, and nothing jerks on the way out', { skip }, async () => {
+  // Which way its folds fall is chance: 1 m further on they fall as differently as 36 km away. So: its hem, its threads, its calm.
+  for (const from of [20, 126, 36000]) { // set down there, and moved on; from 126 she passes the place where the solver's zero comes after her
+    const w = await W.world(skirt), mesh = meshOf(w, SKIRT);
+    w.tree.run(30);
+    let points = null, worst = 0;
+    for (let s = 0; s < 150; s++) {
+      w.mira.object3d.position.set(from + 0.02 * s, 0, 0);
+      w.mira.object3d.updateWorldMatrix(true, true);
+      w.cloth.afterNodes(1 / 60);
+      const now = overHer(w, mesh, points);
+      if (s > 30) worst = Math.max(worst, now.worst);
+      points = now.points;
+    }
+    assert.ok(worst < 0.03, `${from} m out a point moved ${(1000 * worst).toFixed(0)} mm against her in a step`);
+    assert.ok(stretched(mesh) < 1.4, `${from} m out threads are ${stretched(mesh).toFixed(2)} times their length`);
+    const low = Math.min(...pointsNow(mesh).map((p) => p.y));
+    assert.ok(low > 0.3 && low < 0.7, `${from} m out its hem hangs at ${low.toFixed(2)} m`);
+  }
+});
+
 test('she turns slow and stands still in time', { skip }, async () => {
   const w = await W.world(skirt), mesh = meshOf(w, SKIRT);
   w.dev.press('KeyW');
