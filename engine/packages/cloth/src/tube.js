@@ -18,9 +18,32 @@ export const TUBE = Object.freeze({
   least: 0.18,
 });
 
+/** The stiffness of a fabric that says nothing: a middling cotton (VRMX-W §5). */
+const COTTON = 0.47;
+/**
+ * How much a garment's own stiffness counts. This net is coarser than the cloth it stands for, so with all of it (1) a
+ * leather skirt hardly swings and silk swings too far. Tried on eight fabrics beside cloth of every point.
+ */
+const COUNTS = 0.3;
+
 /** What a fabric does, from its stiffness (0 to 1) and its weight (g/m²). Without them: cotton. */
-export function fabricOf({ stiffness = 0.47, weight = 200 } = {}) {
+export function fabricOf({ stiffness = COTTON, weight = 200 } = {}) {
   return { bend: Math.pow(10, 1 - 3.6 * stiffness), weight: weight / 1000 };
+}
+
+/**
+ * What one net does for garments that may say how stiff they are: the mean of it, each point by the cloth round it that
+ * hangs. Without a word from any of them it is fabricOf(), to the last bit.
+ * @param {{ position: Float32Array, index: ArrayLike<number>, points: number[], stiffness: (point: number) => number | null }[]} garments
+ *   points: those that hang
+ */
+export function fabricOfAll(garments) {
+  let more = 0, whole = 0;
+  for (const g of garments) {
+    const area = areas(g.position, g.index);
+    for (const i of g.points) { more += area[i] * ((g.stiffness(i) ?? COTTON) - COTTON); whole += area[i]; }
+  }
+  return fabricOf({ stiffness: COTTON + (whole > 0 ? (COUNTS * more) / whole : 0) });
 }
 
 /** The height from which on down the cloth may be free. */
