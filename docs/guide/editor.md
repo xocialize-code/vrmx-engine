@@ -29,7 +29,8 @@ and its licence).
 - **File › Project Settings…** (⇧⌘P) edits `game.json` without typing JSON: the game's title, id and version, its
   **behaviours** module, the scene it starts in and the scenes it can reach, the **controls** (every action's key and
   gamepad button: press a control's button, then the new key; a key another action has asks before it moves), and the
-  **physics layers** with a matrix of which layers collide. Each change is one undo step and is saved at once. While
+  **physics layers** with a matrix of which layers collide. **Skirts** says how skirts and dresses move when you play: on
+  their springs, or as cloth (**live**); a character's own Cloth setting comes first. Each change is one undo step and is saved at once. While
   the panel is open, Edit › Undo and Redo are the panel's.
 
 ![Project Settings](/guide/images/tutorial-settings.jpg)

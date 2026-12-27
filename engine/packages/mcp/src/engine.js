@@ -6,6 +6,7 @@ import { m0Registry } from '@vrmxg/registry/m0';
 import { declareProjectBehaviours } from '@vrmxg/registry';
 import { SceneTree } from '@vrmxg/core';
 import { loadRapier, installPhysics } from '@vrmxg/physics';
+import { installCloth, wantsCloth } from '@vrmxg/cloth';
 import { installCharacters } from '@vrmxg/character';
 import { installInput } from '@vrmxg/input';
 import { installCameras } from '@vrmxg/camera';
@@ -26,6 +27,11 @@ import { installSave } from '@vrmxg/save';
 import { installGame } from '@vrmxg/game';
 import { parse, flatten } from '@vrmxg/scene';
 import { LiveView } from './live.js';
+
+/** game.json's "cloth" (none, or a file that doesn't parse: springs, as the editor has it). @param {import('./project.js').Project} p */
+function gameCloth(p) {
+  try { return p.exists('game.json') ? p.json('game.json').cloth ?? null : null; } catch { return null; }
+}
 
 export class EngineSession extends LiveView {
   /** @param {import('./project.js').Project} project */
@@ -53,6 +59,8 @@ export class EngineSession extends LiveView {
     if (nodes.some((n) => n.type === 'Instance')) { try { nodes = flatten(doc, prefabs).nodes; } catch { /* instantiate names the prefab that isn't there */ } }
     if (nodes.some((n) => GAME.has(n.type))) installGame(tree, { scene });
     const lib = installCharacters(tree, { resolve: (ref) => p.bytes(ref), vrmxaCore: await p.vrmxaCore(), stubTextures: true, prefabs, projectAnimations: p.animations() });
+    const cloth = gameCloth(p); // skirts and dresses as cloth, as the game says and only for a scene that asks (it has state)
+    if (wantsCloth(doc, prefabs, cloth)) installCloth(tree, { game: cloth });
     installCameras(tree);
     const models = installModels(tree, { resolve: (ref) => p.bytes(ref), stubTextures: true });
     const vrmxaCore = await p.vrmxaCore();

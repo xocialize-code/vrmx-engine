@@ -327,7 +327,7 @@ export class ClosetService {
         const b = this.bundle(actor);
         await op(b);
         const r = await this.closet.redrawAvatar(b, { spec: this.spec });
-        const vrm = await lib.parseBody(r.bytes);
+        const vrm = await lib.parseBody(r.bytes, actor.id);
         job.prep = { vrm, clips: actor.clips };
         job.drawn = this.drawnIn(b);
         this.timings.push({ op: 'redraw', ms: this.now() - t0 });
@@ -525,7 +525,7 @@ export class ClosetService {
         await this.closet.putOn(b, w.id, { state: w.state ?? undefined, redraw: false });
       }
       const r = await this.closet.redrawAvatar(b, { spec: this.spec });
-      actor.swapVRM({ vrm: await lib.parseBody(r.bytes), clips: actor.clips });
+      actor.swapVRM({ vrm: await lib.parseBody(r.bytes, char), clips: actor.clips });
       this.drawn.set(char, this.drawnIn(b));
       this.got.set(char, got.map((g) => ({ ...g })));
       this.worn.set(char, worn.map((w) => ({ ...w, tags: [...w.tags] })));

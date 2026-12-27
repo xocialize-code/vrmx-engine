@@ -524,6 +524,7 @@ function behaviourOp(s, { id, use, params, remove }) {
  *   set: { title, id, release, entry, scenes }  one step: the game's keys
  *        { behaviours: file | null }             a step of its own (ProjectSettings.setBehaviours: its checks, and
  *                                                the editor reads the module again); so { title, behaviours } is two
+ *        { cloth: 'live' | 'springs' }                       one step: how skirts and dresses move
  *        { layers: [names] }                                 one step (a layer a node is on can't go)
  *        { collides: { layer: [layers it collides with] } }  one step per pair that changes
  * @param {any} st a ProjectSettings @param {Record<string, any> | undefined} set
@@ -534,14 +535,14 @@ async function settingsOp(st, set, project, changed = null) {
     return {
       file: v.file, exists: v.exists, title: v.title, id: v.id, release: v.release || null, entry: v.entry || null,
       scenes: v.scenes.filter((x) => x.included).map((x) => x.ref), otherScenes: v.scenes.filter((x) => !x.included).map((x) => x.ref),
-      behaviours: g.behaviours ?? null, layers: v.layers, collides: g.physics?.collides ?? {},
+      behaviours: g.behaviours ?? null, cloth: v.cloth, layers: v.layers, collides: g.physics?.collides ?? {},
       actions: Object.fromEntries(v.actions.map((a) => [a.name, `${a.type}, ${a.bindings} binding${a.bindings === 1 ? '' : 's'}`])),
       history: v.history,
     };
   };
-  if (set === undefined) return { settings: view(), set: 'game op=settings with set: { title, id, release, entry, scenes, behaviours, layers, collides: { layer: [layers it collides with] }, licence: { file, licence, source } (a row in LICENCES.md) }', note: GAME_NOTE };
+  if (set === undefined) return { settings: view(), set: 'game op=settings with set: { title, id, release, entry, scenes, behaviours, cloth (live: skirts and dresses move as cloth, or springs), layers, collides: { layer: [layers it collides with] }, licence: { file, licence, source } (a row in LICENCES.md) }', note: GAME_NOTE };
   if (!set || typeof set !== 'object' || Array.isArray(set)) throw new Error('set: an object of settings to change');
-  const KEYS = ['title', 'id', 'release', 'entry', 'scenes', 'behaviours', 'layers', 'collides', 'licence'];
+  const KEYS = ['title', 'id', 'release', 'entry', 'scenes', 'behaviours', 'cloth', 'layers', 'collides', 'licence'];
   const bad = Object.keys(set).filter((k) => !KEYS.includes(k));
   if (bad.length) throw new Error(`set: ${bad.join(', ')} ${bad.length > 1 ? 'aren\'t settings' : 'isn\'t a setting'} here (${KEYS.join(', ')}; controls are rebound in the editor's Project Settings)`);
   // every change tried first on a copy of the settings that writes nothing, so a refused key leaves game.json as it was
@@ -573,6 +574,10 @@ async function applySettings(st, set, steps, marked) {
     if (set.behaviours !== null && set.behaviours !== '' && typeof set.behaviours !== 'string') throw new Error('set.behaviours: a .js or .mjs file of the project, or null for none');
     const label = set.behaviours ? `Behaviours ${set.behaviours}` : 'No behaviours module';
     if (await marked(() => st.setBehaviours(set.behaviours || null))) steps.push(label);
+  }
+  if (set.cloth !== undefined) {
+    if (set.cloth !== 'live' && set.cloth !== 'springs') throw new Error('set.cloth: "live" (skirts and dresses move as cloth) or "springs"');
+    if (await marked(() => st.setCloth(set.cloth))) steps.push(set.cloth === 'live' ? 'Skirts move as cloth' : 'Skirts on their springs');
   }
   if (set.layers !== undefined) {
     if (!Array.isArray(set.layers) || set.layers.some((x) => typeof x !== 'string')) throw new Error('set.layers: the layers\' names, in order');

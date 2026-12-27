@@ -43,6 +43,12 @@ export class CharacterLibrary {
     this.clipCache = cache?.clips ?? new Map();
     /** node id → prepared character */
     this.prepared = new Map();
+    /**
+     * What sees every body before it is put on a character, off the step (live cloth works out what hangs on it):
+     * async (vrm, the node's id, its props where they are known).
+     * @type {((vrm: any, id: string | null, props: any) => Promise<void> | void)[]}
+     */
+    this.onBody = [];
     /** Every prepared Character node → { ref, vrmxaId, persona (the bundle's character.sqlite data, or null) } (M3 W1). */
     this.characters = new Map();
   }
@@ -57,15 +63,15 @@ export class CharacterLibrary {
     for (const n of flat.nodes) {
       if (n.type !== 'Character') continue;
       const ref = assets.get(n.asset)?.ref ?? n.asset;
-      await this.prepareNode(n.id, ref);
+      await this.prepareNode(n.id, ref, n.props ?? {});
     }
     return this;
   }
 
-  /** Prepare one Character node (for a runtime add). */
-  async prepareNode(id, ref) {
+  /** Prepare one Character node (for a runtime add). @param {string} id @param {string} ref @param {any} [props] the node's */
+  async prepareNode(id, ref, props = null) {
     const src = await this.source(ref);
-    const vrm = await parseVRM(src.vrmBytes, { stubTextures: this.stubTextures, mtoonMaterial: this.mtoonMaterial });
+    const vrm = await this.body(src.vrmBytes, id, props);
     const doc = mergeSets(this.overrides.get(ref)?.doc ?? src.animations.doc, this.projectAnimations?.doc);
     const clipBytes = new Map([...(this.projectAnimations?.clips ?? []), ...src.animations.clips, ...(this.overrides.get(ref)?.clips ?? [])]);
     const clips = new Map();
@@ -80,8 +86,15 @@ export class CharacterLibrary {
     return this.prepared.get(id);
   }
 
-  /** Parse another body for a character already in the tree (a closet redraw's avatar.vrm). */
-  parseBody(bytes) { return parseVRM(bytes, { stubTextures: this.stubTextures, mtoonMaterial: this.mtoonMaterial }); }
+  /** Parse another body for a character already in the tree (a closet redraw's avatar.vrm). @param {Uint8Array} bytes @param {string | null} [id] whose */
+  parseBody(bytes, id = null) { return this.body(bytes, id); }
+
+  /** A body parsed, and seen by whatever wants to (onBody). */
+  async body(bytes, id, props = null) {
+    const vrm = await parseVRM(bytes, { stubTextures: this.stubTextures, mtoonMaterial: this.mtoonMaterial });
+    for (const see of this.onBody) await see(vrm, id, props);
+    return vrm;
+  }
 
   /** The prepared character for a node; each one is used once. */
   take(id) {

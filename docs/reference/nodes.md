@@ -269,6 +269,7 @@ A VRMXA character: VRM body, closet, animation sets, voice.
 | `outfit` | string |  |  |  | Outfit id from the character's closet. |
 | `controller` | `none`, `player`, `npc` | `"none"` |  | yes |  |
 | `animationSet` | string |  |  |  | Animation set id; defaults to the one equipped items imply (VRMXA §8.3). |
+| `cloth` | `live`, `springs` |  |  | yes | How her skirts and dresses move: as cloth on her body, or on their springs. None: as the game says (game.json "cloth"; springs). |
 | `capsuleHeight` | number |  | 0.3 to 3 m | yes |  |
 | `walkSpeed` | number | `1.4` | ≥ 0 m/s | yes |  |
 | `jumpSpeed` | number | `4.5` | ≥ 0 m/s | yes |  |

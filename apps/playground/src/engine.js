@@ -31,6 +31,7 @@ import { warmupCheck } from './warmup-check.js';
 import { voicingCheck } from './voicing-check.js';
 import { takesCheck } from './takes-check.js';
 import { layersCheck, withCarry } from './layers-check.js';
+import { clothCheck, withSkirt } from './cloth-check.js';
 import { starterAnimationsCheck, starterItemsCheck } from './starter-check.js';
 import { withCrowd } from './budget.js';
 import * as core from '@vrmxa-core/index.js';
@@ -140,6 +141,10 @@ export class Playground {
     if (params.has('cart')) this.sample = { ...this.sample, doc: withCart(this.sample.doc) };
     // M5 W7: ?layers adds the carried-tray clip (a `carry` slot), so tree.find('mira').playLayer({ slot: 'carry' }) carries
     if (params.has('layers')) this.sample = await withCarry(this.sample, read, vrmxaCore);
+    // ?skirt puts Mira in a skirt that moves as cloth (?skirt=springs: on its own bones, to compare); ?cloth=live moves
+    // whatever hangs on anyone in the scene
+    if (params.has('skirt')) this.sample = await withSkirt(this.sample, read, { vrmxaCore, closet, outfit: await import('@vrmxa-core/outfit/index.js') });
+    const cloth = params.get('cloth') ?? (params.has('skirt') ? params.get('skirt') || 'live' : null);
     // M4 W3: ?crowd=N (or load's crowd) adds N wandering characters, Mira's and Hana's models in turn (the budget's 20)
     const crowdN = crowd ?? (params.has('crowd') ? +(params.get('crowd') || 18) : 0);
     if (crowdN > 0) this.sample = { ...this.sample, doc: withCrowd(this.sample.doc, crowdN) };
@@ -163,7 +168,7 @@ export class Playground {
     this.tree?.services.get('audio')?.dispose();
     await this.camera?.stop();
     this.camera = null;
-    const world = await buildWorld(R, this.sample, { vrmxaCore, closet, behaviours, audioOutput: this.audio, sense: this.cameraMode, players: this.split ? 2 : 1, mtoonMaterial: this.host.mtoonMaterial });
+    const world = await buildWorld(R, this.sample, { vrmxaCore, closet, behaviours, audioOutput: this.audio, sense: this.cameraMode, players: this.split ? 2 : 1, mtoonMaterial: this.host.mtoonMaterial, cloth });
     this.host.layout = this.layout;
     const { tree, input, models } = world;
     this.world = world;
@@ -520,6 +525,15 @@ export class Playground {
   async layersCheck() {
     await this.ready;
     return layersCheck({ R: await loadRapier(), bytes, opts: { vrmxaCore, closet, behaviours } });
+  }
+
+  /**
+   * ?mode=cloth: Mira's skirt as cloth, walking, in slow motion and knocked down in the cafe, no renderer involved
+   * (cloth-check.js); acceptance/cloth/cloth.mjs compares it with Node's.
+   */
+  async clothCheck() {
+    await this.ready;
+    return clothCheck({ R: await loadRapier(), bytes, opts: { vrmxaCore, closet, behaviours }, outfit: await import('@vrmxa-core/outfit/index.js'), now: () => performance.now() });
   }
 
   /**

@@ -6,6 +6,7 @@ import { declareProjectBehaviours } from '@vrmxg/registry';
 import { parse, flatten } from '@vrmxg/scene';
 import { SceneTree } from '@vrmxg/core';
 import { installPhysics } from '@vrmxg/physics';
+import { installCloth, wantsCloth } from '@vrmxg/cloth';
 import { installCharacters } from '@vrmxg/character';
 import { installInput, twoPlayerActions } from '@vrmxg/input';
 import { installCameras } from '@vrmxg/camera';
@@ -79,10 +80,12 @@ export async function loadSample(bytes, scene = 'cafe.vrmxs', { animations = 'an
  *   step: the step the world's clock starts on (a game session's, M5 W1: @vrmxg/game's GameFlow asks for a world at
  *   the session's step, set before anything is instantiated); game: install the game service (@vrmxg/game: rules,
  *   scene changes, checkpoints), after every service whose step can call a rule's action, so the step's rules see them;
+ *   cloth: how characters' skirts and dresses move when they don't say (game.json "cloth": 'live', or on their springs);
+ *   false: never as cloth, whatever they say (a view nobody steps);
  *   physics: the game's collision layers (game.json "physics", M6 W3: the editor's project settings; none: one layer,
  *   "default", as before)
  */
-export async function buildWorld(R, sample, { vrmxaCore, closet = null, spec = null, behaviours, stubTextures = false, seed = 1, timings = null, now = () => 0, characterCache = null, audioOutput = null, sense = false, players = 1, mtoonMaterial = null, actions = null, step = 0, game = false, physics = null }) {
+export async function buildWorld(R, sample, { vrmxaCore, closet = null, spec = null, behaviours, stubTextures = false, seed = 1, timings = null, now = () => 0, characterCache = null, audioOutput = null, sense = false, players = 1, mtoonMaterial = null, actions = null, step = 0, game = false, physics = null, cloth = null }) {
   let t = now();
   const lap = (k) => { if (timings) { const n = now(); timings[k] = n - t; t = n; } };
   const registry = m0Registry();
@@ -92,6 +95,8 @@ export async function buildWorld(R, sample, { vrmxaCore, closet = null, spec = n
   const input = installInput(tree, actions ? { actions } : players > 1 ? { actions: twoPlayerActions() } : {}); // a game's own map (M5 W0); split screen (M3 W9): p2.* actions
   installPhysics(tree, R, physics ? { layers: physics } : {}); // the game's collision layers (M6 W3)
   const lib = installCharacters(tree, { resolve: sample.bytes, vrmxaCore, prefabs: sample.prefabs, stubTextures, projectAnimations: sample.animations, cache: characterCache, mtoonMaterial });
+  // skirts and dresses as cloth, worked out while the characters are read; it has state, so only for a scene that asks
+  if (wantsCloth(sample.doc, sample.prefabs, cloth)) installCloth(tree, { game: cloth || null });
   installCameras(tree);
   const models = installModels(tree, { resolve: sample.bytes, stubTextures });
   const items = installItems(tree, { resolve: sample.bytes, vrmxaCore, stubTextures });

@@ -8,7 +8,8 @@
 //     "input": { "actions": { … } },            // or a ref to a JSON file holding { "actions": … }; absent: the engine's default map
 //     "include": ["input/walk-in.json", "voice/*.wav"],
 //     "ignore": ["report.json"],                 // strings in the game's documents that look like files and aren't
-//     "physics": { "layers": ["default", "player", "trigger"], "collides": { "trigger": ["player"] } } }   // M6 W3
+//     "physics": { "layers": ["default", "player", "trigger"], "collides": { "trigger": ["player"] } },   // M6 W3
+//     "cloth": "live" }                          // skirts and dresses move as cloth (@vrmxg/cloth); absent: on their springs
 import { BuildError, pathProblem } from './paths.js';
 
 export const GAME_FILE = 'game.json';
@@ -26,7 +27,7 @@ const ref = (v, key, { glob = false } = {}) => {
  * @typedef {{ format: 'vrmxg-game', version: 1, id: string, title: string, entry: string, scenes: string[],
  *   behaviours: string | null, animations: string | null, personas: string | null,
  *   input: string | { actions: Record<string, any> } | null, include: string[], ignore?: string[], release?: string,
- *   physics?: { layers: string[], collides?: Record<string, string[]> } }} Game
+ *   physics?: { layers: string[], collides?: Record<string, string[]> }, cloth?: 'live' | 'springs' }} Game
  */
 
 /**
@@ -58,13 +59,15 @@ export function checkGame(doc) {
   // the game's own version, as its players see it (a Mac app's version: up to three numbers with dots, M5 W1)
   if (doc.release !== undefined && (typeof doc.release !== 'string' || !/^\d{1,9}(\.\d{1,9}){0,2}$/.test(doc.release))) throw bad(`"release" is the game's version, one to three numbers with dots such as "1.2.0" (${JSON.stringify(doc.release)})`);
   const physics = doc.physics === undefined ? undefined : checkPhysics(doc.physics);
-  const known = new Set(['format', 'version', 'id', 'title', 'entry', 'scenes', 'behaviours', 'animations', 'personas', 'input', 'include', 'ignore', 'release', 'physics']);
+  if (doc.cloth !== undefined && doc.cloth !== 'live' && doc.cloth !== 'springs') throw bad(`"cloth" is "live" or "springs" (${JSON.stringify(doc.cloth)})`);
+  const known = new Set(['format', 'version', 'id', 'title', 'entry', 'scenes', 'behaviours', 'animations', 'personas', 'input', 'include', 'ignore', 'release', 'physics', 'cloth']);
   const unknown = Object.keys(doc).filter((k) => !known.has(k));
   if (unknown.length) throw bad(`unknown ${unknown.length > 1 ? 'keys' : 'key'} ${unknown.map((k) => `"${k}"`).join(', ')}`);
   return {
     format: GAME_FORMAT, version: GAME_VERSION, id: doc.id, title: doc.title?.trim() ?? doc.id, entry, scenes,
     behaviours: optional('behaviours'), animations: optional('animations'), personas: optional('personas'), input, include,
     ...(ignore.length ? { ignore } : {}), ...(doc.release !== undefined ? { release: doc.release } : {}), ...(physics ? { physics } : {}),
+    ...(doc.cloth !== undefined ? { cloth: doc.cloth } : {}),
   };
 }
 

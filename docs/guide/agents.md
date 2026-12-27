@@ -86,8 +86,8 @@ See [Determinism](./determinism).
 - validate the whole project: a body with no collider, a file with no row in `LICENCES.md`, a reference to a file the
   project doesn't have, a goal nothing can complete, and each scene's rules, every problem naming its node or file;
 - export the game as a build, with the exporter's refusal passed back whole when it refuses;
-- read and change the project's settings (`game.json`: title, id, entry, scenes, behaviours module, physics layers and
-  which collide), each change a step of the editor's Project Settings undo, and add a `LICENCES.md` row for a new file;
+- read and change the project's settings (`game.json`: title, id, entry, scenes, behaviours module, how skirts move,
+  physics layers and which collide), each change a step of the editor's Project Settings undo, and add a `LICENCES.md` row for a new file;
 - open another scene of the project, or start a new one, empty or as a copy of another: a new level;
 - make a new project from a template (headless: in the `--projects` folder; in the editor: where the person picks).
 

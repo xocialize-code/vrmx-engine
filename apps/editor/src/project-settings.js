@@ -193,6 +193,8 @@ export class ProjectSettings {
     return this.edit(`Title ${t}`, (d) => { if (!t) throw new Error('a game needs a title'); d.game.title = t; });
   }
   setId(id) { return this.edit(`Id ${id}`, (d) => { d.game.id = String(id ?? '').trim(); }); }
+  /** How characters' skirts and dresses move when they don't say: 'live' (as cloth), or on their springs. */
+  setCloth(v) { return this.edit(v === 'live' ? 'Skirts move as cloth' : 'Skirts on their springs', (d) => { if (v === 'live') d.game.cloth = v; else delete d.game.cloth; }); }
   setRelease(v) { return this.edit(v ? `Version ${v}` : 'No version', (d) => { if (v) d.game.release = String(v).trim(); else delete d.game.release; }); }
   setEntry(ref) {
     return this.edit(`Entry scene ${ref}`, (d) => {
@@ -352,7 +354,7 @@ export class ProjectSettings {
     const collides = (x, y) => (g?.physics?.collides?.[x] ?? layers).includes(y);
     return {
       exists: !!g, file: GAME_FILE, error: this.error, note: this.note,
-      title: g?.title ?? '', id: g?.id ?? '', release: g?.release ?? '',
+      title: g?.title ?? '', id: g?.id ?? '', release: g?.release ?? '', cloth: g?.cloth === 'live' ? 'live' : 'springs',
       behaviours: g?.behaviours ?? '', modules: this.files.filter(behavioursFile).sort(),
       // Play runs the root behaviours.js, a build doesn't (M6 W9): said beside the choice until it is named
       unnamedBehaviours: !!g && !g.behaviours && this.files.includes('behaviours.js'),

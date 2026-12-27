@@ -225,7 +225,7 @@ test('gotcha 1: an offline frame advances three\'s node frame before the stack d
   const post = { active: true, configure() {}, setSize() {}, setParams() {}, settle: async () => {}, render: () => drawnAt.push(nodeFrame.frameId), dispose() {} };
   const host = new RenderHost({ renderer, webgpu: {}, mtoonMaterial: class {}, post: () => post });
   const steps = { step: 0 };
-  host.tree = { clock: { get step() { return steps.step; } }, step: () => { steps.step++; return true; }, settle: async () => {}, present() {}, services: { get: () => null }, root: { object3d: { updateMatrixWorld() {} } }, all: () => [], find: () => null, structureVersion: 0 };
+  host.tree = { clock: { get step() { return steps.step; } }, step: () => { steps.step++; return true; }, settle: async () => {}, present() {}, services: new Map(), root: { object3d: { updateMatrixWorld() {} } }, all: () => [], find: () => null, structureVersion: 0 };
   host.views = { update() {}, dispose() {} };
   host.interpolate = false;
   for (let s = 1; s <= 3; s++) await host.frameAt(s, 1);

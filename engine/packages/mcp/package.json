@@ -28,6 +28,7 @@
     "@vrmxg/camera": "0.1.0",
     "@vrmxg/character": "0.1.0",
     "@vrmxg/closet": "0.1.0",
+    "@vrmxg/cloth": "0.1.0",
     "@vrmxg/core": "0.1.0",
     "@vrmxg/director": "0.1.0",
     "@vrmxg/dmath": "0.1.0",

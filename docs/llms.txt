@@ -37,7 +37,7 @@ This is the index for agents. Every link is the Markdown source of a page; fetch
 - [delivery.json](reference/delivery-json.md): What a delivery folder holds, the render queue's presets, and the manifest that names every file with its hash.
 - [game.json](reference/game-json.md): The game document: the scene a game starts in, the scenes it can reach, its behaviours, input map and the files no document names.
 - [vrmxg-build.json](reference/build-json.md): A game build's manifest: the game, the runtime it was made with, and every file with its SHA-256 and licence.
-- [Packages](reference/packages.md): The 40 engine packages, one line each, and which side of the determinism boundary each is on.
+- [Packages](reference/packages.md): The 41 engine packages, one line each, and which side of the determinism boundary each is on.
 
 ## Node types
 
@@ -156,6 +156,7 @@ This is the index for agents. Every link is the Markdown source of a page; fetch
 - [@vrmxg/cast](reference/packages.md): Casting for the anime creator.
 - [@vrmxg/character](reference/packages.md): VRMXA and VRM characters for the scene tree, inside the determinism boundary.
 - [@vrmxg/closet](reference/packages.md): The closet at run time: what a character wears changes during play, through vrmxa-core's closet protocol (CLOSET.md §5) on the character's own `.vrmxa` bundle.
+- [@vrmxg/cloth](reference/packages.md): Skirts and dresses that move as cloth instead of on spring bones.
 - [@vrmxg/core](reference/packages.md): The runtime core: a node tree over three.js that runs a `.vrmxs` scene at a fixed 60 Hz, inside the determinism boundary.
 - [@vrmxg/coverage](reference/packages.md): Coverage cameras for the anime creator.
 - [@vrmxg/director](reference/packages.md): The LLM director, as `research/npc-ai.md` §4 recommends.

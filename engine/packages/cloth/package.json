@@ -1,0 +1,29 @@
+{
+  "name": "@vrmxg/cloth",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VRMXG's live cloth: skirts and dresses that characters wear move as cloth in place of their springs, by a net of 240 anchors worked out from the finished mesh while the body loads, moved in each step on her skin by a small WebAssembly solver, saved and replayed bit for bit. Off until a game or a character asks for it.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": ["src", "solver", "LICENCE-FASHIONCRAFT.txt"],
+  "sideEffects": false,
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@vrmxg/core": "0.1.0",
+    "@vrmxg/scene": "0.1.0",
+    "three": "0.188.0",
+    "three-mesh-bvh": "0.9.18"
+  },
+  "devDependencies": {
+    "@vrmxg/character": "0.1.0",
+    "@vrmxg/closet": "0.1.0",
+    "@vrmxg/dmath": "0.1.0",
+    "@vrmxg/registry": "0.1.0",
+    "@vrmxg/snapshot": "0.1.0"
+  },
+  "vrmxg": { "determinism": "simulation" }
+}
