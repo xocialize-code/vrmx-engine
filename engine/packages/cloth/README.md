@@ -28,6 +28,12 @@ keeps the hashes and recordings it had.
 - Trousers, tights and socks lie close to one leg and stay on her bones. So do a tail, a belt's end and a coat that is open
   in front. Sleeves aren't done.
 
+**Its fabric.** A garment may say how stiff its cloth is, on its materials: `extras.vrmxaCloth.stiffness`, from 0 (light silk) to
+1 (leather); VRMX-W §5 has the scale. The stiffer it is, the less the hem swings on when she turns and stops. A garment that
+says nothing moves like a middling cotton (0.47). Where a garment has several fabrics, or several garments share the net, it
+takes their mean, each by how much of it hangs. The net is coarser than the cloth it stands for, so a garment's stiffness
+counts for less here (`COUNTS` in `tube.js`).
+
 **A step.** The nodes move first (her animation, springs and ragdoll), then `afterNodes` moves the cloth, in eight substeps:
 the top two rows ride on her skin; the rest fall, stretch and fold, stay near where the garment's own weights would have
 them, and are pushed out of her skin and off the floor, with friction. She may sink into the floor by up to 10 cm when she
@@ -55,8 +61,8 @@ it off since.
 once while a body loads, off the step.
 
 **What it doesn't do.** Chairs and tables don't push the cloth, nor do other characters. A knee kicked high stretches the
-cloth over it. When she sits on the floor, a patch of what she wears underneath can show at the seat. Every garment is
-cotton for now: files don't say what they're made of.
+cloth over it. When she sits on the floor, a patch of what she wears underneath can show at the seat. Of a fabric only its
+stiffness counts, not its weight or how far it stretches.
 
 | File | |
 |---|---|

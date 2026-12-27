@@ -2,7 +2,7 @@
 // second skeleton and second weights for each of those meshes. Nothing in the file is changed: the garment's own bones,
 // springs and weights stay beside, and it goes back to them at once.
 import { Bone, BufferAttribute, BufferGeometry, Matrix4, Skeleton, Vector3 } from 'three';
-import { closeToOneLeg, fabricOf, planTube, topOf } from './tube.js';
+import { closeToOneLeg, fabricOfAll, planTube, topOf } from './tube.js';
 import { ClothMotion } from './motion.js';
 import { fewer, mainBone, nearestOn, pointsOf, simplifierReady } from './skin.js';
 import { solverModule } from './solver.js';
@@ -159,10 +159,10 @@ export class LiveCloth {
  * Works out what of a body's clothes can move as cloth. Asynchronous and outside the simulation; the same body gives the
  * same cloth on every engine.
  * @param {any} vrm a parsed VRM, standing as it was loaded
- * @param {{ fabric?: { bend: number, weight: number } }} [o]
+ * @param {{ fabric?: { bend: number, weight: number } }} [o] fabric: fabricOf(), in place of what the garments say
  * @returns {Promise<LiveCloth | null>} null: nothing hangs from her hips
  */
-export async function planCloth(vrm, { fabric = fabricOf() } = {}) {
+export async function planCloth(vrm, { fabric } = {}) {
   const [module] = await Promise.all([solverModule(), simplifierReady()]);
   vrm.scene.updateWorldMatrix(true, true);
   /** @type {any} */ let body = null;
@@ -189,6 +189,7 @@ export async function planCloth(vrm, { fabric = fabricOf() } = {}) {
   const small = smallSkin(her, body.geometry.index.array, names), surface = nearestOn(small.position, small.index);
   const hanging = whatHangs(garments, surface, hipY, at('hips'));
   if (!hanging.length) return null;
+  fabric ??= fabricOfAll(hanging.map((g) => ({ ...g, stiffness: stiffnessIn(g) })));
   const tube = planTube(joined(hanging), hipY, fabric);
   if (!tube) return null;
 
@@ -234,6 +235,16 @@ function garment(item, meshes, human) {
     from += p.count;
   }
   return { item, parts, count: N, position, index, onArm, lowest, off: new Float32Array(N) };
+}
+
+/** How stiff the fabric at each point of an item is, from 0 to 1, or null: its material says so (`extras.vrmxaCloth`, VRMX-W §5). */
+function stiffnessIn({ parts, count }) {
+  const said = new Float64Array(count).fill(NaN);
+  for (const p of parts) {
+    const s = [p.mesh.material].flat()[0]?.userData?.vrmxaCloth?.stiffness; // (with an outline a mesh has two)
+    if (Number.isFinite(s)) said.fill(Math.min(1, Math.max(0, s)), p.from, p.from + p.count);
+  }
+  return (i) => (said[i] === said[i] ? said[i] : null);
 }
 
 /** Several items as one cloth; each part's `from` becomes its place in it. */
