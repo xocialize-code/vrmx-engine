@@ -143,6 +143,18 @@ test('physics layers: added, renamed through collides, removed; the matrix kept 
   assert.equal('physics' in d.json('game.json'), false);
 });
 
+test('skirts and dresses as cloth: one undo step, written to game.json only while it is on', async () => {
+  const d = disk(), s = make(d);
+  assert.equal(s.view().cloth, 'springs');
+  await s.setCloth('live');
+  assert.equal(d.json('game.json').cloth, 'live');
+  assert.deepEqual([s.view().cloth, s.history().undo], ['live', 'Skirts move as cloth']);
+  await s.setCloth('springs');
+  assert.equal('cloth' in d.json('game.json'), false);
+  await s.undo();
+  assert.equal(d.json('game.json').cloth, 'live');
+});
+
 test('moving a layer moves it: the collision rules stay with their layers (review of PR #52)', async () => {
   const d = disk(), s = make(d);
   await s.addLayer('player'); await s.addLayer('enemy');

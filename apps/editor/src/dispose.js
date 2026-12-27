@@ -62,6 +62,7 @@ export function disposeWorld(world) {
   world.disposed = true;
   disposed.worlds++;
   try { world.audio?.dispose?.(); } catch { /* already silent */ }
+  try { world.tree?.services?.get?.('cloth')?.dispose?.(); } catch { /* nothing hung */ } // garments drawn as cloth: their own geometry back, for the walk below
   const physics = world.tree?.services?.get?.('physics')?.world;
   if (physics?.free) { try { physics.free(); out.physics = true; } catch { /* freed already */ } }
   const root = world.tree?.root?.object3d;

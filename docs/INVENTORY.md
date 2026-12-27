@@ -45,6 +45,7 @@ task that changes it. This is the documentation session's reading of the open ta
 | `mcp` | A | `engine/packages/mcp/README.md`; the tool lists in `src/tools.js` and `src/shorts.js` | Stable. The creator's commands grow with W9 | generated; page (agents and MCP) |
 | `model` | G | `engine/packages/model/README.md` | Stable | line |
 | `nav` | G | `engine/packages/nav/README.md` | Stable | line |
+| `cloth` | G | `engine/packages/cloth/README.md` | New: off by default | line |
 | `particles` | G S | `engine/packages/particles/README.md` | Stable | line; its node generated |
 | `persona` | G A | `engine/packages/persona/README.md`; VRMXA §10–§11 | Stable | line |
 | `physics` | G | `engine/packages/physics/README.md`; node props in the registry | Stable | line; its nodes generated |

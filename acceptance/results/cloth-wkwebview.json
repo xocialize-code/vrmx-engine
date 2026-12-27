@@ -1,0 +1,130 @@
+{
+ "check": "live cloth replays exactly, WKWebView over the custom scheme and loopback against Node",
+ "pass": true,
+ "node": {
+  "runtime": "node",
+  "version": "v26.12.1",
+  "steps": 480,
+  "final": "f6a9ffcbae737135",
+  "components": 65,
+  "items": 2,
+  "twice": true,
+  "restored": {
+   "at": 170,
+   "final": "f6a9ffcbae737135",
+   "same": true
+  },
+  "restAsWithout": true,
+  "swing": 0.05,
+  "farthest": 0.558,
+  "stepMs": 0.657,
+  "slowestMs": 1.308,
+  "runDigest": "cada5bc1fbe897fc7009ce0bd1efc47d96fdda1cd5c0b9a492f593e9c34aeeb6"
+ },
+ "runs": [
+  {
+   "origin": "vrmxg-spike:",
+   "case": "mode=cloth&renderer=webgl",
+   "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+   "components": 65,
+   "farthest": 0.558,
+   "final": "f6a9ffcbae737135",
+   "items": 2,
+   "mode": "cloth",
+   "restAsWithout": true,
+   "restored": {
+    "at": 170,
+    "final": "f6a9ffcbae737135",
+    "same": true
+   },
+   "slowestMs": 1,
+   "stepMs": 0.556,
+   "steps": 480,
+   "swing": 0.05,
+   "twice": true,
+   "runDigest": "cada5bc1fbe897fc7009ce0bd1efc47d96fdda1cd5c0b9a492f593e9c34aeeb6",
+   "sameAsNode": true,
+   "errors": [],
+   "timedOut": false,
+   "ok": true
+  },
+  {
+   "origin": "vrmxg-spike:",
+   "case": "mode=cloth&renderer=webgl&again=1",
+   "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+   "components": 65,
+   "farthest": 0.558,
+   "final": "f6a9ffcbae737135",
+   "items": 2,
+   "mode": "cloth",
+   "restAsWithout": true,
+   "restored": {
+    "at": 170,
+    "final": "f6a9ffcbae737135",
+    "same": true
+   },
+   "slowestMs": 1,
+   "stepMs": 0.535,
+   "steps": 480,
+   "swing": 0.05,
+   "twice": true,
+   "runDigest": "cada5bc1fbe897fc7009ce0bd1efc47d96fdda1cd5c0b9a492f593e9c34aeeb6",
+   "sameAsNode": true,
+   "errors": [],
+   "timedOut": false,
+   "ok": true
+  },
+  {
+   "origin": "http:",
+   "case": "mode=cloth&renderer=webgl",
+   "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+   "components": 65,
+   "farthest": 0.558,
+   "final": "f6a9ffcbae737135",
+   "items": 2,
+   "mode": "cloth",
+   "restAsWithout": true,
+   "restored": {
+    "at": 170,
+    "final": "f6a9ffcbae737135",
+    "same": true
+   },
+   "slowestMs": 1.16,
+   "stepMs": 0.553,
+   "steps": 480,
+   "swing": 0.05,
+   "twice": true,
+   "runDigest": "cada5bc1fbe897fc7009ce0bd1efc47d96fdda1cd5c0b9a492f593e9c34aeeb6",
+   "sameAsNode": true,
+   "errors": [],
+   "timedOut": false,
+   "ok": true
+  },
+  {
+   "origin": "http:",
+   "case": "mode=cloth&renderer=webgl&again=1",
+   "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+   "components": 65,
+   "farthest": 0.558,
+   "final": "f6a9ffcbae737135",
+   "items": 2,
+   "mode": "cloth",
+   "restAsWithout": true,
+   "restored": {
+    "at": 170,
+    "final": "f6a9ffcbae737135",
+    "same": true
+   },
+   "slowestMs": 0.78,
+   "stepMs": 0.548,
+   "steps": 480,
+   "swing": 0.05,
+   "twice": true,
+   "runDigest": "cada5bc1fbe897fc7009ce0bd1efc47d96fdda1cd5c0b9a492f593e9c34aeeb6",
+   "sameAsNode": true,
+   "errors": [],
+   "timedOut": false,
+   "ok": true
+  }
+ ]
+}

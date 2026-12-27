@@ -57,7 +57,7 @@ export async function mira({ closet = [], wear = null, edit = null } = {}) {
   return core.writeBundle(b);
 }
 
-export async function world(bytes, { latency = 30, animations = anims, sword = fixture('items/sword-world.vrmxw'), canDraw = true } = {}) {
+export async function world(bytes, { latency = 30, animations = anims, sword = fixture('items/sword-world.vrmxw'), canDraw = true, props = null, services = null } = {}) {
   const files = { 'mira.vrmxa': bytes, 'items/sword-world.vrmxw': sword };
   const tree = new SceneTree({ registry: m0Registry(), seed: 4 });
   const input = installInput(tree);
@@ -65,17 +65,18 @@ export async function world(bytes, { latency = 30, animations = anims, sword = f
   const items = installItems(tree, { resolve: (ref) => files[ref], vrmxaCore: core, stubTextures: true });
   const chars = installCharacters(tree, { resolve: (ref) => files[ref], vrmxaCore: core, stubTextures: true });
   chars.setAnimations('mira.vrmxa', animations);
+  services?.(tree); // what another package's tests add, before anything is prepared
   installInteraction(tree);
   const closet = installCloset(tree, { vrmxaCore: core, closet: closetLib, spec: canDraw ? spec : null, latency, stubTextures: true });
   /** every body drawn at run time, as bytes */ const drawn = [], parse = chars.parseBody;
-  chars.parseBody = (b) => { drawn.push(b); return parse.call(chars, b); };
+  chars.parseBody = (b, ...whose) => { drawn.push(b); return parse.call(chars, b, ...whose); };
   const doc = {
     format: 'vrmxs', version: 1, id: 'wearing',
     assets: [{ id: 'sword', type: 'vrmxw', ref: 'items/sword-world.vrmxw' }, { id: 'mira', type: 'vrmxa', ref: 'mira.vrmxa' }],
     nodes: [
       { id: 'floor', type: 'Collider', transform: { p: [0, -0.1, 0] }, props: { shape: 'box', size: [30, 0.2, 30] } },
       { id: 'sword', type: 'Item', asset: 'sword', transform: { p: [0, 0, 1] } },
-      { id: 'mira', type: 'Character', asset: 'mira', behaviours: [{ use: 'player' }] },
+      { id: 'mira', type: 'Character', asset: 'mira', behaviours: [{ use: 'player' }], ...(props ? { props } : {}) },
     ],
   };
   await items.prepare(doc); await chars.prepare(doc); await closet.prepare(doc);

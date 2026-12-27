@@ -465,7 +465,7 @@ export class EditorHost {
     if (heard && !this.audio) this.audio = new AudioOutput(); // made on the first Play: that click is the gesture that lets it sound
     // the game's controls (Play only) and collision layers (every build: a collider's layer must be one of them), as its
     // game.json has them now (M6 W3: the project settings write it); none, the engine's defaults
-    const setup = await p.gameSetup?.() ?? { actions: null, physics: null };
+    const setup = await p.gameSetup?.() ?? { actions: null, physics: null, cloth: null };
     // a node on a layer the game doesn't have (a typo in a collider's layer, a layer since removed) would stop the
     // world being built: Play refuses with a message naming it; the edit view still builds, with that layer added for
     // itself only, so the scene can be opened and fixed, and says what is wrong (review of PR #52)
@@ -483,7 +483,7 @@ export class EditorHost {
       const collides = Object.fromEntries(Object.entries(physics?.collides ?? {}).filter(([k]) => layers.includes(k)).map(([k, v]) => [k, v.filter((x) => layers.includes(x))]));
       physics = { layers, ...(Object.keys(collides).length ? { collides } : {}) };
     }
-    const world = await buildWorld(this.R, sample, { vrmxaCore, closet: play ? closet : null, behaviours: await this.worldBehaviours(p), timings, now: () => performance.now(), characterCache: cache ? this.characterCache : null, audioOutput: heard ? this.audio : null, mtoonMaterial, actions: play ? setup.actions : null, physics });
+    const world = await buildWorld(this.R, sample, { vrmxaCore, closet: play ? closet : null, behaviours: await this.worldBehaviours(p), timings, now: () => performance.now(), characterCache: cache ? this.characterCache : null, audioOutput: heard ? this.audio : null, mtoonMaterial, actions: play ? setup.actions : null, physics, cloth: play && setup.cloth });
     this._built++;
     return world;
   }

@@ -100,7 +100,7 @@ export class GameHost {
     for (const d of [this.keyboard, this.mouse, this.gamepad]) this.menuInput.addDevice(d);
     this.uiSettings?.applyTo({ input: this.menuInput, audio: this.audio });
     const load = worldLoader({
-      R, scenes, behaviours, actions, physics: this.game.physics ?? null, ...this.characters, // the game's collision layers (M6 W3)
+      R, scenes, behaviours, actions, physics: this.game.physics ?? null, cloth: this.game.cloth ?? null, ...this.characters, // the game's collision layers (M6 W3)
       options: () => ({ mtoonMaterial: this.render?.mtoonMaterial ?? this._mtoon, audioOutput: this.audio, characterCache: this.characterCache }), // a lost renderer being replaced: the same kind
       onBuilt: (world) => {
         this.worlds.set(world.tree, world);

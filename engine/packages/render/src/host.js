@@ -621,6 +621,9 @@ export class RenderHost {
     this.debug.update(tree, stepped);
     const camera = this.camera ?? tree.services.get('cameras')?.current?.camera ?? this.fallbackCamera;
     const blend = this.interpolate && alpha < 1;
+    // what isn't in the scene's transforms blends itself (live cloth's anchors); before the blend is written in, since a
+    // world just restored puts its cloth on her as she stands in the simulation
+    for (const s of tree.services.values()) s.blend?.(blend ? alpha : 1);
     if (blend) this.interpolator.apply(alpha);
     // the blend is written into the simulated transforms for the draw: whatever the draw does (a lost device throws
     // here), they go back before anything steps again (M6 W6)

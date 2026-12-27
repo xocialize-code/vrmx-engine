@@ -66,6 +66,7 @@ Vendored and ported code keeps its own licence, with its notice beside it:
 - navcat (`engine/packages/nav/src/vendor/LICENSE-navcat`);
 - TalkingHead's English lip-sync rules (MIT);
 - Ajv's meta-schema, precompiled (MIT, `engine/packages/registry/src/vendor/ajv-meta-2020.js`);
+- FashionCraft's cloth solver, which `@vrmxg/cloth`'s goes back to (MIT, `engine/packages/cloth/LICENCE-FASHIONCRAFT.txt`);
 - fdlibm's notice in `@vrmxg/dmath`.
 
 Every game build and Mac app carries `THIRD-PARTY-LICENCES` for the packages it bundles.

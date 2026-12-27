@@ -97,6 +97,7 @@ export function m0Registry() {
       outfit: P.string({ description: 'Outfit id from the character\'s closet.' }),
       controller: P.enum(['none', 'player', 'npc'], { default: 'none', sim: true }),
       animationSet: P.string({ description: 'Animation set id; defaults to the one equipped items imply (VRMXA §8.3).' }),
+      cloth: P.enum(['live', 'springs'], { sim: true, description: 'How her skirts and dresses move: as cloth on her body, or on their springs. None: as the game says (game.json "cloth"; springs).' }),
       capsuleHeight: P.number({ min: 0.3, max: 3, unit: 'm', sim: true }),
       walkSpeed: P.number({ min: 0, default: 1.4, unit: 'm/s', sim: true }),
       jumpSpeed: P.number({ min: 0, default: 4.5, unit: 'm/s', sim: true }),

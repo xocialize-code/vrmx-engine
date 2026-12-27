@@ -455,6 +455,17 @@ node acceptance/stage/color-binds.mjs   # results/color-binds.json: VRM colour b
 node acceptance/stage/states.mjs        # results/states.json, states-*.png: expression states (VRMX-A §6.4), each part, and back again
 ```
 
+## Live cloth (`cloth/`)
+
+Mira, in a T-shirt, tights and a skirt that VRMX Core's outfit builder makes while the check runs, walks the sample cafe,
+walks in slow motion, is knocked over and gets up, her skirt moving as cloth (`@vrmxg/cloth`). Every run must give Node's
+hashes on every step, go on exactly from a world saved in mid-walk, and leave everything but the cloth as it is without it.
+
+```sh
+node acceptance/cloth/cloth.mjs          # Node, headless Chromium twice → results/cloth.json
+acceptance/cloth/cloth-wkwebview.sh      # WKWebView, scheme and loopback, twice each → results/cloth-wkwebview.json
+```
+
 ## M5 W7: character layers (`m5/layers*`, AB-T-0609)
 
 Masked, layered blending over a character's animation (`engine/packages/character/LAYERS.md`, AB-D-0289), ahead of the

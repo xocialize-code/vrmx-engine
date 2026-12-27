@@ -318,11 +318,22 @@ test('edit runs only an agent\'s ops (review of PR #67): no way round the behavi
   assert.equal(t.session.editor.peek().undoDepth, d);
 });
 
+test('settings: skirts and dresses as cloth, on and off, one step each', async () => {
+  const { dir, call } = await open('settings-cloth');
+  const said = () => JSON.parse(fs.readFileSync(path.join(dir, 'game.json'), 'utf8')).cloth;
+  assert.equal((await call('game', { op: 'settings' })).settings.cloth, 'springs');
+  assert.deepEqual((await call('game', { op: 'settings', set: { cloth: 'live' } })).steps, ['Skirts move as cloth (MCP)']);
+  assert.equal(said(), 'live');
+  assert.deepEqual((await call('game', { op: 'settings', set: { cloth: 'springs' } })).steps, ['Skirts on their springs (MCP)']);
+  assert.equal(said(), undefined);
+});
+
 test('settings: a refused key leaves game.json as it was, whatever came before it (review of PR #67); a new behaviours module is read at once', async () => {
   const { dir, t, call } = await open('settings-whole');
   const file = () => fs.readFileSync(path.join(dir, 'game.json'), 'utf8'), start = file();
   for (const [set, why] of [
     [{ title: 'Changed', layers: 'x' }, /set\.layers: the layers' names/],
+    [{ title: 'Changed', cloth: 'silk' }, /set\.cloth: "live"/],
     [{ layers: ['default', 'props'], collides: { nope: [] } }, /set\.collides\.nope: a layer/],
     [{ title: 'Changed', licence: { file: 'nothing.txt', licence: 'CC0-1.0' } }, /nothing\.txt isn't a file of the project/],
   ]) { const r = await t.call('game', { op: 'settings', set }); assert.ok(r.isError, JSON.stringify(set)); assert.match(r.text, why); assert.equal(file(), start); }

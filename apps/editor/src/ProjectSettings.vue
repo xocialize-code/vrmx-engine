@@ -93,6 +93,8 @@ const S = (o) => ({ type: 'string', ...o });
           <div class="field"><span>Title</span><ValueField id="settings-title" label="Game title" :schema="S({})" :value="view.title" :optional="false" :disabled="disabled" @change="(v) => op('setTitle', v ?? '')" /></div>
           <div class="field"><span>Id</span><ValueField id="settings-id" label="Game id" :schema="S({ pattern: '^[a-z0-9][a-z0-9-]{0,63}$' })" :value="view.id" :optional="false" :disabled="disabled" @change="(v) => op('setId', v ?? '')" /></div>
           <div class="field"><span>Version</span><ValueField id="settings-release" label="Game version" :schema="S({})" :value="view.release" :disabled="disabled" @change="(v) => op('setRelease', v ?? '')" /></div>
+          <div class="field"><span>Skirts</span><ValueField id="settings-cloth" label="How skirts and dresses move" :schema="{ enum: ['springs', 'live'] }" :value="view.cloth" :optional="false" :disabled="disabled" @change="(v) => op('setCloth', v)" /></div>
+          <p v-if="view.cloth === 'live'" class="muted small">Skirts and dresses move as cloth on her body when you play. A character's own Cloth setting comes first.</p>
 
           <div class="field"><span>Behaviours</span><ValueField id="settings-behaviours" label="Behaviours module" :schema="{ enum: [null, ...view.modules] }" :value="view.behaviours || null" :optional="false" :disabled="disabled" @change="(v) => op('setBehaviours', v ?? null)" /></div>
           <p v-if="view.unnamedBehaviours" id="settings-behaviours-note" class="muted small" role="status">behaviours.js runs when you play here, but a build takes only the module chosen here: choose it to export it.</p>

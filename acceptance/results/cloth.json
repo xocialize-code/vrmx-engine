@@ -1,0 +1,78 @@
+{
+ "check": "live cloth (a walk, slow motion, a fall and getting up) replays exactly in Node and Chromium, is saved and restored in mid-walk, and changes nothing else",
+ "pass": true,
+ "same": true,
+ "rapier": "@dimforge/rapier3d-deterministic-compat",
+ "node": {
+  "runtime": "node",
+  "version": "v26.12.1",
+  "steps": 480,
+  "final": "f6a9ffcbae737135",
+  "components": 65,
+  "items": 2,
+  "twice": true,
+  "restored": {
+   "at": 170,
+   "final": "f6a9ffcbae737135",
+   "same": true
+  },
+  "restAsWithout": true,
+  "swing": 0.05,
+  "farthest": 0.558,
+  "stepMs": 0.657,
+  "slowestMs": 1.308,
+  "runDigest": "cada5bc1fbe897fc7009ce0bd1efc47d96fdda1cd5c0b9a492f593e9c34aeeb6"
+ },
+ "chromium": [
+  {
+   "runtime": "chromium",
+   "load": 1,
+   "version": "156.0.8078.4",
+   "mode": "cloth",
+   "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+   "origin": "http:",
+   "steps": 480,
+   "final": "f6a9ffcbae737135",
+   "components": 65,
+   "items": 2,
+   "twice": true,
+   "restored": {
+    "at": 170,
+    "final": "f6a9ffcbae737135",
+    "same": true
+   },
+   "restAsWithout": true,
+   "swing": 0.05,
+   "farthest": 0.558,
+   "stepMs": 0.571,
+   "slowestMs": 1.2,
+   "errors": [],
+   "runDigest": "cada5bc1fbe897fc7009ce0bd1efc47d96fdda1cd5c0b9a492f593e9c34aeeb6"
+  },
+  {
+   "runtime": "chromium",
+   "load": 2,
+   "version": "156.0.8078.4",
+   "mode": "cloth",
+   "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+   "origin": "http:",
+   "steps": 480,
+   "final": "f6a9ffcbae737135",
+   "components": 65,
+   "items": 2,
+   "twice": true,
+   "restored": {
+    "at": 170,
+    "final": "f6a9ffcbae737135",
+    "same": true
+   },
+   "restAsWithout": true,
+   "swing": 0.05,
+   "farthest": 0.558,
+   "stepMs": 0.558,
+   "slowestMs": 1.1,
+   "errors": [],
+   "runDigest": "cada5bc1fbe897fc7009ce0bd1efc47d96fdda1cd5c0b9a492f593e9c34aeeb6"
+  }
+ ]
+}
